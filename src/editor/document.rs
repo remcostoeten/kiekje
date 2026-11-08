@@ -166,6 +166,14 @@ pub struct Stroke {
     pub opacity: f64,
 }
 
+/// One part of a drawing style, so a change to it leaves the other parts of a shape alone.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Restyle {
+    Color,
+    Size,
+    Opacity,
+}
+
 pub const MIN_SIZE_PX: u32 = 1;
 pub const MAX_SIZE_PX: u32 = 24;
 pub const MIN_OPACITY: u32 = 10;
@@ -207,6 +215,30 @@ impl Stroke {
             .round()
             .clamp(f64::from(MIN_OPACITY), 100.0);
         (size as u32, opacity as u32)
+    }
+
+    /// Returns this stroke with the one part `change` names taken from `from`.
+    ///
+    /// # Examples
+    ///
+    /// ```ignore
+    /// let wider = shape_stroke.with(editor.stroke(), Restyle::Size);
+    /// ```
+    pub fn with(self, from: Self, change: Restyle) -> Self {
+        match change {
+            Restyle::Color => Self {
+                color: from.color,
+                ..self
+            },
+            Restyle::Size => Self {
+                width: from.width,
+                ..self
+            },
+            Restyle::Opacity => Self {
+                opacity: from.opacity,
+                ..self
+            },
+        }
     }
 }
 

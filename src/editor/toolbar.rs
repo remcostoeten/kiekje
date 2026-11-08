@@ -1,10 +1,12 @@
+use std::cell::RefCell;
 use std::rc::Rc;
 
 use gtk::prelude::*;
 
 use super::Editor;
-use super::document::{Color, Tool};
+use super::document::{Color, Restyle, Tool};
 use super::keys::{DrawAction, DrawKey, DrawingKeys};
+use super::shapes;
 
 const SWATCH: i32 = 14;
 
@@ -78,7 +80,7 @@ pub(super) fn palette(editor: &Rc<Editor>) -> gtk::Box {
         move |color| {
             if let Some(editor) = target.upgrade() {
                 editor.color.set(color);
-                editor.restyle();
+                editor.restyle(Restyle::Color);
                 editor.remember();
             }
         },
@@ -260,14 +262,63 @@ fn slider(
         .xalign(1.0)
         .css_classes(["note", "value"])
         .build();
-    let label = value.clone();
+    let label = value.downgrade();
     let show = move |adjustment: &gtk::Adjustment| {
-        label.set_label(&shown(adjustment.value().round() as u32));
+        if let Some(label) = label.upgrade() {
+            label.set_label(&shown(adjustment.value().round() as u32));
+        }
     };
     show(adjustment);
-    adjustment.connect_value_changed(show.clone());
+    let handler = RefCell::new(Some(adjustment.connect_value_changed(show)));
+    let owner = adjustment.clone();
+    value.connect_destroy(move |_| {
+        if let Some(handler) = handler.take() {
+            owner.disconnect(handler);
+        }
+    });
     group.append(&value);
     group
+}
+
+pub(super) fn menu_styles(editor: &Rc<Editor>, text: bool) -> gtk::Box {
+    let section = gtk::Box::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .spacing(6)
+        .css_classes(["editor", "menu-styles"])
+        .build();
+    let colors = group();
+    let mut first: Option<gtk::ToggleButton> = None;
+    let current = editor.color.get();
+    for color in Color::ALL {
+        let button = swatch(color, &mut first);
+        button.set_active(color == current);
+        let target = Rc::downgrade(editor);
+        button.connect_toggled(move |button| {
+            if button.is_active()
+                && let Some(editor) = target.upgrade()
+            {
+                editor.set_color(color);
+            }
+        });
+        colors.append(&button);
+    }
+    section.append(&colors);
+    section.append(&if text {
+        slider(
+            "Font size",
+            "Size of the text (Ctrl+scroll)",
+            &editor.size,
+            |value| format!("{} px", shapes::font_size(f64::from(value)).round()),
+        )
+    } else {
+        slider(
+            "Stroke width",
+            "Width of lines and outlines (Ctrl+scroll)",
+            &editor.size,
+            |value| format!("{value} px"),
+        )
+    });
+    section
 }
 
 pub(super) fn hinted(label: &str, key: DrawKey) -> String {

@@ -1798,6 +1798,14 @@ popover.context-menu > contents {
   color: var(--muted);
 }
 
+.context-list .menu-styles {
+  padding: 4px 4px 0;
+}
+
+.context-list .menu-styles .stroke-option {
+  padding: 0 2px;
+}
+
 .context-list separator {
   background-color: var(--stroke);
   min-height: 1px;
