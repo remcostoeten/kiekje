@@ -280,13 +280,12 @@ impl Library {
         if version > latest {
             return Err(LibraryError::Newer(version));
         }
-        for (index, step) in SCHEMA
-            .iter()
-            .enumerate()
+        for (next, step) in (1_i64..)
+            .zip(SCHEMA.iter())
             .skip(usize::try_from(version).unwrap_or(0))
         {
             transaction.execute_batch(step)?;
-            transaction.pragma_update(None, "user_version", index + 1)?;
+            transaction.pragma_update(None, "user_version", next)?;
         }
         transaction.commit()?;
         Ok(())
