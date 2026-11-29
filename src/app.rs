@@ -12,6 +12,7 @@ use crate::clipboard::Clipboard;
 use crate::config::{self, Notifications};
 use crate::ids::APP_ID;
 use crate::notify::FdoNotifier;
+use crate::ocr;
 use crate::overlay::{self};
 use crate::pin;
 use crate::record::Recording;
@@ -248,6 +249,7 @@ pub fn run(command: Command) -> glib::ExitCode {
         if config::load().notifications.sound {
             sound::check();
         }
+        ocr::availability();
     });
     let hold = app.hold();
     let initial = Cell::new(Some(command));
