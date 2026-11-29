@@ -4,6 +4,18 @@ All notable changes to Kiekje. The full notes for each release, including what w
 
 ## [Unreleased]
 
+## [0.1.0-alpha.14] - 2026-11-29
+
+### Fixed
+
+- Captures on KDE Plasma 6.8 go through KWin again instead of falling back to the slower screenshot portal. KWin 6.8 sends QImage format 16 (RGBX8888), which Kiekje read with the format numbers off by one.
+- A workaround for a segfault in GTK 4.24's icon cache when the overlay opens: Kiekje holds a reference to every bundled icon at the sizes and scales it draws them. Unverified, as the crash did not reproduce on demand.
+- The bundled SQLite and rustix are updated past RUSTSEC-2026-0459 and RUSTSEC-2026-0486.
+
+### Changed
+
+- The daemon loads the stylesheet during its overlay warm-up and probes Tesseract at startup, so its first capture does less work.
+
 ## [0.1.0-alpha.13] - 2026-11-08
 
 ### Added
@@ -193,7 +205,8 @@ All notable changes to Kiekje. The full notes for each release, including what w
 
 First alpha: region capture with an overlay, a gallery, an editor with shapes, text and crop, a tray, and settings.
 
-[Unreleased]: https://github.com/remcostoeten/kiekje/compare/v0.1.0-alpha.13...HEAD
+[Unreleased]: https://github.com/remcostoeten/kiekje/compare/v0.1.0-alpha.14...HEAD
+[0.1.0-alpha.14]: https://github.com/remcostoeten/kiekje/releases/tag/v0.1.0-alpha.14
 [0.1.0-alpha.13]: https://github.com/remcostoeten/kiekje/releases/tag/v0.1.0-alpha.13
 [0.1.0-alpha.12]: https://github.com/remcostoeten/kiekje/releases/tag/v0.1.0-alpha.12
 [0.1.0-alpha.11]: https://github.com/remcostoeten/kiekje/releases/tag/v0.1.0-alpha.11
