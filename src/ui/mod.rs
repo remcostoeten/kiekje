@@ -1,6 +1,7 @@
 pub mod files;
 pub mod fonts;
 pub mod gallery;
+pub mod icons;
 pub mod settings;
 pub mod widgets;
 
@@ -45,6 +46,8 @@ pub fn load_stylesheet() {
         return;
     };
     gtk::IconTheme::for_display(&display).add_resource_path(&format!("{RESOURCE_PREFIX}/icons"));
+    let pin_display = display.clone();
+    glib::idle_add_local_once(move || icons::pin(&pin_display));
     let settings = gtk::Settings::for_display(&display);
     settings.set_gtk_theme_name(Some("Default"));
     let provider = gtk::CssProvider::new();

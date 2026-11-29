@@ -370,6 +370,7 @@ pub fn uses_layer_shell() -> bool {
 /// ```
 pub fn warm_up() {
     let started = glib::monotonic_time();
+    ui::load_stylesheet();
     let window = gtk::Window::new();
     WidgetExt::realize(&window);
     if let Some(renderer) = window.renderer() {

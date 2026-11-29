@@ -222,9 +222,9 @@ impl PixelFormat {
             4 => Some(Self::Bgrx),
             5 => Some(Self::Bgra),
             6 => Some(Self::BgraPremultiplied),
-            17 => Some(Self::Rgbx),
-            18 => Some(Self::Rgba),
-            19 => Some(Self::RgbaPremultiplied),
+            16 => Some(Self::Rgbx),
+            17 => Some(Self::Rgba),
+            18 => Some(Self::RgbaPremultiplied),
             _ => None,
         }
     }
@@ -416,6 +416,23 @@ mod tests {
         assert!(check_layout(4, 2, 12, 32).is_err());
         assert!(check_layout(3, 2, 16, 31).is_err());
         assert!(check_layout(u32::MAX, u32::MAX, usize::MAX, usize::MAX).is_err());
+    }
+
+    #[test]
+    fn maps_the_qimage_formats_kwin_sends() {
+        assert_eq!(PixelFormat::from_qimage(4), Some(PixelFormat::Bgrx));
+        assert_eq!(PixelFormat::from_qimage(5), Some(PixelFormat::Bgra));
+        assert_eq!(
+            PixelFormat::from_qimage(6),
+            Some(PixelFormat::BgraPremultiplied)
+        );
+        assert_eq!(PixelFormat::from_qimage(16), Some(PixelFormat::Rgbx));
+        assert_eq!(PixelFormat::from_qimage(17), Some(PixelFormat::Rgba));
+        assert_eq!(
+            PixelFormat::from_qimage(18),
+            Some(PixelFormat::RgbaPremultiplied)
+        );
+        assert_eq!(PixelFormat::from_qimage(19), None);
     }
 
     #[test]
