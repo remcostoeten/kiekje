@@ -1,5 +1,5 @@
 use std::path::Path;
-use std::rc::Rc;
+use std::rc::{Rc, Weak};
 
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
@@ -7,6 +7,7 @@ use gtk::{gdk, gio, glib};
 use super::{Gallery, actions};
 use crate::library::Capture;
 use crate::storage::{self, ImageFormat};
+use crate::ui::drag;
 
 const CARD_WIDTH: i32 = 220;
 const CARD_HEIGHT: i32 = 140;
@@ -53,10 +54,10 @@ fn factory(gallery: &Rc<Gallery>, shape: Shape) -> gtk::SignalListItemFactory {
             .button(gdk::BUTTON_SECONDARY)
             .build();
         let target = item.downgrade();
-        let menus = menus.clone();
+        let opening = menus.clone();
         click.connect_pressed(move |click, _, x, y| {
             let (Some(item), Some(gallery), Some(widget)) =
-                (target.upgrade(), menus.upgrade(), click.widget())
+                (target.upgrade(), opening.upgrade(), click.widget())
             else {
                 return;
             };
@@ -70,6 +71,7 @@ fn factory(gallery: &Rc<Gallery>, shape: Shape) -> gtk::SignalListItemFactory {
             }
         });
         widget.add_controller(click);
+        widget.add_controller(drag_source(item, &menus));
         item.set_child(Some(&widget));
     });
     let binding = Rc::downgrade(gallery);
@@ -122,6 +124,32 @@ fn factory(gallery: &Rc<Gallery>, shape: Shape) -> gtk::SignalListItemFactory {
         gallery.thumbnail(item, &picture, path);
     });
     factory
+}
+
+fn drag_source(item: &gtk::ListItem, gallery: &Weak<Gallery>) -> gtk::DragSource {
+    let source = gtk::DragSource::builder()
+        .actions(gdk::DragAction::COPY)
+        .build();
+    let (target, captures) = (item.downgrade(), gallery.clone());
+    source.connect_prepare(move |_, _, _| {
+        let path = bound_path(&target.upgrade()?)?;
+        let gallery = captures.upgrade()?;
+        let offer = drag::capture_offer(gallery.details.borrow().get(path.as_str())?)?;
+        drag::content(&offer, None)
+    });
+    let (target, thumbnails) = (item.downgrade(), gallery.clone());
+    source.connect_drag_begin(move |source, _| {
+        let texture = target
+            .upgrade()
+            .and_then(|item| bound_path(&item))
+            .zip(thumbnails.upgrade())
+            .and_then(|(path, gallery)| gallery.textures.borrow_mut().get(&path));
+        match texture {
+            Some(texture) => drag::set_icon(source, &texture),
+            None => source.set_icon(gdk::Paintable::NONE, 0, 0),
+        }
+    });
+    source
 }
 
 fn open_at(model: Option<gtk::SelectionModel>, position: u32) {

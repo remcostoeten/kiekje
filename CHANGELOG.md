@@ -7,6 +7,7 @@ All notable changes to Kiekje. The full notes for each release, including what w
 ### Added
 
 - A capture that falls back to another backend because the preferred one failed sends one notification per cause in each daemon run, and `kiekje doctor` shows it until capture recovers.
+- Drag a capture from the gallery into another app, as a file and, for PNG and JPEG, as an image. Ctrl+drag does the same from a pin, and a plain drag still moves the pin. Unverified on Hyprland and GNOME.
 
 ### Changed
 

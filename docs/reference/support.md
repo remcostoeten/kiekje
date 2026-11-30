@@ -89,6 +89,7 @@ Linux Mint 22 shares Ubuntu 24.04's GTK 4.14 and behaves the same, but is not in
 | Unsaved captures | With saving off, captures are kept in the cache under an Unsaved badge with a Keep action, pruned after 7 days | Unit tested, unverified on desktops |
 | Filename templates | Tokens with a live preview in Settings | Unit and lab tested |
 | Pin on screen | Keep a capture floating above other windows; drag, scroll to zoom | Unverified on desktops |
+| Drag out | Drag a capture from the gallery, or <kbd>Ctrl</kbd>+drag a pin, into another app | Lab tested on headless KWin, unverified on Hyprland and GNOME |
 | Notifications | With the image, Open and Show in folder actions | Lab tested |
 | Capture sound | Sound theme shutter or the bundled one, needs the GStreamer base plugins | Lab tested |
 | Gallery | Grid and list views, search, sorting, and filters for kind, period, dimensions, file size, annotated and unsaved | Filters unit tested, unverified on desktops |
