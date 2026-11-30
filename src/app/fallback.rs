@@ -1,5 +1,6 @@
 use std::collections::HashSet;
 use std::rc::Rc;
+use std::sync::{Mutex, PoisonError};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use super::Session;
@@ -44,23 +45,40 @@ pub(super) fn log(route: &Route) {
 }
 
 pub(super) fn announce(session: &Rc<Session>, route: &Route) {
-    if !session.notifications.get().enabled {
-        return;
-    }
-    let failed = unexpected(route.choice, &route.skipped);
-    let fresh = session.announced.borrow_mut().claim(failed);
-    for failed in fresh {
-        notify(
-            session,
-            Notice::CaptureFellBack {
-                failed,
-                used: route.used,
-            },
-        );
+    let enabled = session.notifications.get().enabled;
+    let notices = notices(&mut session.announced.borrow_mut(), enabled, route);
+    for notice in notices {
+        notify(session, notice);
     }
 }
 
-pub(super) fn record(route: &Route) {
+fn notices(announced: &mut Announced, enabled: bool, route: &Route) -> Vec<Notice> {
+    if !enabled {
+        return Vec::new();
+    }
+    announced
+        .claim(unexpected(route.choice, &route.skipped))
+        .into_iter()
+        .map(|failed| Notice::CaptureFellBack {
+            failed,
+            used: route.used,
+        })
+        .collect()
+}
+
+static SETTLED_US: Mutex<i64> = Mutex::new(i64::MIN);
+
+fn newer(settled_us: &mut i64, captured_us: i64) -> bool {
+    let newer = captured_us > *settled_us;
+    *settled_us = captured_us.max(*settled_us);
+    newer
+}
+
+pub(super) fn record(route: &Route, captured_us: i64) {
+    let mut settled_us = SETTLED_US.lock().unwrap_or_else(PoisonError::into_inner);
+    if !newer(&mut settled_us, captured_us) {
+        return;
+    }
     let now = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .ok()
@@ -104,6 +122,44 @@ mod tests {
         let second = failure(BackendKind::Kwin, &CaptureError::UnsupportedFormat(30));
         assert_eq!(announced.claim(vec![first]).len(), 1);
         assert!(announced.claim(vec![second]).is_empty());
+    }
+
+    fn refused_route() -> Route {
+        Route {
+            choice: BackendChoice::Auto,
+            used: BackendKind::Portal,
+            skipped: vec![failure(BackendKind::Kwin, &CaptureError::Unauthorized)],
+        }
+    }
+
+    #[test]
+    fn sends_a_notice_for_a_fresh_fallback_and_none_for_a_repeat() {
+        let mut announced = Announced::default();
+        let route = refused_route();
+        assert_eq!(
+            notices(&mut announced, true, &route),
+            [Notice::CaptureFellBack {
+                failed: failure(BackendKind::Kwin, &CaptureError::Unauthorized),
+                used: BackendKind::Portal,
+            }]
+        );
+        assert!(notices(&mut announced, true, &route).is_empty());
+    }
+
+    #[test]
+    fn tells_later_when_notifications_were_off_at_first() {
+        let mut announced = Announced::default();
+        let route = refused_route();
+        assert!(notices(&mut announced, false, &route).is_empty());
+        assert_eq!(notices(&mut announced, true, &route).len(), 1);
+    }
+
+    #[test]
+    fn ignores_a_capture_older_than_the_settled_one() {
+        let mut settled_us = i64::MIN;
+        assert!(newer(&mut settled_us, 10));
+        assert!(!newer(&mut settled_us, 5));
+        assert!(newer(&mut settled_us, 11));
     }
 
     #[test]

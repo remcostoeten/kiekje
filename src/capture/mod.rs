@@ -376,7 +376,8 @@ impl Skipped {
                     .to_string()
                     .split_whitespace()
                     .collect::<Vec<_>>()
-                    .join(" "),
+                    .join(" ")
+                    .replace(char::is_control, "\u{fffd}"),
             },
         })
     }
@@ -612,6 +613,8 @@ mod tests {
         assert_eq!(refused.kind.fix(), Some("run kiekje install-desktop-file"));
         let broken = skipped(CaptureError::Wayland("broken\npipe".into()));
         assert_eq!(broken.reason, "Wayland error: broken pipe");
+        let hostile = skipped(CaptureError::Wayland("\u{1b}[31mred\u{7}".into()));
+        assert_eq!(hostile.reason, "Wayland error: \u{fffd}[31mred\u{fffd}");
         assert_eq!(broken.kind.fix(), None);
     }
 }

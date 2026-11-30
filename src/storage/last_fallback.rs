@@ -262,20 +262,24 @@ mod tests {
     fn keeps_the_fallback_when_only_the_portal_was_forced() {
         let scratch = Scratch::new("forced-portal");
         scratch.settle(BackendChoice::Auto, BackendKind::Portal, &[refused()]);
+        let first = scratch.stored();
+        assert!(first.is_some());
         scratch.settle(BackendChoice::Portal, BackendKind::Portal, &[]);
-        assert!(scratch.stored().is_some());
+        assert_eq!(scratch.stored(), first);
     }
 
     #[test]
     fn keeps_the_fallback_while_the_failed_backend_is_absent() {
         let scratch = Scratch::new("absent-keep");
         scratch.settle(BackendChoice::Auto, BackendKind::Portal, &[refused()]);
+        let first = scratch.stored();
+        assert!(first.is_some());
         scratch.settle(
             BackendChoice::Auto,
             BackendKind::Portal,
             &[absent(BackendKind::Kwin)],
         );
-        assert!(scratch.stored().is_some());
+        assert_eq!(scratch.stored(), first);
     }
 
     #[test]
@@ -289,12 +293,14 @@ mod tests {
                 broken(BackendKind::WlrScreencopy),
             ],
         );
+        let first = scratch.stored();
+        assert!(first.is_some());
         scratch.settle(
             BackendChoice::Wlroots,
             BackendKind::WlrScreencopy,
             &[broken(BackendKind::ExtImageCopy)],
         );
-        assert!(scratch.stored().is_some());
+        assert_eq!(scratch.stored(), first);
     }
 
     #[test]

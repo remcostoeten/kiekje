@@ -296,11 +296,16 @@ mod tests {
 
     #[test]
     fn stops_at_an_error_that_allows_no_fallback() {
+        let tried = std::cell::RefCell::new(Vec::new());
         let result = first_working(
             vec![BackendKind::Kwin, BackendKind::Portal],
             || true,
-            |_| Err(CaptureError::Timeout),
+            |kind| {
+                tried.borrow_mut().push(kind);
+                Err(CaptureError::Timeout)
+            },
         );
         assert!(matches!(result, Some(Err(CaptureError::Timeout))));
+        assert_eq!(*tried.borrow(), [BackendKind::Kwin]);
     }
 }

@@ -132,6 +132,7 @@ fn grab(app: &gtk::Application, request: Request, session: &Rc<Session>) {
         let overlay = config.overlay;
         let drawing = config.drawing;
         let text = (request.mode.selects()).then(ocr::availability);
+        let captured_us = glib::monotonic_time();
         // The receiver only disappears when the app is quitting.
         let _ = sender.send_blocking((
             result,
@@ -141,11 +142,11 @@ fn grab(app: &gtk::Application, request: Request, session: &Rc<Session>) {
             drawing,
             previous_region,
             text,
-            glib::monotonic_time(),
+            captured_us,
             config,
         ));
         if let Some(route) = route {
-            fallback::record(&route);
+            fallback::record(&route, captured_us);
         }
     });
 
