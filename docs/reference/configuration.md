@@ -5,7 +5,7 @@ description: Every key in config.toml with its default, and the filename templat
 
 # Configuration
 
-Settings live in `$XDG_CONFIG_HOME/kiekje/config.toml`, normally `~/.config/kiekje/config.toml`. Kiekje writes the file with defaults on first start, saves it through a temporary file and a rename, and applies most changes immediately. The Settings window edits the same file. Unknown keys are an error: the file is rejected, defaults apply, and `kiekje doctor` names the key.
+Settings live in `$XDG_CONFIG_HOME/kiekje/config.toml`, normally `~/.config/kiekje/config.toml`. Kiekje writes the file with defaults on first start, saves it through a temporary file and a rename, and applies most changes immediately. The Settings window edits the same file. Kiekje ignores keys it doesn't know, keeps them when it saves, and names them in the log and in `kiekje doctor`. Resetting settings removes them. A value it can't read, or a file that isn't TOML, is rejected: defaults apply, the file stays as it is, one notification says why, and `kiekje doctor` names the problem.
 
 The full default file:
 

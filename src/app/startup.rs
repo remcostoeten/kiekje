@@ -5,6 +5,7 @@ use gtk::{gio, glib};
 
 use super::Session;
 use super::dock::start_dock;
+use super::notice::notify;
 use super::shortcuts::register_shortcuts;
 use super::tray::start_tray;
 use crate::backends::windows::{self};
@@ -90,6 +91,18 @@ fn check_for_updates(session: Weak<Session>) {
             }
             Ok(_) => {}
             Err(_) => error!("the update check worker stopped"),
+        }
+    });
+}
+
+pub(super) fn report_unusable_config(session: &Rc<Session>) {
+    let session = Rc::downgrade(session);
+    let unusable = config::watch_unusable();
+    glib::spawn_future_local(async move {
+        if let Ok(reason) = unusable.recv().await
+            && let Some(session) = session.upgrade()
+        {
+            notify(&session, Notice::ConfigUnusable { reason });
         }
     });
 }

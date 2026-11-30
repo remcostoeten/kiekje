@@ -429,6 +429,22 @@ fn problems(report: &Report) -> Vec<Problem> {
             ),
         });
     }
+    if let Ok(Some(config)) = &report.config {
+        let unknown = config.unknown_keys();
+        if !unknown.is_empty() {
+            found.push(Problem {
+                severity: Severity::Warning,
+                message: format!(
+                    "This version does not know these config keys and ignores them: {}",
+                    unknown.join(", ")
+                ),
+                fix: Some(format!(
+                    "update Kiekje, or remove them from {} if they are typos",
+                    storage::tilde(&report.config_path)
+                )),
+            });
+        }
+    }
     if let Err(error) = &report.config {
         found.push(Problem {
             severity: Severity::Warning,

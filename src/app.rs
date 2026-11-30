@@ -40,7 +40,8 @@ use panels::{open_gallery, open_settings, pin_file};
 use recording::{quit_after_recording, start_gif_export, toggle_recording};
 pub(crate) use save::store_at;
 use startup::{
-    check_library, schedule_update_checks, start_session_services, write_default_config,
+    check_library, report_unusable_config, schedule_update_checks, start_session_services,
+    write_default_config,
 };
 use tray::toggle_menu;
 
@@ -240,6 +241,7 @@ pub fn run(command: Command) -> glib::ExitCode {
         trigger_config: RefCell::new(None),
     });
     install_actions(&app, &session);
+    report_unusable_config(&session);
     start_session_services(&app, &session);
     write_default_config();
     ui::apply_saved_theme();
