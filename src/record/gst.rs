@@ -582,16 +582,30 @@ fn take_error(error: *mut glib::ffi::GError) -> String {
 }
 
 #[cfg(test)]
+pub fn ready_for_tests() -> bool {
+    match check() {
+        Ok(()) => true,
+        Err(error) if std::env::var_os("KIEKJE_REQUIRE_GSTREAMER").is_some() => panic!("{error}"),
+        Err(error) => {
+            eprintln!("skipped: {error}");
+            false
+        }
+    }
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
     fn names_the_failing_element_with_its_detail() {
-        let Ok(pipeline) = Pipeline::start(
-            "fakesrc num-buffers=10 ! identity name=breaker error-after=1 ! fakesink",
-        ) else {
+        if !ready_for_tests() {
             return;
-        };
+        }
+        let pipeline = Pipeline::start(
+            "fakesrc num-buffers=10 ! identity name=breaker error-after=1 ! fakesink",
+        )
+        .unwrap();
         let message = pipeline.pop(Duration::from_secs(5), MESSAGE_ERROR).unwrap();
         let failure = pipeline.failure(message);
         // SAFETY: `message` is owned by us and released once.

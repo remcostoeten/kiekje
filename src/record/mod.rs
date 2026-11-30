@@ -568,7 +568,7 @@ mod tests {
     }
 
     fn record_unmarked_frames(width: u32, height: u32) -> Option<Result<(), RecordError>> {
-        if gst::check().is_err() {
+        if !gst::ready_for_tests() {
             return None;
         }
         let folder = std::env::temp_dir().join(format!(
