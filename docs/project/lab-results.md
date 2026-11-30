@@ -508,7 +508,7 @@ Recording was started 19 times:
 | The edge dock's Record screen button, no region | 0 | 2 | 3 |
 
 - All 11 saved recordings followed a region selection.
-- All 3 failures are `GStreamer error: negotiation problem`, 4 to 14 seconds after Record screen on the 3840x2160 monitor. The cause is a source wider than 2560 pixels, so recording a whole screen of that size does not work. Fixed after 0.1.0-alpha.14: against a private PipeWire daemon a 3840x2160 test source failed with the same error before the fix and recorded as 2560x1440 with it. A recording of a real monitor with the fix is unverified.
+- All 3 failures are `GStreamer error: negotiation problem`, 4 to 14 seconds after Record screen on the 3840x2160 monitor. The cause is a source wider than 2560 pixels, so recording a whole screen of that size does not work. Fixed after 0.1.0-alpha.14: against a private PipeWire daemon a 3840x2160 test source failed with the same error before the fix and recorded as 2560x1440 with it. On 2026-11-30 the daemon also ran on Xvfb with a fake ScreenCast portal and that test source: 0.1.0-alpha.14 failed the 3840x2160 recording and made no GIF from a region in GIF mode, and the fixed build recorded 2560x1440 and made the GIF. A recording of a real monitor with the fix is unverified.
 - Of the 3 cancelled region recordings, 2 were cancelled in the countdown and 1 with Escape.
 - The microphone was switched on and off once, with no recording in between. No line says whether a recording has sound.
 

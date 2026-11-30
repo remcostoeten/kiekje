@@ -64,7 +64,7 @@ Linux Mint 22 shares Ubuntu 24.04's GTK 4.14 and behaves the same, but is not in
 | `.rpm` | x86_64, aarch64 | Attached to each release |
 | AUR `kiekje`, `kiekje-bin` | x86_64 | Published from every tagged release |
 | Flatpak bundle | x86_64 | Attached to each release, not on Flathub. Unverified on desktops |
-| Nix flake | any | `nix profile install github:remcostoeten/kiekje` |
+| Nix flake | x86_64, aarch64 | `nix profile install github:remcostoeten/kiekje` |
 | From source with Cargo | any | Works |
 
 ## Not supported
@@ -98,7 +98,7 @@ Linux Mint 22 shares Ubuntu 24.04's GTK 4.14 and behaves the same, but is not in
 | Hint bar | Lists the overlay keys; `?` hides it | Lab tested on sway |
 | Monitor unplug | Disconnecting a monitor during a selection closes the overlay and cancels the capture with one notification; nothing is saved | Unit tested, unverified on desktops |
 | Headless capture | `kiekje capture fullscreen --output PATH` and `kiekje capture window --id ID --output PATH` write one file with nothing on screen; `--crop` keeps part of it. `kiekje windows` lists the ids. Window capture and the list work on Plasma only | Run on Plasma 6 on a physical machine |
-| Edge dock | Off by default. Five capture and record buttons slide out of a chosen screen corner. Needs layer shell: Plasma, Hyprland or Sway | Plasma: Capture every screen, Capture region and Copy text from region seen in use. Up to 0.1.0-alpha.14, Record screen fails on a screen wider than 2560 pixels and the GIF button makes no GIF. Both are fixed after it, unverified on a real desktop. Hyprland and Sway unverified |
+| Edge dock | Off by default. Five capture and record buttons slide out of a chosen screen corner. Needs layer shell: Plasma, Hyprland or Sway | Plasma: Capture every screen, Capture region and Copy text from region seen in use. Up to 0.1.0-alpha.14, Record screen fails on a screen wider than 2560 pixels and the GIF button makes no GIF. Both are fixed after it and were run against a PipeWire test source behind a fake portal, unverified on a real desktop. Hyprland and Sway unverified |
 
 ### Annotation
 
