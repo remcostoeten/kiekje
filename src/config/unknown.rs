@@ -87,9 +87,9 @@ fn paths(unknown: &Table, known: &Table) -> Vec<String> {
         .flat_map(|(key, value)| match (known.get(key), value) {
             (Some(Value::Table(inner)), Value::Table(rest)) => paths(rest, inner)
                 .into_iter()
-                .map(|path| format!("{key}.{path}"))
+                .map(|path| format!("{}.{path}", key.escape_debug()))
                 .collect(),
-            _ => vec![key.clone()],
+            _ => vec![key.escape_debug().to_string()],
         })
         .collect()
 }
@@ -152,15 +152,19 @@ mod tests {
             names(&unknown),
             ["cloud", "drawing.keys.laser", "later", "recording.someday"]
         );
-        assert_eq!(
-            table["recording"]
-                .as_table()
-                .unwrap()
-                .keys()
-                .next()
-                .unwrap(),
-            "microphone"
-        );
+        let known: Vec<&String> = table["recording"].as_table().unwrap().keys().collect();
+        assert_eq!(known, ["microphone"]);
+        assert!(table["drawing"]["keys"].as_table().unwrap().is_empty());
+        assert_eq!(table.len(), 2);
+    }
+
+    #[test]
+    fn escapes_control_characters_in_the_names_it_shows() {
+        let mut table: Table =
+            toml::from_str("[recording]\n\"\\u001b[31mred\" = 1\n[\"a\\u0007b\"]\nc = 1").unwrap();
+        let listed = names(&take(&mut table)).join(", ");
+        assert!(!listed.chars().any(char::is_control), "{listed:?}");
+        assert!(listed.contains("recording.\\u{1b}[31mred"));
     }
 
     #[test]
