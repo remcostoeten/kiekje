@@ -60,6 +60,9 @@ pub enum Notice {
     TextFailed {
         reason: String,
     },
+    ConfigUnusable {
+        reason: String,
+    },
 }
 
 const PREVIEW_LINES: usize = 3;
@@ -145,7 +148,8 @@ impl Notice {
             | Self::GifFailed { .. }
             | Self::TextCopied { .. }
             | Self::NoText
-            | Self::TextFailed { .. } => None,
+            | Self::TextFailed { .. }
+            | Self::ConfigUnusable { .. } => None,
         }
     }
 
@@ -330,6 +334,17 @@ impl Notice {
                 summary: "Text not copied",
                 body: escape(reason),
                 icon: "dialog-error",
+                image: None,
+                actions: Vec::new(),
+                urgency: Urgency::Critical,
+            },
+            Self::ConfigUnusable { reason } => Content {
+                summary: "Settings not loaded",
+                body: escape(&format!(
+                    "Kiekje uses the default settings until config.toml is fixed. {}",
+                    reason.split_whitespace().collect::<Vec<_>>().join(" ")
+                )),
+                icon: "dialog-warning",
                 image: None,
                 actions: Vec::new(),
                 urgency: Urgency::Critical,
@@ -522,6 +537,21 @@ mod tests {
         }
         .content();
         assert_eq!(long.body.chars().count(), PREVIEW_CHARS + 1);
+    }
+
+    #[test]
+    fn says_the_defaults_apply_when_the_config_is_unusable() {
+        let content = Notice::ConfigUnusable {
+            reason: "config.toml is not valid:\n  |\n1 | version =".into(),
+        }
+        .content();
+        assert_eq!(content.summary, "Settings not loaded");
+        assert!(
+            content
+                .body
+                .ends_with("config.toml is not valid: | 1 | version =")
+        );
+        assert_eq!(content.urgency, Urgency::Critical);
     }
 
     #[test]

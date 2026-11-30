@@ -1,9 +1,10 @@
 mod migrate;
+mod unknown;
 
 use std::fs;
 use std::io::{self, ErrorKind};
 use std::path::{Path, PathBuf};
-use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
 
 use gtk::glib;
 use serde::{Deserialize, Serialize};
@@ -17,7 +18,7 @@ use crate::storage::{self, ImageFormat, Quality, Template};
 use crate::upload::Expiry;
 pub use migrate::{MigrateError, VERSION};
 
-#[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Config {
     pub version: i64,
@@ -45,6 +46,8 @@ pub struct Config {
     pub dock: Dock,
     #[serde(default)]
     pub shortcuts: Shortcuts,
+    #[serde(skip)]
+    unknown: Table,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize, Serialize)]
@@ -268,7 +271,21 @@ impl Default for Config {
             text: Text::default(),
             dock: Dock::default(),
             shortcuts: Shortcuts::default(),
+            unknown: Table::new(),
         }
+    }
+}
+
+impl Config {
+    /// Names the keys in the file that this build does not know, as dotted paths.
+    ///
+    /// # Examples
+    ///
+    /// ```ignore
+    /// let ignored = config.unknown_keys();
+    /// ```
+    pub fn unknown_keys(&self) -> Vec<String> {
+        unknown::names(&self.unknown)
     }
 }
 
@@ -442,12 +459,52 @@ pub fn load_from(path: &Path) -> Result<Option<Config>, ConfigError> {
 /// ```
 pub fn load() -> Config {
     match load_from(&path()) {
-        Ok(config) => config.unwrap_or_default(),
+        Ok(config) => {
+            let config = config.unwrap_or_default();
+            warn_about(config.unknown_keys());
+            config
+        }
         Err(error) => {
             warn!("using the default config: {error}");
+            if let Some(unusable) = UNUSABLE.get() {
+                // Full or closed means the user was already told in this run.
+                let _ = unusable.try_send(error.to_string());
+            }
             Config::default()
         }
     }
+}
+
+static UNUSABLE: OnceLock<async_channel::Sender<String>> = OnceLock::new();
+static WARNED: Mutex<Vec<String>> = Mutex::new(Vec::new());
+
+fn warn_about(unknown: Vec<String>) {
+    let mut warned = WARNED.lock().unwrap_or_else(PoisonError::into_inner);
+    if *warned == unknown {
+        return;
+    }
+    if !unknown.is_empty() {
+        warn!(
+            "this version does not know these config keys and ignores them: {}",
+            unknown.join(", ")
+        );
+    }
+    *warned = unknown;
+}
+
+/// Returns a receiver that gets the reason when [`load`] has to use the defaults.
+///
+/// # Examples
+///
+/// ```ignore
+/// let reason = config::watch_unusable().recv().await?;
+/// ```
+pub fn watch_unusable() -> async_channel::Receiver<String> {
+    let (sender, receiver) = async_channel::bounded(1);
+    if UNUSABLE.set(sender).is_err() {
+        warn!("the config is already being watched");
+    }
+    receiver
 }
 
 /// Writes `config` to `path` through a temporary file and a rename, so readers never see half a file.
@@ -470,7 +527,13 @@ fn writing() -> MutexGuard<'static, ()> {
 }
 
 fn write(path: &Path, config: &Config) -> Result<(), ConfigError> {
-    let text = toml::to_string_pretty(config)?;
+    let text = if config.unknown.is_empty() {
+        toml::to_string_pretty(config)?
+    } else {
+        let mut table = Table::try_from(config)?;
+        unknown::restore(&mut table, &config.unknown);
+        toml::to_string_pretty(&table)?
+    };
     storage::write_atomic(path, text.as_bytes()).map_err(|source| ConfigError::Write {
         path: path.to_path_buf(),
         source,
@@ -513,6 +576,7 @@ pub fn set_drawing_key(
     action: DrawAction,
     key: DrawKey,
 ) -> Result<DrawingKeys, ConfigError> {
+    let _writing = writing();
     let mut config = load_from(path)?.unwrap_or_default();
     config.drawing.keys.set(action, key);
     if let Some(source) = config.drawing.keys.conflict() {
@@ -521,7 +585,7 @@ pub fn set_drawing_key(
             source,
         });
     }
-    save_to(path, &config)?;
+    write(path, &config)?;
     Ok(config.drawing.keys)
 }
 
@@ -577,11 +641,13 @@ fn parse(text: &str, path: &Path) -> Result<Config, ConfigError> {
         source,
     };
     let table: Table = toml::from_str(text).map_err(parse_error)?;
-    let table = migrate::migrate(table).map_err(|source| ConfigError::Migrate {
+    let mut table = migrate::migrate(table).map_err(|source| ConfigError::Migrate {
         path: path.to_path_buf(),
         source,
     })?;
-    let config: Config = table.try_into().map_err(parse_error)?;
+    let unknown = unknown::take(&mut table);
+    let mut config: Config = table.try_into().map_err(parse_error)?;
+    config.unknown = unknown;
     if let Some(source) = config.shortcuts.conflict() {
         return Err(ConfigError::Shortcuts {
             path: path.to_path_buf(),
@@ -662,6 +728,71 @@ mod tests {
         fs::write(&path, "version = ").unwrap();
         assert!(update(&path, |config| config.notifications.enabled = false).is_err());
         assert_eq!(fs::read_to_string(&path).unwrap(), "version = ");
+        fs::remove_dir_all(path.parent().unwrap()).unwrap();
+    }
+
+    const NEWER: &str = "version = 1\nlater = true\n\n[recording]\nsystem_audio = false\nsomeday = \"soon\"\n\n[drawing.keys]\nlaser = \"k\"\n\n[cloud]\nhost = \"x\"\n";
+
+    #[test]
+    fn keeps_known_settings_next_to_unknown_keys() {
+        let config = parse(NEWER, Path::new("config.toml")).unwrap();
+        assert!(!config.recording.system_audio);
+        assert_eq!(
+            config.unknown_keys(),
+            ["cloud", "drawing.keys.laser", "later", "recording.someday"]
+        );
+    }
+
+    #[test]
+    fn keeps_unknown_keys_through_every_writer() {
+        let path = scratch("unknown");
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(&path, NEWER).unwrap();
+        update(&path, |config| config.notifications.sound = false).unwrap();
+        set_shortcut(&path, ShortcutAction::Region, Slot::Off).unwrap();
+        set_drawing_key(&path, DrawAction::Smaller, DrawKey::Off).unwrap();
+        let saved: Table = toml::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
+        assert_eq!(saved["later"].as_bool(), Some(true));
+        assert_eq!(saved["recording"]["someday"].as_str(), Some("soon"));
+        assert_eq!(saved["recording"]["system_audio"].as_bool(), Some(false));
+        assert_eq!(saved["drawing"]["keys"]["laser"].as_str(), Some("k"));
+        assert_eq!(saved["cloud"]["host"].as_str(), Some("x"));
+        assert_eq!(saved["notifications"]["sound"].as_bool(), Some(false));
+        save_to(&path, &Config::default()).unwrap();
+        assert!(load_from(&path).unwrap().unwrap().unknown_keys().is_empty());
+        fs::remove_dir_all(path.parent().unwrap()).unwrap();
+    }
+
+    #[test]
+    fn refuses_a_bad_value_next_to_unknown_keys_and_leaves_the_file() {
+        let path = scratch("unknown-bad");
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        let text = "later = 1\n[overlay]\nhints = 3\n";
+        fs::write(&path, text).unwrap();
+        assert!(update(&path, |config| config.notifications.sound = false).is_err());
+        assert_eq!(fs::read_to_string(&path).unwrap(), text);
+        fs::remove_dir_all(path.parent().unwrap()).unwrap();
+    }
+
+    #[test]
+    fn keeps_settings_saved_while_drawing_keys_change() {
+        let path = scratch("drawing-race");
+        let _ = fs::remove_dir_all(path.parent().unwrap());
+        ensure_file(&path).unwrap();
+        let drawing = {
+            let path = path.clone();
+            std::thread::spawn(move || {
+                for _ in 0..200 {
+                    set_drawing_key(&path, DrawAction::Smaller, DrawKey::Off).unwrap();
+                }
+            })
+        };
+        for days in 0..200 {
+            update(&path, |config| config.saving.keep_unsaved_days = days).unwrap();
+            let saved = load_from(&path).unwrap().unwrap();
+            assert_eq!(saved.saving.keep_unsaved_days, days);
+        }
+        drawing.join().unwrap();
         fs::remove_dir_all(path.parent().unwrap()).unwrap();
     }
 
@@ -753,7 +884,8 @@ mod tests {
     #[test]
     fn rejects_negative_keep_days_and_unknown_saving_keys() {
         assert!(parse("[saving]\nkeep_unsaved_days = -1", Path::new("config.toml")).is_err());
-        assert!(parse("[saving]\nkeep = 3", Path::new("config.toml")).is_err());
+        let newer = parse("[saving]\nkeep = 3", Path::new("config.toml")).unwrap();
+        assert_eq!(newer.unknown_keys(), ["saving.keep"]);
     }
 
     #[test]
@@ -915,7 +1047,8 @@ mod tests {
         .unwrap();
         assert!(!custom.recording.system_audio);
         assert!(custom.recording.microphone);
-        assert!(parse("[recording]\nvolume = 3", Path::new("config.toml")).is_err());
+        let newer = parse("[recording]\nvolume = 3", Path::new("config.toml")).unwrap();
+        assert_eq!(newer.unknown_keys(), ["recording.volume"]);
     }
 
     #[test]
@@ -941,7 +1074,8 @@ mod tests {
         )
         .unwrap();
         assert!(on.general.check_for_updates);
-        assert!(parse("[general]\nupdates = true", Path::new("config.toml")).is_err());
+        let newer = parse("[general]\nupdates = true", Path::new("config.toml")).unwrap();
+        assert_eq!(newer.unknown_keys(), ["general.updates"]);
     }
 
     #[test]
@@ -956,7 +1090,8 @@ mod tests {
         .unwrap();
         assert!(on.upload.enabled);
         assert_eq!(on.upload.expiry, Expiry::Hour);
-        assert!(parse("[upload]\nhost = \"x\"", Path::new("config.toml")).is_err());
+        let newer = parse("[upload]\nhost = \"x\"", Path::new("config.toml")).unwrap();
+        assert_eq!(newer.unknown_keys(), ["upload.host"]);
     }
 
     #[test]
@@ -967,9 +1102,9 @@ mod tests {
     }
 
     #[test]
-    fn rejects_an_unknown_overlay_key() {
-        let error = parse("[overlay]\nloupe = true", Path::new("config.toml")).unwrap_err();
-        assert!(matches!(error, ConfigError::Parse { .. }));
+    fn names_an_unknown_overlay_key() {
+        let config = parse("[overlay]\nloupe = true", Path::new("config.toml")).unwrap();
+        assert_eq!(config.unknown_keys(), ["overlay.loupe"]);
     }
 
     #[test]
@@ -1088,9 +1223,9 @@ mod tests {
     }
 
     #[test]
-    fn rejects_unknown_keys() {
-        let error = parse("[storage]\nfolders = \"/srv\"", Path::new("config.toml")).unwrap_err();
-        assert!(matches!(error, ConfigError::Parse { .. }));
+    fn names_an_unknown_storage_key() {
+        let config = parse("[storage]\nfolders = \"/srv\"", Path::new("config.toml")).unwrap();
+        assert_eq!(config.unknown_keys(), ["storage.folders"]);
     }
 
     #[test]
