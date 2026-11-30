@@ -6,6 +6,7 @@ use gtk::{gdk, gio, glib};
 
 use super::countdown;
 use super::deliver::{Filing, deliver, finish_delivery, finish_edit};
+use super::fallback::{self, Route};
 use super::notice::notify;
 use super::recording::record_region;
 use super::text::copy_text;
@@ -113,6 +114,11 @@ fn grab(app: &gtk::Application, request: Request, session: &Rc<Session>) {
                 .map(|capture| (capture, repeat.flatten())),
             None => Err(CaptureError::NoLastRegion),
         };
+        let route = result.as_ref().ok().map(|(capture, _)| Route {
+            choice: request.backend,
+            used: capture.backend,
+            skipped: capture.skipped.clone(),
+        });
         let windows = match windows.map(|handle| handle.join()) {
             Some(Ok(listed)) => listed,
             Some(Err(_)) => Err(CaptureError::WindowList(
@@ -126,6 +132,7 @@ fn grab(app: &gtk::Application, request: Request, session: &Rc<Session>) {
         let overlay = config.overlay;
         let drawing = config.drawing;
         let text = (request.mode.selects()).then(ocr::availability);
+        let captured_us = glib::monotonic_time();
         // The receiver only disappears when the app is quitting.
         let _ = sender.send_blocking((
             result,
@@ -135,9 +142,12 @@ fn grab(app: &gtk::Application, request: Request, session: &Rc<Session>) {
             drawing,
             previous_region,
             text,
-            glib::monotonic_time(),
+            captured_us,
             config,
         ));
+        if let Some(route) = route {
+            fallback::record(&route, captured_us);
+        }
     });
 
     let app = app.clone();
@@ -206,9 +216,12 @@ fn handle_capture(
     session: Rc<Session>,
 ) {
     info!("backend {}", capture.backend);
-    if let Some(reason) = &capture.fallback_reason {
-        info!("skipped earlier backends: {reason}");
-    }
+    let route = Route {
+        choice: request.backend,
+        used: capture.backend,
+        skipped: capture.skipped,
+    };
+    fallback::log(&route);
     for frame in &capture.frames {
         info!(
             "frame {} {}x{} for logical {}x{}{:+}{:+} ({:?})",
@@ -225,6 +238,7 @@ fn handle_capture(
 
     match (request.mode, region) {
         (CaptureMode::Fullscreen, _) => {
+            fallback::announce(&session, &route);
             let frames = capture.frames;
             deliver(
                 Box::new(move || output::stitch(&frames)),
@@ -234,6 +248,7 @@ fn handle_capture(
             );
         }
         (CaptureMode::Repeat, Some(region)) => {
+            fallback::announce(&session, &route);
             repeat_region(request, capture.frames, region, session)
         }
         (CaptureMode::Repeat, None) => {
@@ -257,59 +272,62 @@ fn handle_capture(
                 &capture.windows,
                 monitors,
                 options,
-                move |selection| match selection {
-                    Outcome::Selected(Selection { rect, plan }) => {
-                        remember_region(&session, rect);
-                        log_selection(&selection_frames, plan);
-                        deliver(
-                            Box::new(move || {
-                                Some(output::render_selection(&selection_frames, plan))
-                            }),
-                            request,
-                            Filing::default(),
-                            session,
-                        )
-                    }
-                    Outcome::Edited {
-                        selection: Selection { rect, plan },
-                        image,
-                        finish,
-                        annotated,
-                    } => {
-                        remember_region(&session, rect);
-                        log_selection(&selection_frames, plan);
-                        if finish == Finish::Pin {
-                            pin::open_image(&pin_app, image, Some(rect));
-                            session.busy.set(false);
-                            return;
+                move |selection| {
+                    fallback::announce(&session, &route);
+                    match selection {
+                        Outcome::Selected(Selection { rect, plan }) => {
+                            remember_region(&session, rect);
+                            log_selection(&selection_frames, plan);
+                            deliver(
+                                Box::new(move || {
+                                    Some(output::render_selection(&selection_frames, plan))
+                                }),
+                                request,
+                                Filing::default(),
+                                session,
+                            )
                         }
-                        finish_edit(image, finish, annotated, request, session);
-                    }
-                    Outcome::Record {
-                        selection: Selection { rect, plan },
-                        gif,
-                    } => {
-                        remember_region(&session, rect);
-                        log_selection(&selection_frames, plan);
-                        record_region(&session, &selection_frames, plan, gif);
-                        session.busy.set(false);
-                    }
-                    Outcome::Text(Selection { rect, plan }) => {
-                        remember_region(&session, rect);
-                        log_selection(&selection_frames, plan);
-                        copy_text(&session, selection_frames.clone(), plan);
-                    }
-                    Outcome::Saved(notice) => finish_delivery(&session, notice),
-                    Outcome::Canceled => {
-                        info!("selection canceled, nothing saved");
-                        session.busy.set(false);
-                    }
-                    Outcome::MonitorLost(connector) => {
-                        warn!(
-                            "monitor {connector} was disconnected during the selection, nothing saved"
-                        );
-                        notify(&session, Notice::MonitorLost);
-                        session.busy.set(false);
+                        Outcome::Edited {
+                            selection: Selection { rect, plan },
+                            image,
+                            finish,
+                            annotated,
+                        } => {
+                            remember_region(&session, rect);
+                            log_selection(&selection_frames, plan);
+                            if finish == Finish::Pin {
+                                pin::open_image(&pin_app, image, Some(rect));
+                                session.busy.set(false);
+                                return;
+                            }
+                            finish_edit(image, finish, annotated, request, session);
+                        }
+                        Outcome::Record {
+                            selection: Selection { rect, plan },
+                            gif,
+                        } => {
+                            remember_region(&session, rect);
+                            log_selection(&selection_frames, plan);
+                            record_region(&session, &selection_frames, plan, gif);
+                            session.busy.set(false);
+                        }
+                        Outcome::Text(Selection { rect, plan }) => {
+                            remember_region(&session, rect);
+                            log_selection(&selection_frames, plan);
+                            copy_text(&session, selection_frames.clone(), plan);
+                        }
+                        Outcome::Saved(notice) => finish_delivery(&session, notice),
+                        Outcome::Canceled => {
+                            info!("selection canceled, nothing saved");
+                            session.busy.set(false);
+                        }
+                        Outcome::MonitorLost(connector) => {
+                            warn!(
+                                "monitor {connector} was disconnected during the selection, nothing saved"
+                            );
+                            notify(&session, Notice::MonitorLost);
+                            session.busy.set(false);
+                        }
                     }
                 },
                 move || {

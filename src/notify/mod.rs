@@ -4,6 +4,8 @@ use std::path::PathBuf;
 
 pub use fdo::FdoNotifier;
 
+use crate::capture::{BackendKind, Skipped};
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Notice {
     Saved {
@@ -22,6 +24,10 @@ pub enum Notice {
     },
     CaptureFailed {
         reason: String,
+    },
+    CaptureFellBack {
+        failed: Skipped,
+        used: BackendKind,
     },
     ClipboardFailed {
         reason: String,
@@ -140,6 +146,7 @@ impl Notice {
             Self::Copied { .. }
             | Self::SaveFailed { .. }
             | Self::CaptureFailed { .. }
+            | Self::CaptureFellBack { .. }
             | Self::ClipboardFailed { .. }
             | Self::MonitorLost
             | Self::RecordingStarted
@@ -219,6 +226,14 @@ impl Notice {
                 image: None,
                 actions: Vec::new(),
                 urgency: Urgency::Critical,
+            },
+            Self::CaptureFellBack { failed, used } => Content {
+                summary: "Capture used a fallback",
+                body: escape(&fell_back(failed, *used)),
+                icon: "dialog-warning",
+                image: None,
+                actions: Vec::new(),
+                urgency: Urgency::Normal,
             },
             Self::ClipboardFailed { reason } => Content {
                 summary: "Screenshot not copied",
@@ -353,6 +368,22 @@ impl Notice {
     }
 }
 
+fn fell_back(failed: &Skipped, used: BackendKind) -> String {
+    let through = match used {
+        BackendKind::Portal => format!("the slower {used}"),
+        BackendKind::Kwin | BackendKind::ExtImageCopy | BackendKind::WlrScreencopy => {
+            used.to_string()
+        }
+    };
+    let reason = &failed.reason;
+    let backend = failed.backend;
+    let mut body = format!("The capture worked through {through}. {backend} failed: {reason}.");
+    if let Some(fix) = failed.kind.fix() {
+        body.push_str(&format!("\nTo fix it, {fix}."));
+    }
+    body
+}
+
 fn preview(text: &str) -> String {
     let lines = text.lines().count();
     let mut shown: String = text
@@ -383,6 +414,7 @@ fn escape(text: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::capture::CaptureError;
 
     #[test]
     fn shows_a_saved_capture_with_its_image_and_actions() {
@@ -493,6 +525,39 @@ mod tests {
         }
         .content();
         assert_eq!(content.body, "&lt;b&gt;&amp;&lt;/b&gt;");
+    }
+
+    #[test]
+    fn says_the_capture_worked_why_it_fell_back_and_the_fix() {
+        let notice = Notice::CaptureFellBack {
+            failed: Skipped::new(BackendKind::Kwin, &CaptureError::Unauthorized).unwrap(),
+            used: BackendKind::Portal,
+        };
+        let content = notice.content();
+        assert_eq!(content.summary, "Capture used a fallback");
+        assert_eq!(
+            content.body,
+            "The capture worked through the slower xdg-desktop-portal. kwin-screenshot2 failed: KWin refused ScreenShot2 access.\nTo fix it, run kiekje install-desktop-file."
+        );
+        assert_eq!(content.urgency, Urgency::Normal);
+        assert_eq!(notice.target(), None);
+    }
+
+    #[test]
+    fn names_no_fix_for_a_fallback_the_user_cannot_fix() {
+        let content = Notice::CaptureFellBack {
+            failed: Skipped::new(
+                BackendKind::ExtImageCopy,
+                &CaptureError::Wayland("<x>".into()),
+            )
+            .unwrap(),
+            used: BackendKind::WlrScreencopy,
+        }
+        .content();
+        assert_eq!(
+            content.body,
+            "The capture worked through wlr-screencopy. ext-image-copy-capture failed: Wayland error: &lt;x&gt;."
+        );
     }
 
     #[test]
