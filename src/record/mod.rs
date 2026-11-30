@@ -359,7 +359,7 @@ fn quoted(file: &Path) -> Result<&str, RecordError> {
 fn crop_stage(region: Option<(Area, Edges)>) -> String {
     region.map_or_else(String::new, |(area, edges)| {
         format!(
-            "! videoscale ! video/x-raw,width={},height={},pixel-aspect-ratio=1/1 \
+            "! videoscale name=frame ! video/x-raw,width={},height={},pixel-aspect-ratio=1/1 \
              ! videocrop left={} right={} top={} bottom={} ",
             area.frame.0, area.frame.1, edges.left, edges.right, edges.top, edges.bottom
         )
@@ -395,9 +395,9 @@ fn pipeline(
     let sound = audio_stage(audio);
     Ok(format!(
         "pipewiresrc fd={fd} path={node} do-timestamp=true \
-         ! video/x-raw \
+         ! video/x-raw,pixel-aspect-ratio=1/1 \
          ! videorate drop-only=true max-rate={MAX_RATE} \
-         {crop}! videoscale ! video/x-raw,width=[1,{MAX_WIDTH}],pixel-aspect-ratio=1/1 \
+         {crop}! videoscale name=limit ! video/x-raw,width=[1,{MAX_WIDTH}],pixel-aspect-ratio=1/1 \
          ! videoconvert \
          ! queue leaky=downstream max-size-buffers=4 max-size-time=0 max-size-bytes=0 \
          ! vp8enc deadline=1 cpu-used=8 threads={threads} end-usage=vbr target-bitrate=8000000 \
@@ -553,16 +553,52 @@ mod tests {
     #[test]
     fn caps_the_recording_rate_and_width_before_the_encoder() {
         let description = pipeline(7, 42, Path::new("/rec.webm"), None, SILENT).unwrap();
-        let system_memory = description.find("! video/x-raw ").unwrap();
+        let system_memory = description
+            .find("! video/x-raw,pixel-aspect-ratio=1/1 ")
+            .unwrap();
         let rate = description
             .find("videorate drop-only=true max-rate=30")
             .unwrap();
         let scale = description
-            .find("videoscale ! video/x-raw,width=[1,2560]")
+            .find("videoscale name=limit ! video/x-raw,width=[1,2560]")
             .unwrap();
         let queue = description.find("queue leaky=downstream").unwrap();
         let encoder = description.find("vp8enc").unwrap();
         assert!(system_memory < rate && rate < scale && scale < queue && queue < encoder);
+    }
+
+    fn record_unmarked_frames(width: u32, height: u32) -> Option<Result<(), RecordError>> {
+        if gst::check().is_err() {
+            return None;
+        }
+        let folder = std::env::temp_dir().join(format!(
+            "kiekje-record-{width}x{height}-{}",
+            std::process::id()
+        ));
+        fs::create_dir_all(&folder).unwrap();
+        let raw = folder.join("frame.raw");
+        let bytes = usize::try_from(width * height * 4).unwrap();
+        fs::write(&raw, vec![0; bytes]).unwrap();
+        let description = pipeline(7, 42, &folder.join("clip.webm"), None, SILENT).unwrap();
+        let (_, stages) = description.split_once(" ! ").unwrap();
+        let recorded = gst::Pipeline::start(&format!(
+            "multifilesrc location=\"{}\" loop=true num-buffers=5 do-timestamp=true \
+             caps=\"video/x-raw,format=BGRx,width={width},height={height},framerate=30/1\" \
+             ! {stages}",
+            raw.display()
+        ))
+        .and_then(|pipeline| pipeline.wait_end(Duration::from_secs(30)));
+        fs::remove_dir_all(folder).unwrap();
+        Some(recorded)
+    }
+
+    #[test]
+    fn records_a_wide_monitor_that_reports_no_pixel_aspect_ratio() {
+        for width in [2560, 2562, 3840] {
+            if let Some(recorded) = record_unmarked_frames(width, 64) {
+                assert!(recorded.is_ok(), "{width} wide: {recorded:?}");
+            }
+        }
     }
 
     fn area(left: u32, top: u32, width: u32, height: u32) -> Area {
