@@ -18,24 +18,21 @@ A screenshot tray app for Linux. Kiekje grabs the screen the moment you trigger 
 </p>
 
 <p align="center">
-  <img src="docs/public/editor-and-gallery.png" width="100%" alt="The Kiekje gallery on the left, a grid of captures with search and filters, and the annotation editor on the right with a box, an arrow, an ellipse and two numbered steps drawn on a capture." />
-</p>
-<p align="center">
-  <sub>Recorded in a headless Sway session with a lab build.</sub>
+  <img src="https://raw.githubusercontent.com/remcostoeten/kiekje/v0.1.0-alpha.14/landing/public/shots/editor.webp" width="100%" alt="The Kiekje annotation editor with the tool palette at the top and a capture of code below it, marked up with a box, an arrow, text, two numbered steps and a pixelated line." />
 </p>
 
 > [!WARNING]
-> Kiekje is pre-release (`0.1.0-alpha.6`). Everything below has been tested in virtual machines and headless sessions only. Runs on real hardware with Omarchy, Plasma and GNOME are still open and tracked in [issue #41](https://github.com/remcostoeten/kiekje/issues/41). Detailed lab results are on [the documentation site](https://remcostoeten.github.io/kiekje/project/lab-results).
+> Kiekje is pre-release and ships alphas only. Most of it has been tested in virtual machines and headless sessions. On real hardware, one KDE Plasma machine has run it in normal use, and its log is summarised in the [lab results](https://remcostoeten.github.io/kiekje/project/lab-results#normal-use-on-plasma). That log is not a test run. Test runs on real hardware with Omarchy, Plasma and GNOME are still open and tracked in [issue #41](https://github.com/remcostoeten/kiekje/issues/41).
 
 ## Supported
 
-Status legend: **Lab tested** means it passed in a VM or headless session. **Unverified** means the code path exists but has not run on that desktop yet.
+Status legend: **Lab tested** means it passed in a VM or headless session. **Unit tested** means the logic has tests but nobody has seen it on a desktop. **Seen in use** means the [log of normal use](https://remcostoeten.github.io/kiekje/project/lab-results#normal-use-on-plasma) on one Plasma machine shows it working, which is weaker than a test run. **Unverified** means the code path exists but has not run on that desktop yet.
 
 ### Desktops
 
 | Desktop | Capture backend | Overlay | Global shortcuts | Status |
 | --- | --- | --- | --- | --- |
-| KDE Plasma 6, Wayland | KWin `ScreenShot2` over D-Bus | layer-shell | GlobalShortcuts portal, kglobalaccel | Lab tested on Plasma 6.7.5 in a VM |
+| KDE Plasma 6, Wayland | KWin `ScreenShot2` over D-Bus, then the Screenshot portal | layer-shell | GlobalShortcuts portal, kglobalaccel | Lab tested on Plasma 6.7.5 in a VM. Seen in use on one physical machine with Plasma 6.7.5 and 6.8.2 |
 | Hyprland, Omarchy | `ext-image-copy-capture`, then `wlr-screencopy` | layer-shell | managed `hyprland.conf` include, GlobalShortcuts portal | Lab tested on Hyprland 0.56.2 in a VM. Omarchy unverified |
 | Sway and other wlroots compositors | `ext-image-copy-capture`, then `wlr-screencopy` | layer-shell | GlobalShortcuts portal where the portal offers it | Lab tested on headless sway 1.9 and 1.12 |
 | GNOME, Wayland | xdg-desktop-portal Screenshot | fullscreen window | GlobalShortcuts portal | Lab tested on GNOME 50.5 in a VM. Shortcut keys and overlay focus unverified |
@@ -62,11 +59,12 @@ Linux Mint 22 shares Ubuntu 24.04's GTK 4.14 and behaves the same, but is not in
 
 | Format | Architectures | Status |
 | --- | --- | --- |
-| Tarball with `install.sh` | x86_64 | In release `0.1.0-alpha.2` |
-| Tarball | aarch64 | From 0.1.0-alpha.3 |
-| `.deb` | x86_64, aarch64 | From 0.1.0-alpha.3 |
-| `.rpm` | x86_64, aarch64 | From 0.1.0-alpha.3 |
-| AUR `kiekje`, `kiekje-bin` | x86_64 | PKGBUILDs in `packaging/`, not published to the AUR yet |
+| Tarball with `install.sh` | x86_64, aarch64 | Attached to each release |
+| `.deb` | x86_64, aarch64 | Attached to each release |
+| `.rpm` | x86_64, aarch64 | Attached to each release |
+| AUR `kiekje`, `kiekje-bin` | x86_64 | Published from every tagged release |
+| Flatpak bundle | x86_64 | Attached to each release, not on Flathub. Unverified on desktops |
+| Nix flake | x86_64, aarch64 | `nix profile install github:remcostoeten/kiekje` |
 | From source with Cargo | any | Works |
 
 ## Not supported
@@ -74,10 +72,10 @@ Linux Mint 22 shares Ubuntu 24.04's GTK 4.14 and behaves the same, but is not in
 | What | Status | Notes |
 | --- | --- | --- |
 | X11 capture backend | On hold | Pure X11 sessions other than Plasma have no capture path. `doctor` reports it as unavailable. |
-| Flatpak | Not yet | Native packages come first. A portal-only Flatpak build is planned later. |
+| KWin ScreenShot2 and the Hyprland protocols from the Flatpak | Not yet | The sandboxed build uses the portals for capture and global shortcuts. It has no network permission and no Tesseract, so uploads, the update check and text capture do not work in it. |
 | macOS, Windows | Not planned | Kiekje is Linux only. |
 | Window capture on GNOME, Sway and X11 | Not built | Window capture needs the compositor to report where its windows are, which only Plasma 6 and Hyprland do. Elsewhere the tray item and shortcut are disabled, `kiekje capture window` exits with an error and `doctor` lists it as unavailable. |
-| Real hardware | Unverified | No run on physical machines with Omarchy, Plasma or GNOME yet. See [issue #41](https://github.com/remcostoeten/kiekje/issues/41). |
+| Test runs on real hardware | Open | One Plasma machine runs Kiekje in normal use. No test run on physical machines with Omarchy, Plasma or GNOME yet. See [issue #41](https://github.com/remcostoeten/kiekje/issues/41). |
 
 ## Features
 
@@ -85,12 +83,12 @@ Linux Mint 22 shares Ubuntu 24.04's GTK 4.14 and behaves the same, but is not in
 
 | Feature | Details | Status |
 | --- | --- | --- |
-| Frozen-frame selection | The screen is grabbed at trigger time; you select on that still image | Lab tested |
-| Region capture | Drag to select, release to copy and save | Lab tested |
-| Full screen | Every monitor, stitched into one image | Lab tested |
+| Frozen-frame selection | The screen is grabbed at trigger time; you select on that still image | Lab tested. Seen in use on Plasma |
+| Region capture | Drag to select. The inline editor opens, and Enter copies and saves. With `after_selection = "finish"` letting go does that | Lab tested. Seen in use on Plasma |
+| Full screen | Every monitor, stitched into one image | Lab tested. Seen in use on Plasma through the portal, from the edge dock |
 | Window capture | `kiekje capture window`, the tray or its own shortcut opens the overlay in window mode: the window under the pointer lights up and a click or Enter takes it. It crops the frozen frame, so anything on top of the window is in the capture | Plasma 6 and Hyprland, unverified |
 | Repeat last region | Crops the last selected area again without the overlay | Lab tested on sway |
-| Copy text | `kiekje capture text`, the tray, its own shortcut or Text in the overlay reads the region with Tesseract on this computer and copies the text. Needs `libtesseract.so.5` and language data | Read path unit and benchmark tested, overlay unverified |
+| Copy text | `kiekje capture text`, the tray, its own shortcut or Text in the overlay reads the region with Tesseract on this computer and copies the text. Needs `libtesseract.so.5` and language data | Seen in use on Plasma, from the region overlay, the tray and the edge dock. Its own shortcut is unverified |
 | Delay | `--delay` up to 60 seconds | Lab tested on sway |
 | Multi-monitor | Selections can cross monitors and mixed scales, cropped at native resolution | Lab tested on Plasma, sway, Hyprland |
 | Fractional scaling and rotation | Mapped back to physical pixels | Lab tested on sway and Hyprland virtual outputs |
@@ -99,6 +97,8 @@ Linux Mint 22 shares Ubuntu 24.04's GTK 4.14 and behaves the same, but is not in
 | Colour picker | C copies the hex colour; picked colours are listed in the gallery | Unverified on desktops |
 | Hint bar | Lists the overlay keys; `?` hides it | Lab tested on sway |
 | Monitor unplug | Disconnecting a monitor during a selection closes the overlay and cancels the capture with one notification; nothing is saved | Unit tested, unverified on desktops |
+| Headless capture | `kiekje capture fullscreen --output PATH` and `kiekje capture window --id ID --output PATH` write one file with nothing on screen; `--crop` keeps part of it. `kiekje windows` lists the ids. Window capture and the list work on Plasma only | Run on Plasma 6 on a physical machine |
+| Edge dock | Off by default. Five capture and record buttons slide out of a chosen screen corner. Needs layer shell: Plasma, Hyprland or Sway | Plasma: Capture every screen, Capture region and Copy text from region seen in use. Up to 0.1.0-alpha.14, Record screen fails on a screen wider than 2560 pixels and the GIF button makes no GIF. Both are fixed after it and were run against a PipeWire test source behind a fake portal, unverified on a real desktop. Hyprland and Sway unverified |
 
 ### Annotation
 
@@ -106,7 +106,7 @@ Linux Mint 22 shares Ubuntu 24.04's GTK 4.14 and behaves the same, but is not in
 | --- | --- | --- |
 | Inline editor | Draw on the selection right on the overlay, Spectacle style, with Accept, Cancel, Save, Save as and Copy | Lab tested on sway |
 | Editor window | Opens from the gallery or straight after a capture | Lab tested on sway |
-| Tools | Select, box, ellipse, arrow, line, pen, marker, numbered steps, text, pixelate, crop | Lab tested on sway |
+| Tools | Select, box, ellipse, arrow, line, pen, marker, numbered steps, text, check, cross, emoji, pixelate, crop | Lab tested on sway. Emoji search, turning a shape and multi-selection were tried on Plasma 6 for 0.1.0-alpha.8, stamp drawing in a headless render |
 | Styling | 7 colours, size slider (1 to 24 px), opacity slider (10 to 100%), remembered between editors | Lab tested on sway |
 | Edit shapes | Move, resize, nudge, restyle and delete placed shapes | Lab tested on sway |
 | Right-click menu | Every tool, line size, undo, redo and delete | Lab tested on sway |
@@ -118,17 +118,21 @@ Linux Mint 22 shares Ubuntu 24.04's GTK 4.14 and behaves the same, but is not in
 
 | Feature | Details | Status |
 | --- | --- | --- |
-| Clipboard | PNG on the clipboard, also from the background daemon on Plasma | Lab tested |
-| Save to disk | PNG in `~/Pictures/Kiekje`, exclusive create, never overwrites | Lab tested |
+| Clipboard | PNG on the clipboard, also from the background daemon on Plasma | Lab tested. Seen in use on Plasma |
+| Save to disk | PNG or JPEG in `~/Pictures/Kiekje`, exclusive create, never overwrites | Lab tested. Seen in use on Plasma |
 | Unsaved captures | With saving off, captures go to `~/.cache/kiekje/unsaved`, show an Unsaved badge, and Keep moves one to the folder. Pruned after 7 days | Unit tested, unverified on desktops |
 | Filename templates | e.g. `kiekje-{mode}-{date}-{time}`, live preview in Settings | Unit and lab tested |
 | Pin on screen | Keep a capture floating above other windows; drag, scroll to zoom | Unverified on desktops |
 | Notifications | With the image, Open and Show in folder actions | Lab tested |
 | Capture sound | Sound theme shutter or the bundled one, needs the GStreamer base plugins | Lab tested |
 | Gallery | Grid and list views, search, sorting, and filters for kind, period, dimensions, file size, annotated and unsaved | Filters unit tested, unverified on desktops |
-| File actions | Open, show in folder, copy image, copy path, trash, remove, edit, pin | Lab tested on sway |
-| Screen recording | `kiekje record`, Record screen in the tray menu or the capture menu. The desktop's ScreenCast picker chooses a screen or window; running it again stops and saves WebM (VP8) to `~/Videos/Kiekje`. Needs the GStreamer PipeWire plugin and the good plugins; `doctor` says what is missing | Pipeline lab tested, unverified on desktops |
-| Temporary upload | Off by default. When on, Upload and copy link (Ctrl+U) in the gallery sends the file to [Litterbox](https://litterbox.catbox.moe) and copies the link. The link expires after 1, 12, 24 or 72 hours | Unit tested, unverified on desktops |
+| File actions | Open, show in folder, copy image, copy path, trash, remove, edit, pin, rename | Lab tested on sway |
+| Screen recording | `kiekje record`, Record screen in the tray menu or the capture menu. The desktop's ScreenCast picker chooses a screen or window; running it again stops and saves WebM (VP8) to `~/Videos/Kiekje`. Needs the GStreamer PipeWire plugin and the good plugins; `doctor` says what is missing | Pipeline lab tested. Up to 0.1.0-alpha.14 it fails on a screen or window wider than 2560 pixels: on a 3840x2160 screen the 3 recordings without a region that were not cancelled all failed. Fixed after it and reproduced against a PipeWire test source, unverified through the portal |
+| Region recording | Video or GIF mode on the overlay, or Record in the inline editor, records the selected region of one screen | Seen in use on Plasma, 11 recordings saved. Hyprland, Sway and GNOME unverified |
+| Recording countdown and cancel | Three seconds before a recording starts. On Plasma, Escape pressed twice or held cancels a running recording | Cancelling in the countdown and with Escape seen in use on Plasma |
+| Recording audio | System audio on by default, the microphone optional, mixed into one track | Unverified. No run checked that a recording has sound |
+| GIF export | Ctrl+G on a recording, Export GIF on its notification, or GIF mode on the overlay | Lab tested on a generated WebM, unverified on desktops |
+| Temporary upload | Off by default. When on, Upload and copy link (Ctrl+U) in the gallery sends the file to [Litterbox](https://litterbox.catbox.moe) and copies the link. The link expires after 1, 12, 24 or 72 hours | Unit tested, unverified against the live host |
 | Missing files | Detects moved or deleted files and lets you relink them | Lab tested on sway |
 | Large libraries | Thumbnails load only for visible items; 10,000 captures tested | Lab tested on sway |
 
@@ -136,12 +140,12 @@ Linux Mint 22 shares Ubuntu 24.04's GTK 4.14 and behaves the same, but is not in
 
 | Feature | Details | Status |
 | --- | --- | --- |
-| Tray | Styled popover on left click, native menu on right click | Lab tested on Plasma. Waybar and GNOME unverified |
-| Global shortcuts | Print for a region, Shift+Print for every screen, a window shortcut without a default key, rebindable with a recorder | Lab tested on Plasma and Hyprland. The window shortcut is unverified |
-| Settings | Capture, Shortcuts, Saving, General and About pages | Lab tested on sway |
+| Tray | Styled popover on left click, native menu on right click | Lab tested on Plasma. Icon and native menu captures seen in use on Plasma. Waybar and GNOME unverified |
+| Global shortcuts | Print for a region, Shift+Print for every screen, and window, text and record shortcuts without a default key, rebindable with a recorder | Lab tested on Plasma and Hyprland. Region key seen in use on Plasma. A window capture from its shortcut is unverified |
+| Settings | Capture, Shortcuts, Saving, General, Doctor and About pages | Lab tested on sway |
 | Start at login | Toggle in Settings | Unverified |
 | Doctor | Reports what the session supports and how to fix the rest | Lab tested |
-| Update check | Off by default. When on, asks GitHub for a newer release at startup and at most once a day, with one notification per new version. Check now on the About page works either way | Unverified on desktops |
+| Update check | Off by default. When on, asks GitHub for a newer release at startup and at most once a day, with one notification per new version. Check now on the About page works either way | Finding a newer release seen in use once. The notification and Check now are unverified |
 | Clipboard manager notice | Settings and `kiekje doctor` say whether a clipboard manager such as Klipper, GPaste, CopyQ or cliphist is running. Without one, copied captures are lost when Kiekje quits | Unverified on desktops |
 | Danger zone | Reset settings, clear gallery, colours or thumbnails, with a two-click guard | Lab tested on sway |
 | Single instance | CLI commands talk to the running daemon over D-Bus | Lab tested |
@@ -158,6 +162,7 @@ Linux Mint 22 shares Ubuntu 24.04's GTK 4.14 and behaves the same, but is not in
 | W, Enter | Take the hovered window |
 | Shift+R | Take the last region |
 | D, or a tool key | Start drawing first, pick the region afterwards with S |
+| 1, 2, 3, 4 | Screenshot, Video, GIF or Text mode. G cycles them |
 | Z | Show or hide the loupe |
 | C | Copy the colour under the pointer |
 | ? | Show or hide the hint bar |
@@ -181,6 +186,9 @@ Linux Mint 22 shares Ubuntu 24.04's GTK 4.14 and behaves the same, but is not in
 | Ctrl+C | Copy only |
 | Ctrl+S | Save only |
 | Ctrl+Shift+S | Save as |
+| Ctrl+R | Record the region |
+| Ctrl+Shift+R | Record the region as a GIF |
+| Ctrl+T | Copy the text in the region |
 | Arrows | Move the region |
 | Ctrl+Arrows | Resize the region |
 | Ctrl+Z | Undo |
@@ -200,6 +208,9 @@ Linux Mint 22 shares Ubuntu 24.04's GTK 4.14 and behaves the same, but is not in
 | M | Marker |
 | N | Numbered step |
 | T | Text |
+| Y | Check |
+| U | Cross |
+| I | Emoji |
 | X | Pixelate |
 | C | Crop (editor window) |
 | [ and ] | Thinner and thicker lines |
@@ -213,9 +224,13 @@ Linux Mint 22 shares Ubuntu 24.04's GTK 4.14 and behaves the same, but is not in
 | `kiekje capture fullscreen` | Capture every screen |
 | `kiekje capture window` | Freeze the screen and pick a window (Plasma 6, Hyprland) |
 | `kiekje capture repeat` | Capture the last region again |
+| `kiekje capture text` | Select a region and copy the text in it (needs Tesseract) |
 | `kiekje capture ... --delay <s>` | Wait before grabbing the frame |
 | `kiekje capture ... --edit` | Annotate before copying and saving |
 | `kiekje capture ... --no-save` | Copy only |
+| `kiekje capture fullscreen --output <path>` | Write every screen to a new file, with nothing on screen |
+| `kiekje capture window --id <id> --output <path>` | Write one window to a new file (Plasma only) |
+| `kiekje windows` | List the open windows with their ids (Plasma only) |
 | `kiekje menu` | Open or close the capture menu |
 | `kiekje gallery` | Open the gallery |
 | `kiekje settings` | Open settings |
@@ -242,11 +257,11 @@ yay -S kiekje-bin
 curl -fsSL https://raw.githubusercontent.com/remcostoeten/kiekje/master/get.sh | bash
 ```
 
-It picks the `.deb`, `.rpm` or tarball for your system from the newest release, checks it against `SHA256SUMS` and installs it with sudo. `KIEKJE_VERSION=v0.1.0-alpha.5` pins a release, `KIEKJE_FORMAT=tarball` skips the native package.
+It picks the `.deb`, `.rpm` or tarball for your system from the newest release, checks it against `SHA256SUMS` and installs it with sudo. Setting `KIEKJE_VERSION` to a release tag pins that release, `KIEKJE_FORMAT=tarball` skips the native package.
 
 ### Release packages
 
-Download from [Releases](https://github.com/remcostoeten/kiekje/releases). `.deb` and `.rpm` packages ship from 0.1.0-alpha.3 on.
+Download from [Releases](https://github.com/remcostoeten/kiekje/releases). Each release has x86_64 and aarch64 builds.
 
 ```bash
 sudo apt install ./kiekje_VERSION-1_amd64.deb                              # Ubuntu, Debian, Mint
@@ -270,7 +285,7 @@ Download `kiekje.flatpak` from the [latest release](https://github.com/remcostoe
 flatpak install --user ./kiekje.flatpak
 ```
 
-Flatpak uses the desktop portals for capture and global shortcuts.
+The Flatpak uses the desktop portals for capture and global shortcuts.
 
 ### Nix
 
@@ -297,7 +312,7 @@ Other distributions need GTK 4.14 or newer and gtk4-layer-shell 1.1. [.github/wo
 1. Run `kiekje daemon`, or turn on Start Kiekje at login in Settings.
 2. On KDE, run `kiekje install-desktop-file` once. KWin only allows screenshots from an app with a desktop file.
 3. On Hyprland, add the `source` line that `kiekje doctor` prints to your `hyprland.conf` so the Print binds load.
-4. Press Print, drag, and let go. The region is on your clipboard and in `~/Pictures/Kiekje`.
+4. Press Print, drag, and press Enter. The region is on your clipboard and in `~/Pictures/Kiekje`.
 
 Settings live in `~/.config/kiekje/config.toml`. The inline editor opens after every selection by default. Set `[capture] after_selection = "finish"` to copy and save as soon as you let go.
 
@@ -312,6 +327,7 @@ Uploading is off by default too. With Upload to a temporary link on in Settings,
 | Data | Location |
 | --- | --- |
 | Captures | `~/Pictures/Kiekje` (configurable) |
+| Recordings | `~/Videos/Kiekje` |
 | Settings | `$XDG_CONFIG_HOME/kiekje` |
 | Gallery index | `$XDG_DATA_HOME/kiekje` |
 | Thumbnails, unsaved captures | `$XDG_CACHE_HOME/kiekje` |

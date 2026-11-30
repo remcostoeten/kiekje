@@ -1,11 +1,11 @@
 ---
 title: Record and share
-description: WebM screen recording through the ScreenCast portal and opt-in temporary upload links.
+description: WebM screen and region recording through the ScreenCast portal, GIF export and opt-in temporary upload links.
 ---
 
 # Record and share
 
-Both features landed in 0.1.0-alpha.6. The recording pipeline is lab tested against a PipeWire source; the portal handshake and the live upload are unverified on a real desktop.
+Region recording has been seen in use on one physical KDE Plasma machine. Up to 0.1.0-alpha.14, recording a screen or window wider than 2560 pixels fails with a GStreamer negotiation error; [record a region](#record-a-region) on such a screen instead. In those versions recording as a GIF, from the overlay, the editor or the dock, saves the WebM but makes no GIF; export the GIF from the gallery instead. Both are fixed in the next release, and the fixes are unverified on a real desktop. Recording audio, GIF export from a real recording and the live upload are unverified on a real desktop. The [support matrix](/reference/support) has the status per feature and the [lab results](/project/lab-results#normal-use-on-plasma) have the counts.
 
 ## Screen recording
 
@@ -39,7 +39,9 @@ Recording goes through the ScreenCast portal and a GStreamer pipeline with `pipe
 
 Without them the recording fails with a notification naming the package, and `kiekje doctor` shows the same under `recording`.
 
-Next on the list: a region crop, MP4 with H.264 through VA-API, pause and resume, and microphone and desktop audio through PipeWire. None of that exists yet.
+Recordings capture system audio by default and the microphone when you turn it on, mixed into one track. Settings has a switch for each, and the tray menu has one for the microphone.
+
+Next on the list: MP4 with H.264 through VA-API, and pause and resume. Neither exists yet.
 
 ## Temporary upload links
 

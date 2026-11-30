@@ -4,6 +4,20 @@ All notable changes to Kiekje. The full notes for each release, including what w
 
 ## [Unreleased]
 
+### Added
+
+- A capture that falls back to another backend because the preferred one failed sends one notification per cause in each daemon run, and `kiekje doctor` shows it until capture recovers.
+
+### Changed
+
+- A config key this version does not know no longer resets every setting. It is ignored, kept when the file is saved, and named in the log and in `kiekje doctor`. A file that can't be used sends one notification.
+
+### Fixed
+
+- Recording a screen or window wider than 2560 pixels without a region, which always failed with a GStreamer negotiation error.
+- Recording as a GIF from the overlay, the editor or the dock, which saved the WebM but never made the GIF.
+- Changing a drawing key could overwrite another setting saved at the same moment.
+
 ## [0.1.0-alpha.14] - 2026-11-29
 
 ### Fixed

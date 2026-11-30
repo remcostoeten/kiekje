@@ -9,7 +9,7 @@ Kiekje picks its backends at runtime from the Wayland registry, D-Bus names, por
 
 | Desktop | Capture backend | Overlay | Global shortcuts | Status |
 | --- | --- | --- | --- | --- |
-| KDE Plasma 6, Wayland | KWin `ScreenShot2` over D-Bus | layer-shell | GlobalShortcuts portal, kglobalaccel | Lab tested on Plasma 6.7.5 in a VM |
+| KDE Plasma 6, Wayland | KWin `ScreenShot2` over D-Bus, then the Screenshot portal | layer-shell | GlobalShortcuts portal, kglobalaccel | Lab tested on Plasma 6.7.5 in a VM. Seen in use on one physical machine with Plasma 6.7.5 and 6.8.2 |
 | Hyprland, Omarchy | `ext-image-copy-capture`, then `wlr-screencopy` | layer-shell | Managed `hyprland.conf` include, GlobalShortcuts portal | Lab tested on Hyprland 0.56.2 in a VM. Omarchy unverified |
 | Sway and other wlroots compositors | `ext-image-copy-capture`, then `wlr-screencopy` | layer-shell | GlobalShortcuts portal where the portal offers it | Lab tested on headless sway 1.9 and 1.12 |
 | GNOME, Wayland | xdg-desktop-portal Screenshot | fullscreen window | GlobalShortcuts portal | Lab tested on GNOME 50.5 in a VM. Shortcut keys and overlay focus unverified |
