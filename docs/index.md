@@ -97,5 +97,5 @@ nix profile install github:remcostoeten/kiekje
 The [install page](/guide/install) covers openSUSE, the tarball, Flatpak and building from source.
 
 ::: warning Pre-release
-Kiekje ships as alphas from GitHub Releases. Everything has been tested in virtual machines and headless sessions. Runs on real hardware with Omarchy, Plasma and GNOME are still open and tracked in [issue #41](https://github.com/remcostoeten/kiekje/issues/41). The [support matrix](/reference/support) says what is lab tested and what is unverified.
+Kiekje ships as alphas from GitHub Releases. Features are tested in virtual machines and headless sessions, and one KDE Plasma machine runs Kiekje in normal use. Test runs on real hardware with Omarchy, Plasma and GNOME are still open and tracked in [issue #41](https://github.com/remcostoeten/kiekje/issues/41). The [support matrix](/reference/support) says what is lab tested and what is unverified.
 :::

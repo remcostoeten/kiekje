@@ -25,7 +25,7 @@ The script picks the `.deb`, `.rpm` or tarball for your system from the newest r
 
 | Variable | Effect |
 | --- | --- |
-| `KIEKJE_VERSION=v0.1.0-alpha.6` | Pins a release instead of taking the newest |
+| `KIEKJE_VERSION=<tag>` | Pins a release instead of taking the newest |
 | `KIEKJE_FORMAT=tarball` | Skips the native package and installs the tarball |
 
 ## Release packages

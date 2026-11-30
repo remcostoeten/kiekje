@@ -1,6 +1,6 @@
 ---
 title: Lab results
-description: Measurements and verified behavior from VMs and headless sessions, per desktop and per feature.
+description: Measurements and verified behavior from VMs, headless sessions and one physical Plasma machine, per desktop and per feature.
 ---
 
 # Phase 0 results
@@ -477,3 +477,49 @@ This is wall time for the whole CLI process (start, GTK init, KWin `ScreenShot2`
 Storage errors with `--output`, each exit 1 with the OS error and no file left: a read-only folder (`Permission denied`), an existing file, untouched (`File exists`), a missing folder (`No such file or directory`) and a full 512 KiB or 1 MiB tmpfs (`No space left on device`; the partial file is removed). 20 processes started together on 20 paths wrote 20 valid files in 1.6 s.
 
 Unverified: the daemon's save path and its error notice for the same cases, and 20 triggers in one second, which the daemon drops while one capture runs. `saves_twenty_captures_with_the_same_name` covers 20 saves under one name, one after another.
+
+## Normal use on Plasma
+
+Read on 2026-11-30 from the daemon's journal on one physical machine: i7-10700F, NVIDIA, Arch Linux, KDE Plasma on Wayland. This is a log of normal use and not a test run. Nobody checked the pixels, the clipboard contents or the files, several builds ran in the period, and only what the daemon logs is counted. It covers 10,926 lines from 2026-10-22 to 2026-11-30. Plasma was 6.7.5 until the upgrade to 6.8.2 on 2026-11-15. The screen was one 3840x2160 monitor, with a 2560x1440 monitor next to it for part of 2026-11-14 to 2026-11-18.
+
+| Seen in the log | Plasma 6.7.5 | Plasma 6.8.2 | Total |
+| --- | --- | --- | --- |
+| Region shortcut pressed | 437 | 261 | 698 |
+| Frame grabbed through KWin | 277 | 15 | 292 |
+| Frame grabbed through the portal | 155 | 292 | 447 |
+| Image copied, grabbed through KWin | 218 | 7 | 225 |
+| Image copied, grabbed through the portal | 110 | 237 | 347 |
+| Image file saved | 109 | 9 | 118 |
+| Text read from a region | 2 | 11 | 13 |
+
+- Every portal grab followed a KWin attempt that failed. 155 times KWin refused ScreenShot2 access, all on 6.7.5. 292 times Kiekje rejected KWin's pixel format 16, all on 6.8.2 and the bug fixed in 0.1.0-alpha.14. The 15 KWin grabs on 6.8.2 are from 2026-11-29 and 2026-11-30 and have the format that fix added.
+- The overlay was painted 734 times, 30 of them with two monitors. 7 selections were on the second monitor. None crossed monitors.
+- 109 of the 118 saved files were not listed in the gallery, because an older build refused a library written by a newer one.
+- All 13 text reads ended without an error or an empty result. 9 followed the region shortcut, 3 the edge dock and 1 the tray menu.
+- The daemon showed the tray icon 84 times. Capture region and Copy text from region were each picked once from the native menu and finished. Capture window was picked once, with no window captured.
+- The fullscreen shortcut was bound but never pressed. The window shortcut was pressed 8 times and no window was captured.
+- The update check logged a newer release once.
+
+Recording was started 19 times:
+
+| Start | Saved | Cancelled | Failed |
+| --- | --- | --- | --- |
+| After a region selection | 11 | 3 | 0 |
+| The edge dock's Record screen button, no region | 0 | 2 | 3 |
+
+- All 11 saved recordings followed a region selection.
+- All 3 failures are `GStreamer error: negotiation problem`, 4 to 14 seconds after Record screen on the 3840x2160 monitor. The cause is a source wider than 2560 pixels, so recording a whole screen of that size does not work. Fixed after 0.1.0-alpha.14: against a private PipeWire daemon a 3840x2160 test source failed with the same error before the fix and recorded as 2560x1440 with it. A recording of a real monitor with the fix is unverified.
+- Of the 3 cancelled region recordings, 2 were cancelled in the countdown and 1 with Escape.
+- The microphone was switched on and off once, with no recording in between. No line says whether a recording has sound.
+
+A dock line only proves that the button was clicked. What followed each click:
+
+| Dock button | Clicks | What the log shows next |
+| --- | --- | --- |
+| Capture region | 63 | 55 images copied, 6 selections cancelled, 2 with neither |
+| Record screen | 6 | 3 failures, 2 cancelled starts, 1 click that stopped one of those starts |
+| Capture every screen | 4 | 4 images copied, 3 of them saved, 1 of them 3840x3600 from both monitors. All through the portal |
+| Copy text from region | 4 | 3 texts read, 1 selection cancelled |
+| Record a GIF of a region | 3 | 2 region recordings saved as WebM, 1 cancelled. No GIF was made: the code cleared the GIF choice before it read it, fixed after 0.1.0-alpha.14 |
+
+Not in the log, so still unverified on this machine: GIF export, uploads, window capture, pins, the Check now button, the capture shortcuts other than region, and recording with sound. Hyprland, Sway and GNOME are not covered.
