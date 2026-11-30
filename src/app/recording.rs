@@ -380,7 +380,6 @@ fn end_recording(session: &Session) {
     }
     session.recorder.marker.take();
     session.recorder.frame.take();
-    session.recorder.gif_after.set(false);
     if session.recorder.live.replace(false) {
         set_tray_recording(session, false);
     }

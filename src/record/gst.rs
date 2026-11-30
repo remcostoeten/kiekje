@@ -1,4 +1,5 @@
 use std::ffi::{CStr, CString, c_char, c_int, c_uint, c_void};
+use std::fmt;
 use std::sync::OnceLock;
 use std::time::{Duration, Instant};
 
@@ -85,6 +86,27 @@ const AUDIO_ELEMENTS: [(&CStr, &str); 5] = [
 
 type Pointer = *mut c_void;
 
+#[repr(C)]
+struct MiniObject {
+    kind: usize,
+    refcount: c_int,
+    lockstate: c_int,
+    flags: c_uint,
+    copy: Pointer,
+    dispose: Pointer,
+    free: Pointer,
+    private_count: c_uint,
+    private: Pointer,
+}
+
+#[repr(C)]
+struct Message {
+    object: MiniObject,
+    kind: c_int,
+    timestamp: u64,
+    source: Pointer,
+}
+
 struct Api {
     find: unsafe extern "C" fn(*const c_char) -> Pointer,
     parse_launch: unsafe extern "C" fn(*const c_char, *mut *mut glib::ffi::GError) -> Pointer,
@@ -95,6 +117,7 @@ struct Api {
     pop: unsafe extern "C" fn(Pointer, u64, c_uint) -> Pointer,
     parse_error: unsafe extern "C" fn(Pointer, *mut *mut glib::ffi::GError, *mut *mut c_char),
     message_structure: unsafe extern "C" fn(Pointer) -> Pointer,
+    object_name: unsafe extern "C" fn(Pointer) -> *mut c_char,
     message_unref: unsafe extern "C" fn(Pointer),
     object_unref: unsafe extern "C" fn(Pointer),
 }
@@ -168,6 +191,7 @@ fn load() -> Result<Api, GstError> {
             pop: bind(library, c"gst_bus_timed_pop_filtered")?,
             parse_error: bind(library, c"gst_message_parse_error")?,
             message_structure: bind(library, c"gst_message_get_structure")?,
+            object_name: bind(library, c"gst_object_get_name")?,
             message_unref: bind(library, c"gst_mini_object_unref")?,
             object_unref: bind(library, c"gst_object_unref")?,
         };
@@ -202,6 +226,27 @@ unsafe fn symbol(library: Pointer, name: &'static CStr) -> Result<Pointer, GstEr
 pub enum Poll {
     Ended,
     Failed(String),
+}
+
+#[derive(Debug, PartialEq, Eq)]
+struct Failure {
+    element: Option<String>,
+    reason: String,
+    detail: Option<String>,
+}
+
+impl fmt::Display for Failure {
+    fn fmt(&self, formatter: &mut fmt::Formatter) -> fmt::Result {
+        let element = self.element.as_deref().unwrap_or("an unknown element");
+        write!(formatter, "{element} failed: {}", self.reason)?;
+        match &self.detail {
+            Some(detail) => {
+                let lines: Vec<&str> = detail.lines().map(str::trim).collect();
+                write!(formatter, " ({})", lines.join(" "))
+            }
+            None => Ok(()),
+        }
+    }
 }
 
 pub struct Pipeline {
@@ -267,21 +312,31 @@ impl Pipeline {
             unsafe { (self.api.message_unref)(message) };
             return Some(Poll::Ended);
         }
+        let failure = self.failure(message);
+        // SAFETY: `message` is owned by us and released once.
+        unsafe { (self.api.message_unref)(message) };
+        error!("GStreamer element {failure}");
+        Some(Poll::Failed(failure.reason))
+    }
+
+    fn failure(&self, message: Pointer) -> Failure {
         let mut error = std::ptr::null_mut();
-        let mut debug = std::ptr::null_mut();
-        // SAFETY: `message` is an error message we own; both out pointers are valid.
+        let mut detail = std::ptr::null_mut();
+        // SAFETY: `message` is a live error message laid out as `Message`; every text it yields is ours.
         unsafe {
-            (self.api.parse_error)(message, &mut error, &mut debug);
-            if !debug.is_null() {
-                debug!(
-                    "GStreamer detail: {}",
-                    CStr::from_ptr(debug).to_string_lossy()
-                );
+            (self.api.parse_error)(message, &mut error, &mut detail);
+            let source = (*message.cast::<Message>()).source;
+            let name = if source.is_null() {
+                std::ptr::null_mut()
+            } else {
+                (self.api.object_name)(source)
+            };
+            Failure {
+                element: take_text(name),
+                reason: take_error(error),
+                detail: take_text(detail),
             }
-            glib::ffi::g_free(debug.cast());
-            (self.api.message_unref)(message);
         }
-        Some(Poll::Failed(take_error(error)))
     }
 
     /// Asks the pipeline to finish the file and waits up to `wait` for it.
@@ -504,6 +559,18 @@ impl Drop for FrameSink<'_> {
     }
 }
 
+unsafe fn take_text(text: *mut c_char) -> Option<String> {
+    if text.is_null() {
+        return None;
+    }
+    // SAFETY: the caller passes an owned nul-terminated string, which is freed once.
+    unsafe {
+        let copy = CStr::from_ptr(text).to_string_lossy().into_owned();
+        glib::ffi::g_free(text.cast());
+        Some(copy)
+    }
+}
+
 fn take_error(error: *mut glib::ffi::GError) -> String {
     if error.is_null() {
         return "GStreamer reported an unknown error".into();
@@ -512,4 +579,63 @@ fn take_error(error: *mut glib::ffi::GError) -> String {
     unsafe { glib::Error::from_glib_full(error) }
         .message()
         .to_owned()
+}
+
+#[cfg(test)]
+pub fn ready_for_tests() -> bool {
+    match check() {
+        Ok(()) => true,
+        Err(error) if std::env::var_os("KIEKJE_REQUIRE_GSTREAMER").is_some() => panic!("{error}"),
+        Err(error) => {
+            eprintln!("skipped: {error}");
+            false
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn names_the_failing_element_with_its_detail() {
+        if !ready_for_tests() {
+            return;
+        }
+        let pipeline = Pipeline::start(
+            "fakesrc num-buffers=10 ! identity name=breaker error-after=1 ! fakesink",
+        )
+        .unwrap();
+        let message = pipeline.pop(Duration::from_secs(5), MESSAGE_ERROR).unwrap();
+        let failure = pipeline.failure(message);
+        // SAFETY: `message` is owned by us and released once.
+        unsafe { (pipeline.api.message_unref)(message) };
+        assert_eq!(failure.element.as_deref(), Some("breaker"));
+        assert!(
+            failure
+                .detail
+                .is_some_and(|detail| detail.contains("breaker"))
+        );
+        assert!(!failure.reason.contains("breaker"));
+    }
+
+    #[test]
+    fn logs_a_failure_on_one_line() {
+        let failure = Failure {
+            element: Some("limit".into()),
+            reason: "GStreamer error: negotiation problem.".into(),
+            detail: Some("gstvideoconvertscale.c(1823): fixate ():\ninteger overflow".into()),
+        };
+        assert_eq!(
+            failure.to_string(),
+            "limit failed: GStreamer error: negotiation problem. \
+             (gstvideoconvertscale.c(1823): fixate (): integer overflow)"
+        );
+        let bare = Failure {
+            element: None,
+            reason: "stopped".into(),
+            detail: None,
+        };
+        assert_eq!(bare.to_string(), "an unknown element failed: stopped");
+    }
 }
