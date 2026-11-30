@@ -523,3 +523,22 @@ A dock line only proves that the button was clicked. What followed each click:
 | Record a GIF of a region | 3 | 2 region recordings saved as WebM, 1 cancelled. No GIF was made: the code cleared the GIF choice before it read it, fixed after 0.1.0-alpha.14 |
 
 Not in the log, so still unverified on this machine: GIF export, uploads, window capture, pins, the Check now button, the capture shortcuts other than region, and recording with sound. Hyprland, Sway and GNOME are not covered.
+
+# Dragging captures out, headless KWin
+
+Run on 2026-11-30 with KWin 6.8.2 on its virtual output at 1600x900, in a private session bus and home folder. The pointer and keyboard went through KWin's fake input protocol. Debug build. No physical desktop was involved.
+
+| Source | Target | Result |
+| --- | --- | --- |
+| Gallery card | GTK 4 app that takes files | The file, copy offered as the only action |
+| Gallery card | GTK 4 app that takes `image/png` | The image, 1600x900 |
+| Gallery card and list row | Qt 6 app | The file and the image |
+| Gallery card | Brave page with a drop handler | A PNG file, decoded at 1600x900 |
+| Gallery card | Dolphin, Copy Here | An identical copy, the capture unchanged |
+| Gallery card | Dolphin, Move Into New Folder | The capture was moved, although only a copy was offered |
+| Pin, Ctrl+drag | GTK 4 files, GTK 4 image, Qt 6 and Brave | The file, the image, or both. The pin stayed in place |
+| Pin, plain drag | The same layer-shell pin | The pin moved. A 2 pixel drag did not move it |
+| Pin whose file was removed, Ctrl+drag | Qt 6 app | The image without a file |
+| Gallery row whose file was removed while the gallery was open | Qt 6 app | An empty drop. The gallery had not marked it missing yet |
+
+Flatpak targets, pins made on the overlay, fractional scale, several monitors, Hyprland and GNOME were not run.

@@ -85,7 +85,7 @@ By default the region is copied and saved when you let go. Two things change tha
 - `kiekje capture --edit`, the tray's Annotate region item, or `[capture] after_selection = "edit"` (the default) keep the overlay open with the drawing tools above the region and Accept, Cancel, Save, Save as and Copy below it. See [Annotate](/guide/annotate).
 - `--no-save` copies to the clipboard only. With `[saving] enabled = false` every capture is treated that way and listed in the gallery as Unsaved. See [Gallery](/guide/gallery).
 
-A capture can also be pinned on screen as a floating window from the overlay, the gallery or `kiekje pin <path>`. Drag it around, scroll to zoom, <kbd>Esc</kbd> closes it. On GNOME a pinned window is not guaranteed to stay on top.
+A capture can also be pinned on screen as a floating window from the overlay, the gallery or `kiekje pin <path>`. Drag it around, <kbd>Ctrl</kbd>+drag it into another app, scroll to zoom, <kbd>Esc</kbd> closes it. On GNOME a pinned window is not guaranteed to stay on top.
 
 ## Output
 

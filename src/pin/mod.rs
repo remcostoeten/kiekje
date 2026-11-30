@@ -17,6 +17,7 @@ use crate::output::{self, Image};
 use crate::overlay;
 use crate::storage::{self, ImageFormat, Naming};
 use crate::ui;
+use crate::ui::drag;
 
 const ACTIONS: &str = "pin";
 const DRAG_THRESHOLD: f64 = 4.0;
@@ -84,6 +85,12 @@ impl Action {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum PointerDrag {
+    Move,
+    Share,
+}
+
 struct Pin {
     window: gtk::Window,
     frame: gtk::Overlay,
@@ -91,6 +98,9 @@ struct Pin {
     toast: gtk::Label,
     menu: gtk::PopoverMenu,
     texture: gdk::Texture,
+    file: RefCell<Option<PathBuf>>,
+    on_disk: Cell<bool>,
+    pointer_drag: Cell<Option<PointerDrag>>,
     base: (f64, f64),
     zoom: Cell<f64>,
     stacking: Stacking,
@@ -143,7 +153,7 @@ pub fn open_image(app: &gtk::Application, image: Image, selection: Option<Logica
         Some(rect) => (f64::from(rect.width), f64::from(rect.height)),
         None => natural_size(&texture, monitor.as_ref()),
     };
-    show(app, texture, base, monitor, origin);
+    show(app, texture, None, base, monitor, origin);
 }
 
 /// Loads an image file off the main thread and pins it centered on the monitor of `near`.
@@ -162,13 +172,16 @@ pub async fn open_file(
     let texture = gio::spawn_blocking(move || gdk::Texture::from_filename(&target))
         .await
         .map_err(|_| PinError::Worker)?
-        .map_err(|source| PinError::Read { path, source })?;
+        .map_err(|source| PinError::Read {
+            path: path.clone(),
+            source,
+        })?;
     let monitor = near
         .and_then(|window| window.surface())
         .and_then(|surface| surface.display().monitor_at_surface(&surface))
         .or_else(|| gdk_monitors().into_iter().next());
     let base = natural_size(&texture, monitor.as_ref());
-    show(app, texture, base, monitor, None);
+    show(app, texture, Some(path), base, monitor, None);
     Ok(())
 }
 
@@ -200,6 +213,7 @@ fn natural_size(texture: &gdk::Texture, monitor: Option<&gdk::Monitor>) -> (f64,
 fn show(
     app: &gtk::Application,
     texture: gdk::Texture,
+    file: Option<PathBuf>,
     base: (f64, f64),
     monitor: Option<gdk::Monitor>,
     origin: Option<(i32, i32)>,
@@ -260,10 +274,10 @@ fn show(
     frame.add_overlay(&toast);
     let instructions = match stacking {
         Stacking::Layer => {
-            "Pinned capture. Arrows move one pixel, Shift and arrows move ten pixels. Drag to move, plus and minus zoom, Page Up and Page Down change opacity, Escape closes. Shift+F10 opens actions."
+            "Pinned capture. Arrows move one pixel, Shift and arrows move ten pixels. Drag to move, Ctrl+drag to take the image to another app, plus and minus zoom, Page Up and Page Down change opacity, Escape closes. Shift+F10 opens actions."
         }
         Stacking::Toplevel => {
-            "Pinned capture. Keyboard movement is unavailable on this desktop; use your window manager's move command or drag to move. Plus and minus zoom, Page Up and Page Down change opacity, Escape closes. Shift+F10 opens actions."
+            "Pinned capture. Keyboard movement is unavailable on this desktop; use your window manager's move command or drag to move. Ctrl+drag takes the image to another app. Plus and minus zoom, Page Up and Page Down change opacity, Escape closes. Shift+F10 opens actions."
         }
     };
     frame.update_property(&[gtk::accessible::Property::Label(instructions)]);
@@ -278,6 +292,9 @@ fn show(
         toast,
         menu,
         texture,
+        on_disk: Cell::new(file.is_some()),
+        file: RefCell::new(file),
+        pointer_drag: Cell::new(None),
         base,
         zoom: Cell::new(zoom),
         stacking,
@@ -355,11 +372,23 @@ fn connect_pointer(pin: &Rc<Pin>) {
     let moving = Rc::downgrade(pin);
     let handed_off = Rc::new(Cell::new(false));
     let begin_handed_off = handed_off.clone();
-    drag.connect_drag_begin(move |_, _, _| begin_handed_off.set(false));
+    let begun = Rc::downgrade(pin);
+    drag.connect_drag_begin(move |_, _, _| {
+        begin_handed_off.set(false);
+        if let Some(pin) = begun.upgrade() {
+            pin.pointer_drag.set(None);
+        }
+    });
     drag.connect_drag_update(move |gesture, dx, dy| {
         let Some(pin) = moving.upgrade() else {
             return;
         };
+        if pin.pointer_drag.get().is_none() && dx.hypot(dy) < DRAG_THRESHOLD {
+            return;
+        }
+        if pin.pointer_drag(gesture.current_event_state()) == PointerDrag::Share {
+            return;
+        }
         match pin.stacking {
             Stacking::Layer => {
                 let size = pin.size();
@@ -372,7 +401,7 @@ fn connect_pointer(pin: &Rc<Pin>) {
                 pin.apply_margins();
             }
             Stacking::Toplevel => {
-                if handed_off.get() || dx.hypot(dy) < DRAG_THRESHOLD {
+                if handed_off.get() {
                     return;
                 }
                 handed_off.set(true);
@@ -381,6 +410,16 @@ fn connect_pointer(pin: &Rc<Pin>) {
         }
     });
     pin.frame.add_controller(drag);
+    pin.frame.add_controller(share_source(pin));
+
+    let hover = gtk::EventControllerMotion::new();
+    let entered = Rc::downgrade(pin);
+    hover.connect_enter(move |_, _, _| {
+        if let Some(pin) = entered.upgrade() {
+            pin.check_file();
+        }
+    });
+    pin.frame.add_controller(hover);
 
     let primary = gtk::GestureClick::new();
     primary.set_button(gdk::BUTTON_PRIMARY);
@@ -415,6 +454,28 @@ fn connect_pointer(pin: &Rc<Pin>) {
         glib::Propagation::Stop
     });
     pin.frame.add_controller(scroll);
+}
+
+fn share_source(pin: &Rc<Pin>) -> gtk::DragSource {
+    let source = gtk::DragSource::builder()
+        .actions(gdk::DragAction::COPY)
+        .build();
+    let offering = Rc::downgrade(pin);
+    source.connect_prepare(move |source, _, _| {
+        let pin = offering.upgrade()?;
+        if pin.pointer_drag(source.current_event_state()) == PointerDrag::Move {
+            return None;
+        }
+        let offer = drag::pin_offer(pin.file.borrow().as_deref(), pin.on_disk.get());
+        drag::content(&offer, Some(&pin.texture))
+    });
+    let shown = Rc::downgrade(pin);
+    source.connect_drag_begin(move |source, _| {
+        if let Some(pin) = shown.upgrade() {
+            drag::set_icon(source, &pin.texture);
+        }
+    });
+    source
 }
 
 fn connect_keys(pin: &Rc<Pin>) {
@@ -475,6 +536,14 @@ fn keyboard_movement(stacking: Stacking, key: &str, shift: bool) -> Option<(f64,
     }
 }
 
+fn pointer_drag(state: gdk::ModifierType) -> PointerDrag {
+    if state.contains(gdk::ModifierType::CONTROL_MASK) {
+        PointerDrag::Share
+    } else {
+        PointerDrag::Move
+    }
+}
+
 fn adjusted_opacity(current: f64, delta: f64) -> f64 {
     (current + delta).clamp(0.2, 1.0)
 }
@@ -493,6 +562,26 @@ impl Pin {
     fn popup_centered(&self) {
         let (width, height) = self.size();
         show_menu(&self.menu, f64::from(width) / 2.0, f64::from(height) / 2.0);
+    }
+
+    fn pointer_drag(&self, state: gdk::ModifierType) -> PointerDrag {
+        let decided = self.pointer_drag.get().unwrap_or(pointer_drag(state));
+        self.pointer_drag.set(Some(decided));
+        decided
+    }
+
+    fn check_file(self: &Rc<Self>) {
+        let Some(path) = self.file.borrow().clone() else {
+            return;
+        };
+        let pin = self.clone();
+        glib::spawn_future_local(async move {
+            let checked = path.clone();
+            let on_disk = gio::spawn_blocking(move || checked.is_file()).await;
+            if pin.file.borrow().as_ref() == Some(&path) {
+                pin.on_disk.set(on_disk.unwrap_or(false));
+            }
+        });
     }
 
     fn apply_margins(&self) {
@@ -616,6 +705,8 @@ impl Pin {
             match written {
                 Ok(Ok(path)) => {
                     info!("saved the pin to {}", path.display());
+                    pin.file.replace(Some(path));
+                    pin.on_disk.set(true);
                     pin.say("Saved");
                 }
                 Ok(Err(error)) => {
@@ -716,6 +807,18 @@ mod tests {
             assert_eq!(keyboard_movement(Stacking::Toplevel, key, true), None);
         }
         assert_eq!(keyboard_movement(Stacking::Layer, "Escape", false), None);
+    }
+
+    #[test]
+    fn takes_the_image_out_with_ctrl_and_moves_the_pin_otherwise() {
+        use gdk::ModifierType as State;
+        let pressed = State::BUTTON1_MASK;
+        assert_eq!(pointer_drag(pressed), PointerDrag::Move);
+        assert_eq!(pointer_drag(pressed | State::SHIFT_MASK), PointerDrag::Move);
+        assert_eq!(
+            pointer_drag(pressed | State::CONTROL_MASK),
+            PointerDrag::Share
+        );
     }
 
     #[test]
