@@ -6,7 +6,9 @@ pub mod wlroots;
 
 use std::cell::OnceCell;
 
-use crate::capture::{BackendChoice, BackendKind, Capture, CaptureError, Frame, MonitorInfo};
+use crate::capture::{
+    BackendChoice, BackendKind, Capture, CaptureError, Frame, MonitorInfo, Skipped,
+};
 use detect::{Environment, WLR_SCREENCOPY};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -100,7 +102,6 @@ pub fn capture_some(
     wanted: &[MonitorInfo],
     include_cursor: bool,
 ) -> Result<Capture, CaptureError> {
-    let mut skipped = Vec::new();
     let mut found = candidates(choice, &detect::probe_compositor());
     if choice.allows(BackendKind::Portal) {
         found.push(BackendKind::Portal);
@@ -114,40 +115,57 @@ pub fn capture_some(
                 .is_some()
         })
     };
+    let captured = first_working(found, has_portal, |kind| {
+        backend(kind).capture_some(all, wanted, include_cursor)
+    });
+    captured.unwrap_or_else(|| {
+        Err(CaptureError::Unavailable(format!(
+            "no `{}` capture backend in this session; run `kiekje doctor`",
+            choice.as_str()
+        )))
+    })
+}
+
+fn first_working(
+    found: Vec<BackendKind>,
+    has_portal: impl Fn() -> bool,
+    grab: impl Fn(BackendKind) -> Result<Vec<Frame>, CaptureError>,
+) -> Option<Result<Capture, CaptureError>> {
+    let mut skipped = Vec::new();
     let mut kinds = found.into_iter().peekable();
     while let Some(kind) = kinds.next() {
         if kind == BackendKind::Portal && !has_portal() {
             continue;
         }
-        match backend(kind).capture_some(all, wanted, include_cursor) {
+        let error = match grab(kind) {
             Ok(frames) => {
-                return Ok(Capture {
+                return Some(Ok(Capture {
                     backend: kind,
                     frames,
-                    fallback_reason: (!skipped.is_empty()).then(|| skipped.join("; ")),
+                    skipped,
                     windows: Vec::new(),
-                });
+                }));
             }
-            Err(error)
+            Err(error) => error,
+        };
+        match Skipped::new(kind, &error) {
+            Some(skip)
                 if kinds
                     .peek()
-                    .is_some_and(|next| *next != BackendKind::Portal || has_portal())
-                    && error.allows_fallback() =>
+                    .is_some_and(|next| *next != BackendKind::Portal || has_portal()) =>
             {
-                skipped.push(format!("{kind}: {error}"));
+                skipped.push(skip);
             }
-            Err(error) => return Err(error),
+            Some(_) | None => return Some(Err(error)),
         }
     }
-    Err(CaptureError::Unavailable(format!(
-        "no `{}` capture backend in this session; run `kiekje doctor`",
-        choice.as_str()
-    )))
+    None
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::capture::SkipKind;
     use detect::{
         EXT_IMAGE_COPY_CAPTURE, EXT_OUTPUT_IMAGE_CAPTURE_SOURCE, LAYER_SHELL, PLASMA_SHELL,
     };
@@ -227,5 +245,62 @@ mod tests {
             [BackendKind::Portal]
         );
         assert!(candidates(BackendChoice::Kwin, &gnome).is_empty());
+    }
+
+    #[test]
+    fn reports_each_backend_it_passed_over_as_typed_data() {
+        let capture = first_working(
+            vec![BackendKind::Kwin, BackendKind::Portal],
+            || true,
+            |kind| match kind {
+                BackendKind::Kwin => Err(CaptureError::UnsupportedFormat(16)),
+                _ => Ok(Vec::new()),
+            },
+        )
+        .unwrap()
+        .unwrap();
+        assert_eq!(capture.backend, BackendKind::Portal);
+        assert_eq!(
+            capture.skipped,
+            [Skipped {
+                backend: BackendKind::Kwin,
+                kind: SkipKind::UnsupportedFormat,
+                reason: "unsupported pixel format 16".into(),
+            }]
+        );
+    }
+
+    #[test]
+    fn skips_nothing_when_the_first_backend_works() {
+        let capture = first_working(
+            vec![BackendKind::Kwin, BackendKind::Portal],
+            || true,
+            |_| Ok(Vec::new()),
+        )
+        .unwrap()
+        .unwrap();
+        assert_eq!(capture.backend, BackendKind::Kwin);
+        assert!(capture.skipped.is_empty());
+    }
+
+    #[test]
+    fn keeps_the_error_when_no_other_backend_is_left() {
+        let result = first_working(
+            vec![BackendKind::Kwin, BackendKind::Portal],
+            || false,
+            |_| Err(CaptureError::Unauthorized),
+        );
+        assert!(matches!(result, Some(Err(CaptureError::Unauthorized))));
+        assert!(first_working(Vec::new(), || true, |_| Ok(Vec::new())).is_none());
+    }
+
+    #[test]
+    fn stops_at_an_error_that_allows_no_fallback() {
+        let result = first_working(
+            vec![BackendKind::Kwin, BackendKind::Portal],
+            || true,
+            |_| Err(CaptureError::Timeout),
+        );
+        assert!(matches!(result, Some(Err(CaptureError::Timeout))));
     }
 }

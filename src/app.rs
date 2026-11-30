@@ -25,6 +25,7 @@ mod countdown;
 mod deliver;
 mod dock;
 mod escape;
+mod fallback;
 mod flow;
 mod notice;
 mod panels;
@@ -85,6 +86,7 @@ struct Session {
     recorder: Recorder,
     window_capture: Cell<Option<Availability>>,
     trigger_config: RefCell<Option<config::Config>>,
+    announced: RefCell<fallback::Announced>,
 }
 
 pub enum Command {
@@ -238,6 +240,7 @@ pub fn run(command: Command) -> glib::ExitCode {
         },
         window_capture: Cell::new(None),
         trigger_config: RefCell::new(None),
+        announced: RefCell::default(),
     });
     install_actions(&app, &session);
     start_session_services(&app, &session);

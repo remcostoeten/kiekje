@@ -116,7 +116,7 @@ fn capture_with(
     include_cursor: bool,
 ) -> Result<Vec<Frame>, CaptureError> {
     let connection = Connection::connect_to_env()
-        .map_err(|error| CaptureError::Unavailable(format!("no Wayland display: {error}")))?;
+        .map_err(|error| CaptureError::Absent(format!("no Wayland display: {error}")))?;
     let (globals, mut queue) = registry_queue_init::<State>(&connection).map_err(wayland_error)?;
     let handle = queue.handle();
     let mut state = State {
@@ -327,7 +327,7 @@ fn wayland_error(error: impl std::fmt::Display) -> CaptureError {
 }
 
 fn missing_global(name: &str) -> CaptureError {
-    CaptureError::Unavailable(format!("the compositor does not offer {name}"))
+    CaptureError::Absent(format!("the compositor does not offer {name}"))
 }
 
 impl<I: Proxy> Dispatch2<I, State> for Ignore {

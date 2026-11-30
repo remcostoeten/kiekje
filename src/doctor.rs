@@ -18,7 +18,10 @@ use crate::overlay;
 use crate::pin::{self, Stacking};
 use crate::record;
 use crate::shortcuts::hyprland;
-use crate::storage;
+use crate::storage::{
+    self,
+    last_fallback::{self, LastFallback},
+};
 use crate::style::{Style, pad};
 use crate::ui::fonts::{self, FontError};
 use clipboard::ClipboardManager;
@@ -90,6 +93,7 @@ struct Report {
     available: Vec<(BackendKind, Capabilities)>,
     kwin_present: bool,
     kwin_access: Option<KwinAccess>,
+    last_fallback: Option<LastFallback>,
     window_snap: Option<WindowSourceKind>,
     config_path: PathBuf,
     config: Result<Option<Config>, config::ConfigError>,
@@ -185,6 +189,7 @@ fn collect() -> Report {
         available,
         kwin_present: environment.has_kwin(),
         kwin_access: environment.has_kwin().then(kwin_access),
+        last_fallback: last_fallback::load(),
         window_snap: windows::choose(windows::hyprland::socket_path().is_some(), &environment),
         config,
         config_path,
@@ -396,6 +401,7 @@ fn problems(report: &Report) -> Vec<Problem> {
         }),
         Some(KwinAccess::Ready) | None => {}
     }
+    found.extend(fallback_problems(report));
     match report.hyprland {
         Some(HyprlandBinds::NotWritten) => found.push(Problem {
             severity: Severity::Warning,
@@ -447,6 +453,36 @@ fn problems(report: &Report) -> Vec<Problem> {
         });
     }
     found
+}
+
+fn fallback_problems(report: &Report) -> Vec<Problem> {
+    let Some(fallback) = &report.last_fallback else {
+        return Vec::new();
+    };
+    let when = gtk::glib::DateTime::from_unix_local(fallback.unix_seconds)
+        .and_then(|time| time.format("%Y-%m-%d %H:%M"))
+        .map_or_else(
+            |_| "The last capture".to_owned(),
+            |time| format!("The capture of {time}"),
+        );
+    fallback
+        .failed
+        .iter()
+        .filter(|failed| {
+            report
+                .available
+                .iter()
+                .any(|(available, _)| *available == failed.backend)
+        })
+        .map(|failed| Problem {
+            severity: Severity::Warning,
+            message: format!(
+                "{when} fell back from {} to {}: {}",
+                failed.backend, fallback.used, failed.reason
+            ),
+            fix: failed.kind.fix().map(str::to_owned),
+        })
+        .collect()
 }
 
 fn tray_fix(report: &Report) -> &'static str {
@@ -661,6 +697,7 @@ fn render(report: &Report, style: &Style) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::capture::{CaptureError, Skipped};
 
     const PLAIN: Style = Style { color: false };
 
@@ -686,6 +723,7 @@ mod tests {
             available: vec![(BackendKind::Kwin, backend(BackendKind::Kwin).capabilities())],
             kwin_present: true,
             kwin_access: Some(KwinAccess::Ready),
+            last_fallback: None,
             window_snap: Some(WindowSourceKind::Kwin),
             config_path: PathBuf::from("/etc/kiekje/config.toml"),
             config: Ok(None),
@@ -784,6 +822,38 @@ mod tests {
         let text = render(&stale, &PLAIN);
         assert!(text.contains("! /tmp/kiekje.desktop points at another binary"));
         assert!(text.contains(&format!("run {BINARY} install-desktop-file")));
+    }
+
+    fn refused_by_kwin() -> LastFallback {
+        LastFallback {
+            unix_seconds: 1_796_000_000,
+            used: BackendKind::Portal,
+            failed: vec![Skipped::new(BackendKind::Kwin, &CaptureError::Unauthorized).unwrap()],
+        }
+    }
+
+    #[test]
+    fn shows_the_last_fallback_with_its_backend_time_reason_and_fix() {
+        let mut fallen = report();
+        fallen.last_fallback = Some(refused_by_kwin());
+        let text = render(&fallen, &PLAIN);
+        let time = gtk::glib::DateTime::from_unix_local(1_796_000_000)
+            .and_then(|time| time.format("%Y-%m-%d %H:%M"))
+            .unwrap();
+        assert!(text.contains(&format!(
+            "! The capture of {time} fell back from kwin-screenshot2 to xdg-desktop-portal: KWin refused ScreenShot2 access\n    run kiekje install-desktop-file\n"
+        )));
+    }
+
+    #[test]
+    fn reports_no_fallback_of_a_backend_this_session_lacks() {
+        let mut gnome = report();
+        gnome.available = vec![(
+            BackendKind::Portal,
+            backend(BackendKind::Portal).capabilities(),
+        )];
+        gnome.last_fallback = Some(refused_by_kwin());
+        assert!(render(&gnome, &PLAIN).contains("No problems found."));
     }
 
     #[test]

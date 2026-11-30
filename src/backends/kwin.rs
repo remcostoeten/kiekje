@@ -244,7 +244,7 @@ fn map_dbus_error(error: zbus::Error) -> CaptureError {
             CaptureError::Unauthorized
         }
         zbus::Error::MethodError(name, _, _) if name.as_str().ends_with("ServiceUnknown") => {
-            CaptureError::Unavailable("KWin is not running".into())
+            CaptureError::Absent("KWin is not running".into())
         }
         zbus::Error::MethodError(name, _, _)
             if ["UnknownMethod", "UnknownInterface", "UnknownObject"]
@@ -260,5 +260,46 @@ fn map_dbus_error(error: zbus::Error) -> CaptureError {
             CaptureError::UnknownWindow
         }
         _ => CaptureError::Dbus(error),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::capture::{BackendKind, SkipKind, Skipped};
+
+    fn kind(name: &str) -> Option<SkipKind> {
+        let message = zbus::Message::method_call(PATH, "CaptureScreen")
+            .unwrap()
+            .build(&())
+            .unwrap();
+        let error = zbus::Error::MethodError(
+            zbus::names::OwnedErrorName::try_from(name).unwrap(),
+            None,
+            message,
+        );
+        Skipped::new(BackendKind::Kwin, &map_dbus_error(error)).map(|skipped| skipped.kind)
+    }
+
+    #[test]
+    fn tells_a_kwin_that_refuses_from_one_that_is_not_there() {
+        assert_eq!(
+            kind("org.kde.KWin.ScreenShot2.Error.NoAuthorized"),
+            Some(SkipKind::Unauthorized)
+        );
+        assert_eq!(
+            kind("org.kde.KWin.ScreenShot2.Error.InvalidScreen"),
+            Some(SkipKind::Unavailable)
+        );
+        assert_eq!(
+            kind("org.freedesktop.DBus.Error.ServiceUnknown"),
+            Some(SkipKind::Absent)
+        );
+        for lost in ["UnknownMethod", "UnknownInterface", "UnknownObject"] {
+            assert_eq!(
+                kind(&format!("org.freedesktop.DBus.Error.{lost}")),
+                Some(SkipKind::Unavailable)
+            );
+        }
     }
 }

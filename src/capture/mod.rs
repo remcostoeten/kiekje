@@ -132,7 +132,8 @@ impl BackendChoice {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Deserialize, Serialize)]
+#[serde(rename_all = "kebab-case")]
 pub enum BackendKind {
     Kwin,
     ExtImageCopy,
@@ -319,9 +320,96 @@ impl Frame {
 pub struct Capture {
     pub backend: BackendKind,
     pub frames: Vec<Frame>,
-    pub fallback_reason: Option<String>,
+    pub skipped: Vec<Skipped>,
     pub windows: Vec<LogicalRect>,
 }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Deserialize, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum SkipKind {
+    Absent,
+    Unauthorized,
+    Unavailable,
+    UnsupportedFormat,
+    Wayland,
+}
+
+impl SkipKind {
+    /// What the user can run so the backend works again, when there is such a thing.
+    ///
+    /// # Examples
+    ///
+    /// ```ignore
+    /// assert!(SkipKind::Unauthorized.fix().is_some());
+    /// ```
+    pub fn fix(self) -> Option<&'static str> {
+        match self {
+            Self::Unauthorized => Some("run kiekje install-desktop-file"),
+            Self::Absent | Self::Unavailable | Self::UnsupportedFormat | Self::Wayland => None,
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize)]
+pub struct Skipped {
+    pub backend: BackendKind,
+    pub kind: SkipKind,
+    pub reason: String,
+}
+
+impl Skipped {
+    /// Describes `error` as the reason `backend` was passed over, or `None` when a capture must
+    /// not move on to another backend after it.
+    ///
+    /// # Examples
+    ///
+    /// ```ignore
+    /// let skipped = Skipped::new(BackendKind::Kwin, &CaptureError::Unauthorized);
+    /// ```
+    pub fn new(backend: BackendKind, error: &CaptureError) -> Option<Self> {
+        Some(Self {
+            backend,
+            kind: error.skip_kind()?,
+            reason: match error {
+                CaptureError::Unauthorized => REFUSED.to_owned(),
+                other => other
+                    .to_string()
+                    .split_whitespace()
+                    .collect::<Vec<_>>()
+                    .join(" "),
+            },
+        })
+    }
+}
+
+impl fmt::Display for Skipped {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(formatter, "{}: {}", self.backend, self.reason)
+    }
+}
+
+/// The backends that should have worked for this capture and did not.
+///
+/// A backend the session does not offer is no failure, and neither is anything that happens
+/// while the user forces a backend.
+///
+/// # Examples
+///
+/// ```ignore
+/// let failed = unexpected(request.backend, &capture.skipped);
+/// ```
+pub fn unexpected(choice: BackendChoice, skipped: &[Skipped]) -> Vec<Skipped> {
+    match choice {
+        BackendChoice::Auto => skipped
+            .iter()
+            .filter(|skipped| skipped.kind != SkipKind::Absent)
+            .cloned()
+            .collect(),
+        BackendChoice::Kwin | BackendChoice::Wlroots | BackendChoice::Portal => Vec::new(),
+    }
+}
+
+const REFUSED: &str = "KWin refused ScreenShot2 access";
 
 #[derive(Debug, Error)]
 pub enum CaptureError {
@@ -339,6 +427,8 @@ pub enum CaptureError {
     UnknownWindow,
     #[error("backend unavailable: {0}")]
     Unavailable(String),
+    #[error("backend unavailable: {0}")]
+    Absent(String),
     #[error("unsupported pixel format {0}")]
     UnsupportedFormat(u32),
     #[error("timed out waiting for the backend")]
@@ -354,14 +444,23 @@ pub enum CaptureError {
 }
 
 impl CaptureError {
-    pub fn allows_fallback(&self) -> bool {
-        matches!(
-            self,
-            Self::Unauthorized
-                | Self::Unavailable(_)
-                | Self::UnsupportedFormat(_)
-                | Self::Wayland(_)
-        )
+    fn skip_kind(&self) -> Option<SkipKind> {
+        match self {
+            Self::Absent(_) => Some(SkipKind::Absent),
+            Self::Unauthorized => Some(SkipKind::Unauthorized),
+            Self::Unavailable(_) => Some(SkipKind::Unavailable),
+            Self::UnsupportedFormat(_) => Some(SkipKind::UnsupportedFormat),
+            Self::Wayland(_) => Some(SkipKind::Wayland),
+            Self::Canceled
+            | Self::NoLastRegion
+            | Self::NoWindowSource(_)
+            | Self::WindowList(_)
+            | Self::UnknownWindow
+            | Self::Timeout
+            | Self::Dbus(_)
+            | Self::Io(_)
+            | Self::Decode(_) => None,
+        }
     }
 }
 
@@ -457,5 +556,62 @@ mod tests {
         assert!(CaptureMode::Window.selects());
         assert!(!CaptureMode::Fullscreen.selects());
         assert!(!CaptureMode::Repeat.selects());
+    }
+
+    fn skipped(error: CaptureError) -> Skipped {
+        Skipped::new(BackendKind::Kwin, &error).unwrap()
+    }
+
+    #[test]
+    fn counts_a_backend_that_is_there_but_fails_as_unexpected() {
+        for error in [
+            CaptureError::Unauthorized,
+            CaptureError::UnsupportedFormat(16),
+            CaptureError::Unavailable("DP-1: failed".into()),
+            CaptureError::Wayland("broken pipe".into()),
+        ] {
+            let skipped = [skipped(error)];
+            assert_eq!(unexpected(BackendChoice::Auto, &skipped), skipped);
+        }
+    }
+
+    #[test]
+    fn expects_a_fallback_from_a_backend_the_session_lacks() {
+        let absent = skipped(CaptureError::Absent("KWin is not running".into()));
+        let refused = skipped(CaptureError::Unauthorized);
+        assert!(unexpected(BackendChoice::Auto, std::slice::from_ref(&absent)).is_empty());
+        assert_eq!(
+            unexpected(BackendChoice::Auto, &[absent, refused.clone()]),
+            [refused]
+        );
+    }
+
+    #[test]
+    fn expects_any_fallback_while_a_backend_is_forced() {
+        let refused = [skipped(CaptureError::Unauthorized)];
+        for choice in [
+            BackendChoice::Kwin,
+            BackendChoice::Wlroots,
+            BackendChoice::Portal,
+        ] {
+            assert!(unexpected(choice, &refused).is_empty());
+        }
+    }
+
+    #[test]
+    fn never_falls_back_after_a_cancel_or_a_timeout() {
+        for error in [CaptureError::Canceled, CaptureError::Timeout] {
+            assert_eq!(Skipped::new(BackendKind::Kwin, &error), None);
+        }
+    }
+
+    #[test]
+    fn keeps_the_fix_out_of_the_reason_and_the_reason_on_one_line() {
+        let refused = skipped(CaptureError::Unauthorized);
+        assert_eq!(refused.reason, "KWin refused ScreenShot2 access");
+        assert_eq!(refused.kind.fix(), Some("run kiekje install-desktop-file"));
+        let broken = skipped(CaptureError::Wayland("broken\npipe".into()));
+        assert_eq!(broken.reason, "Wayland error: broken pipe");
+        assert_eq!(broken.kind.fix(), None);
     }
 }

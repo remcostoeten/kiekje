@@ -25,6 +25,7 @@ Text capture runs Tesseract inside Kiekje on your computer. The region and the t
 | Settings | `$XDG_CONFIG_HOME/kiekje/config.toml` |
 | Gallery index | `$XDG_DATA_HOME/kiekje/library.db` |
 | Last update check | `$XDG_DATA_HOME/kiekje/update-check.toml` |
+| Last capture that fell back to another backend | `$XDG_DATA_HOME/kiekje/last-fallback.toml`, deleted once the preferred backend works again |
 | Thumbnails | `$XDG_CACHE_HOME/kiekje/thumbs` |
 | Unsaved captures | `$XDG_CACHE_HOME/kiekje/unsaved`, pruned after `keep_unsaved_days` |
 
