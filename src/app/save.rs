@@ -9,7 +9,7 @@ use super::flow::log_timing;
 use crate::capture::CaptureMode;
 use crate::clipboard::Clipboard;
 use crate::config::{self};
-use crate::library::{self, Library, NewCapture};
+use crate::library::{self, NewCapture};
 use crate::notify::Notice;
 use crate::output::{self, Image};
 use crate::storage::{self, ImageFormat, Naming};
@@ -72,7 +72,7 @@ pub(super) fn record(
         unsaved,
         annotated,
     };
-    match Library::open(&library::path()).and_then(|library| library.insert(&capture)) {
+    match library::file(path, |library| library.insert(&capture)) {
         Ok(_) => true,
         Err(error) => {
             warn!("the capture is saved but not in the library: {error}");

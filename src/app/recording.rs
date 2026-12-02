@@ -12,7 +12,7 @@ use super::panels::with_gallery;
 use super::shortcuts::set_stop_key;
 use crate::capture::mapping::SelectionPlan;
 use crate::capture::{CaptureMode, Frame};
-use crate::library::{self, Library, NewCapture, thumbs};
+use crate::library::{self, NewCapture, thumbs};
 use crate::notify::Notice;
 use crate::overlay;
 use crate::record::{self};
@@ -300,9 +300,9 @@ fn list_media(
     height: u32,
 ) -> Result<i64, library::LibraryError> {
     let bytes = std::fs::metadata(&path).map_or(0, |metadata| metadata.len());
-    Library::open(&library::path()).and_then(|library| {
+    library::file(&path, |library| {
         library.insert(&NewCapture {
-            path,
+            path: path.clone(),
             mode: CaptureMode::Fullscreen,
             width,
             height,

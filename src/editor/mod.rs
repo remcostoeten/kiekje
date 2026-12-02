@@ -29,7 +29,7 @@ use gtk::{cairo, gdk, gio, glib};
 
 use crate::capture::{CaptureMode, Frame};
 use crate::config;
-use crate::library::{self, Library, NewCapture};
+use crate::library::{self, NewCapture};
 use crate::output::{self, Image};
 use crate::storage::Naming;
 use crate::{storage, ui};
@@ -864,7 +864,7 @@ fn write(
             source,
         }
     })?;
-    let recorded = Library::open(&library::path()).and_then(|library| {
+    let recorded = library::file(&path, |library| {
         let source_annotated = match original {
             Some(original) => library.is_annotated(original)?,
             None => false,

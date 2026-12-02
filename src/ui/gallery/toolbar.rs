@@ -2,6 +2,8 @@ use std::rc::Rc;
 
 use gtk::prelude::*;
 
+use super::actions::GROUP;
+use super::import;
 use crate::library::query::{Dimensions, FileSize, Kind, Period, Sort};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -192,6 +194,16 @@ fn sidebar(on_change: &Rc<dyn Fn(Change)>) -> (gtk::Box, gtk::ToggleButton) {
         &gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .vexpand(true)
+            .build(),
+    );
+    sidebar.append(
+        &gtk::Button::builder()
+            .child(&nav_label("Import from folders"))
+            .action_name(format!("{GROUP}.{}", import::ACTION))
+            .css_classes(["nav"])
+            .tooltip_text(
+                "Add captures and recordings in the capture folders that the gallery does not list",
+            )
             .build(),
     );
     sidebar.append(

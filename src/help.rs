@@ -16,6 +16,7 @@ const COMMANDS: &[&str] = &[
     "pin",
     "record",
     "doctor",
+    "import",
     "windows",
     "upload",
     "install-desktop-file",
@@ -132,6 +133,12 @@ const SETUP: &[Entry] = &[
         name: "doctor",
         argument: "",
         description: "Report what this session supports",
+        note: "",
+    },
+    Entry {
+        name: "import",
+        argument: "",
+        description: "Add files the gallery misses from the capture folders",
         note: "",
     },
     Entry {

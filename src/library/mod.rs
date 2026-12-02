@@ -1,4 +1,7 @@
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use gtk::glib;
 use rusqlite::{Connection, TransactionBehavior, params};
@@ -6,7 +9,9 @@ use thiserror::Error;
 
 use crate::capture::CaptureMode;
 use crate::storage;
+use crate::storage::last_miss::{self, MissReason};
 
+pub mod import;
 pub mod query;
 pub mod thumbs;
 
@@ -223,6 +228,83 @@ pub fn path() -> PathBuf {
     glib::user_data_dir().join("kiekje").join("library.db")
 }
 
+static MISSES: OnceLock<async_channel::Sender<MissReason>> = OnceLock::new();
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Stage {
+    Open,
+    Write,
+}
+
+fn miss_reason(stage: Stage, error: &LibraryError) -> MissReason {
+    match (stage, error) {
+        (_, LibraryError::Newer(_)) => MissReason::Newer,
+        (Stage::Open, _) => MissReason::Unavailable,
+        (Stage::Write, _) => MissReason::WriteFailed,
+    }
+}
+
+/// Opens the library and runs `write` on it to list the file at `capture`.
+///
+/// When the library can't be opened or `write` fails, the miss is stored for `kiekje doctor` and
+/// its reason goes to the receiver of [`watch_misses`]. Touches the disk, so call it off the GTK
+/// main thread.
+///
+/// # Examples
+///
+/// ```ignore
+/// library::file(&path, |library| library.insert(&capture))?;
+/// ```
+pub fn file<T>(
+    capture: &Path,
+    write: impl FnOnce(&Library) -> Result<T, LibraryError>,
+) -> Result<T, LibraryError> {
+    file_in(&path(), &last_miss::path(), capture, write)
+}
+
+fn file_in<T>(
+    library: &Path,
+    last: &Path,
+    capture: &Path,
+    write: impl FnOnce(&Library) -> Result<T, LibraryError>,
+) -> Result<T, LibraryError> {
+    let (reason, error) = match Library::open(library) {
+        Ok(opened) => match write(&opened) {
+            Ok(value) => return Ok(value),
+            Err(error) => (miss_reason(Stage::Write, &error), error),
+        },
+        Err(error) => (miss_reason(Stage::Open, &error), error),
+    };
+    let now = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .ok()
+        .and_then(|elapsed| i64::try_from(elapsed.as_secs()).ok())
+        .unwrap_or_default();
+    if let Err(stored) = last_miss::note(last, reason, &error.to_string(), capture, now) {
+        warn!("{stored}");
+    }
+    if let Some(misses) = MISSES.get() {
+        // Closed means the app is quitting, so nobody is left to tell.
+        let _ = misses.try_send(reason);
+    }
+    Err(error)
+}
+
+/// Returns a receiver that gets the reason each time a capture can't be listed in the library.
+///
+/// # Examples
+///
+/// ```ignore
+/// let reason = library::watch_misses().recv().await?;
+/// ```
+pub fn watch_misses() -> async_channel::Receiver<MissReason> {
+    let (sender, receiver) = async_channel::unbounded();
+    if MISSES.set(sender).is_err() {
+        warn!("gallery misses are already being watched");
+    }
+    receiver
+}
+
 fn use_wal(connection: &Connection) -> Result<(), LibraryError> {
     let mode: String = connection.pragma_query_value(None, "journal_mode", |row| row.get(0))?;
     if mode.eq_ignore_ascii_case("wal") {
@@ -326,6 +408,57 @@ impl Library {
             |row| row.get(0),
         )?;
         Ok(id)
+    }
+
+    /// Returns the path of every capture, including the ones marked missing.
+    ///
+    /// # Examples
+    ///
+    /// ```ignore
+    /// let listed = library.paths()?;
+    /// ```
+    pub fn paths(&self) -> Result<HashSet<PathBuf>, LibraryError> {
+        let mut statement = self.connection.prepare("SELECT path FROM captures")?;
+        let paths = statement
+            .query_map([], |row| row.get::<_, String>(0))?
+            .map(|path| path.map(PathBuf::from))
+            .collect::<Result<_, _>>()?;
+        Ok(paths)
+    }
+
+    /// Records every capture in `captures` whose path is not listed yet and returns how many were
+    /// added.
+    ///
+    /// A path that is already listed keeps its record. All of them go in one transaction.
+    ///
+    /// # Examples
+    ///
+    /// ```ignore
+    /// let added = library.add_unlisted(&found)?;
+    /// ```
+    pub fn add_unlisted(&mut self, captures: &[NewCapture]) -> Result<usize, LibraryError> {
+        let transaction = self.connection.transaction()?;
+        let mut added = 0;
+        for capture in captures {
+            added += transaction.execute(
+                "INSERT INTO captures
+                    (path, mode, width, height, bytes, created_us, missing, unsaved, annotated)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, 0, ?7, ?8)
+                 ON CONFLICT (path) DO NOTHING",
+                params![
+                    text(&capture.path)?,
+                    capture.mode.as_str(),
+                    capture.width,
+                    capture.height,
+                    i64::try_from(capture.bytes).unwrap_or(i64::MAX),
+                    capture.created_us,
+                    capture.unsaved,
+                    capture.annotated,
+                ],
+            )?;
+        }
+        transaction.commit()?;
+        Ok(added)
     }
 
     /// Returns up to `limit` captures that are still on disk, newest first.
@@ -856,6 +989,74 @@ mod tests {
             .pragma_update(None, "user_version", 99)
             .unwrap();
         assert!(matches!(Library::open(&path), Err(LibraryError::Newer(99))));
+        std::fs::remove_dir_all(folder).unwrap();
+    }
+
+    #[test]
+    fn maps_each_library_failure_to_why_the_capture_missed_the_gallery() {
+        let newer = LibraryError::Newer(9);
+        let broken = LibraryError::Absent(PathBuf::from("/shots/a.png"));
+        assert_eq!(miss_reason(Stage::Open, &newer), MissReason::Newer);
+        assert_eq!(miss_reason(Stage::Write, &newer), MissReason::Newer);
+        assert_eq!(miss_reason(Stage::Open, &broken), MissReason::Unavailable);
+        assert_eq!(miss_reason(Stage::Write, &broken), MissReason::WriteFailed);
+    }
+
+    #[test]
+    fn stores_a_miss_when_a_newer_library_refuses_the_capture() {
+        let folder = scratch("file-newer");
+        let path = folder.join("library.db");
+        let last = folder.join("last-miss.toml");
+        drop(Library::open(&path).unwrap());
+        Connection::open(&path)
+            .unwrap()
+            .pragma_update(None, "user_version", 99)
+            .unwrap();
+        let shot = folder.join("a.png");
+        let filed = file_in(&path, &last, &shot, |library| {
+            library.insert(&capture(&shot, 1))
+        });
+        assert!(matches!(filed, Err(LibraryError::Newer(99))));
+        let stored = last_miss::load_from(&last).unwrap().unwrap();
+        assert_eq!(stored.reason, MissReason::Newer);
+        assert_eq!(stored.path, shot);
+        assert_eq!(stored.missed, 1);
+        std::fs::remove_dir_all(folder).unwrap();
+    }
+
+    #[test]
+    fn stores_no_miss_when_the_capture_is_listed() {
+        let folder = scratch("file-listed");
+        let path = folder.join("library.db");
+        let last = folder.join("last-miss.toml");
+        let shot = folder.join("a.png");
+        let filed = file_in(&path, &last, &shot, |library| {
+            library.insert(&capture(&shot, 1))
+        });
+        assert!(filed.is_ok());
+        assert!(!last.exists());
+        std::fs::remove_dir_all(folder).unwrap();
+    }
+
+    #[test]
+    fn adds_only_unlisted_paths_and_keeps_existing_records() {
+        let folder = scratch("add-unlisted");
+        let mut library = Library::open(&folder.join("library.db")).unwrap();
+        let mut listed = capture(&folder.join("a.png"), 1);
+        listed.annotated = true;
+        library.insert(&listed).unwrap();
+        let added = library
+            .add_unlisted(&[
+                capture(&folder.join("a.png"), 5),
+                capture(&folder.join("b.png"), 6),
+            ])
+            .unwrap();
+        assert_eq!(added, 1);
+        assert!(library.is_annotated(&folder.join("a.png")).unwrap());
+        assert_eq!(
+            library.paths().unwrap(),
+            HashSet::from([folder.join("a.png"), folder.join("b.png")])
+        );
         std::fs::remove_dir_all(folder).unwrap();
     }
 

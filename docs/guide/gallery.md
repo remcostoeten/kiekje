@@ -63,6 +63,12 @@ The editor's Save and Save as always write to the capture folder, whatever this 
 
 On startup and when the gallery opens, every record is checked against disk. A file that moved or disappeared gets a Missing badge. A moved file that reappears inside the capture folders is relinked by size and hash. You can also relink one by hand or remove the record.
 
+## Import files the gallery misses
+
+A capture is saved even when it can't be added to the gallery, for example when an older build of Kiekje finds a library written by a newer one. Kiekje then notifies once per reason and `kiekje doctor` shows how many captures missed the gallery.
+
+**Import from folders** in the sidebar, or `kiekje import` on the command line, adds every PNG, JPEG, GIF, WebM and MP4 file in the capture folder and in `~/Videos/Kiekje` that the gallery does not list yet. Subfolders are not searched. The date comes from the file's modification time and the mode from its name, with region for images and fullscreen for recordings when the name has no mode in it. Files that are already listed keep their records. When a newer build wrote the library, the import adds nothing and says so.
+
 ## Pinned captures
 
 Pin from the overlay, the gallery or the command line:
