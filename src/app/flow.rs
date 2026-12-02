@@ -316,7 +316,7 @@ fn handle_capture(
                             log_selection(&selection_frames, plan);
                             copy_text(&session, selection_frames.clone(), plan);
                         }
-                        Outcome::Saved(notice) => finish_delivery(&session, notice),
+                        Outcome::Saved(notice) => finish_delivery(&session, notice.into()),
                         Outcome::Canceled => {
                             info!("selection canceled, nothing saved");
                             session.busy.set(false);

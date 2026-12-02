@@ -64,7 +64,7 @@ pub(super) fn copy_text(session: &Rc<Session>, frames: Arc<Vec<Frame>>, plan: Se
     });
 }
 
-fn put_on_clipboard(session: &Session, text: &str) -> Result<(), String> {
+pub(super) fn put_on_clipboard(session: &Session, text: &str) -> Result<(), String> {
     if let Some(clipboard) = &session.clipboard {
         return clipboard
             .set_text(text.to_owned())

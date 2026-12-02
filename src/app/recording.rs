@@ -9,6 +9,7 @@ use gtk::{gio, glib};
 use super::Session;
 use super::notice::notify;
 use super::panels::with_gallery;
+use super::share::{Finished, upload_finished};
 use super::shortcuts::set_stop_key;
 use crate::capture::mapping::SelectionPlan;
 use crate::capture::{CaptureMode, Frame};
@@ -178,6 +179,8 @@ fn recording_event(session: &Rc<Session>, event: record::Event) {
             open_in_browser(path.clone());
             if session.recorder.gif_after.replace(false) {
                 start_gif_export(session, path.clone());
+            } else {
+                upload_finished(session, path.clone(), Finished::Recording);
             }
             Notice::RecordingSaved { path }
         }
@@ -369,6 +372,7 @@ fn export_and_list(video: &std::path::Path) -> Result<record::Exported, record::
 fn announce_gif_saved(session: &Rc<Session>, source_name: &str, gif: record::Exported) {
     info!("GIF saved to {}", gif.path.display());
     open_in_browser(gif.path.clone());
+    upload_finished(session, gif.path.clone(), Finished::Recording);
     let gif_name = file_name(&gif.path);
     with_gallery(session, |gallery| {
         gallery.say(&format!("Saved {gif_name} next to {source_name}"), false);

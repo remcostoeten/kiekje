@@ -6,7 +6,8 @@ use gtk::{gdk, gio, glib};
 
 use super::flow::log_timing;
 use super::notice::notify;
-use super::save::store;
+use super::save::{Stored, store};
+use super::share::{Finished, upload_finished};
 use super::{Request, Session};
 use crate::capture::PixelFormat;
 use crate::config::{self};
@@ -44,7 +45,8 @@ pub(super) fn deliver(render: Render, request: Request, filing: Filing, session:
             &session,
             Notice::CaptureFailed {
                 reason: "no display to put the image on the clipboard".into(),
-            },
+            }
+            .into(),
         );
         return;
     }
@@ -53,22 +55,22 @@ pub(super) fn deliver(render: Render, request: Request, filing: Filing, session:
     thread::spawn(move || {
         let Some(image) = render() else {
             // The receiver only disappears when the app is quitting.
-            let _ = sender.send_blocking(Delivery::Done(empty_notice()));
+            let _ = sender.send_blocking(Delivery::Done(empty_notice().into()));
             return;
         };
-        let notice = match clipboard {
+        let stored = match clipboard {
             Some(clipboard) => store(image, request, filing, Some(&clipboard), false, snapshot),
             None => copy_off_thread(image, request, filing, display, &sender, snapshot),
         };
         // The receiver only disappears when the app is quitting.
-        let _ = sender.send_blocking(Delivery::Done(notice));
+        let _ = sender.send_blocking(Delivery::Done(stored));
     });
     glib::spawn_future_local(async move {
         loop {
             match receiver.recv().await {
                 Ok(Delivery::Pixels(pixels)) => copy_with_gtk(pixels),
-                Ok(Delivery::Done(notice)) => {
-                    finish_delivery(&session, notice);
+                Ok(Delivery::Done(stored)) => {
+                    finish_delivery(&session, stored);
                     return;
                 }
                 Err(_) => {
@@ -83,7 +85,7 @@ pub(super) fn deliver(render: Render, request: Request, filing: Filing, session:
 
 enum Delivery {
     Pixels(Pixels),
-    Done(Notice),
+    Done(Stored),
 }
 
 struct Pixels {
@@ -123,7 +125,7 @@ fn copy_off_thread(
     display: bool,
     sender: &async_channel::Sender<Delivery>,
     config: Option<config::Config>,
-) -> Notice {
+) -> Stored {
     if !display {
         return store(image, request, filing, None, false, config);
     }
@@ -135,7 +137,7 @@ fn copy_off_thread(
     let (width, height) = (image.width, image.height);
     // The receiver only disappears when the app is quitting.
     let _ = sender.send_blocking(Delivery::Pixels(Pixels::owned(image)));
-    Notice::Copied { width, height }
+    Notice::Copied { width, height }.into()
 }
 
 pub(super) fn annotate(render: Render, request: Request, session: Rc<Session>) {
@@ -223,7 +225,7 @@ pub(super) fn finish_edit(
 fn save_only(image: Image, request: Request, filing: Filing, session: Rc<Session>) {
     glib::spawn_future_local(async move {
         match gio::spawn_blocking(move || store(image, request, filing, None, false, None)).await {
-            Ok(notice) => finish_delivery(&session, notice),
+            Ok(stored) => finish_delivery(&session, stored),
             Err(_) => {
                 error!("the save worker stopped");
                 session.busy.set(false);
@@ -239,7 +241,8 @@ fn empty_notice() -> Notice {
     }
 }
 
-pub(super) fn finish_delivery(session: &Rc<Session>, notice: Notice) {
+pub(super) fn finish_delivery(session: &Rc<Session>, stored: Stored) {
+    let Stored { notice, file } = stored;
     if let (Notice::Saved { .. } | Notice::Copied { .. }, Some(gallery)) =
         (&notice, session.panels.gallery_handle.borrow().as_ref())
     {
@@ -252,6 +255,9 @@ pub(super) fn finish_delivery(session: &Rc<Session>, notice: Notice) {
     }
     notify(session, notice);
     session.busy.set(false);
+    if let Some(file) = file {
+        upload_finished(session, file, Finished::Capture);
+    }
 }
 
 fn copy_with_gtk(pixels: Pixels) {
@@ -294,9 +300,10 @@ mod tests {
             ..Request::saved(CaptureMode::Region)
         };
         let (sender, receiver) = async_channel::bounded(2);
-        let notice = copy_off_thread(image, request, Filing::default(), true, &sender, None);
+        let stored = copy_off_thread(image, request, Filing::default(), true, &sender, None);
+        assert_eq!(stored.file, None);
         assert!(matches!(
-            notice,
+            stored.notice,
             Notice::Copied {
                 width: 3,
                 height: 2

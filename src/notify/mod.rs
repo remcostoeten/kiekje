@@ -6,6 +6,7 @@ pub use fdo::FdoNotifier;
 
 use crate::capture::{BackendKind, Skipped};
 use crate::storage::last_miss::MissReason;
+use crate::upload::Expiry;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Notice {
@@ -74,6 +75,16 @@ pub enum Notice {
         reason: String,
     },
     ConfigUnusable {
+        reason: String,
+    },
+    Uploaded {
+        name: String,
+        link: String,
+        expiry: Option<Expiry>,
+        copied: bool,
+    },
+    UploadFailed {
+        name: String,
         reason: String,
     },
 }
@@ -149,7 +160,9 @@ impl Notice {
             | Self::RecordingSaved { path }
             | Self::RecordingPartial { path, .. }
             | Self::GifSaved { path, .. } => Some(Target::File(path.clone())),
-            Self::UpdateAvailable { url, .. } => Some(Target::Link(url.clone())),
+            Self::UpdateAvailable { url, .. } | Self::Uploaded { link: url, .. } => {
+                Some(Target::Link(url.clone()))
+            }
             Self::Copied { .. }
             | Self::SaveFailed { .. }
             | Self::CaptureFailed { .. }
@@ -165,7 +178,8 @@ impl Notice {
             | Self::TextCopied { .. }
             | Self::NoText
             | Self::TextFailed { .. }
-            | Self::ConfigUnusable { .. } => None,
+            | Self::ConfigUnusable { .. }
+            | Self::UploadFailed { .. } => None,
         }
     }
 
@@ -389,6 +403,37 @@ impl Notice {
                     reason.split_whitespace().collect::<Vec<_>>().join(" ")
                 )),
                 icon: "dialog-warning",
+                image: None,
+                actions: Vec::new(),
+                urgency: Urgency::Critical,
+            },
+            Self::Uploaded {
+                name,
+                link,
+                expiry,
+                copied,
+            } => {
+                let (summary, done) = if *copied {
+                    ("Link copied", "Copied the link to")
+                } else {
+                    ("Uploaded, link not copied", "Uploaded")
+                };
+                let expires = expiry.map_or_else(String::new, |expiry| {
+                    format!("; it expires after {}", expiry.label())
+                });
+                Content {
+                    summary,
+                    body: escape(&format!("{done} {name}{expires}\n{link}")),
+                    icon: "edit-copy",
+                    image: None,
+                    actions: vec![NoticeAction::Open],
+                    urgency: Urgency::Normal,
+                }
+            }
+            Self::UploadFailed { name, reason } => Content {
+                summary: "Not uploaded",
+                body: escape(&format!("{name} was not uploaded: {reason}")),
+                icon: "dialog-error",
                 image: None,
                 actions: Vec::new(),
                 urgency: Urgency::Critical,
@@ -661,6 +706,42 @@ mod tests {
                 .ends_with("config.toml is not valid: | 1 | version =")
         );
         assert_eq!(content.urgency, Urgency::Critical);
+    }
+
+    #[test]
+    fn opens_the_link_of_an_upload_and_names_the_expiry() {
+        let notice = Notice::Uploaded {
+            name: "kiekje-region.png".into(),
+            link: "https://litter.catbox.moe/abc123.png".into(),
+            expiry: Some(Expiry::Hour),
+            copied: true,
+        };
+        let content = notice.content();
+        assert_eq!(content.summary, "Link copied");
+        assert_eq!(
+            content.body,
+            "Copied the link to kiekje-region.png; it expires after 1 hour\nhttps://litter.catbox.moe/abc123.png"
+        );
+        assert_eq!(content.actions, vec![NoticeAction::Open]);
+        assert_eq!(
+            notice.target(),
+            Some(Target::Link("https://litter.catbox.moe/abc123.png".into()))
+        );
+        let uncopied = Notice::Uploaded {
+            name: "kiekje-region.png".into(),
+            link: "https://litter.catbox.moe/abc123.png".into(),
+            expiry: None,
+            copied: false,
+        }
+        .content();
+        assert_eq!(uncopied.summary, "Uploaded, link not copied");
+        assert!(uncopied.body.starts_with("Uploaded kiekje-region.png\n"));
+        let failed = Notice::UploadFailed {
+            name: "kiekje-recording.webm".into(),
+            reason: "the host did not return a link".into(),
+        };
+        assert_eq!(failed.content().urgency, Urgency::Critical);
+        assert_eq!(failed.target(), None);
     }
 
     #[test]
