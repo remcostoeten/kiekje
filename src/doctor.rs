@@ -100,7 +100,8 @@ struct Report {
     hyprland: Option<HyprlandBinds>,
     fonts: Vec<Result<PathBuf, FontError>>,
     clipboard_manager: Option<ClipboardManager>,
-    recording: Result<(), record::GstError>,
+    recording: Result<record::Encoders, record::GstError>,
+    mp4: Result<record::Encoders, record::GstError>,
     text: Result<TextSupport, ocr::OcrError>,
 }
 
@@ -197,6 +198,10 @@ fn collect() -> Report {
         fonts: fonts::locate(&fonts::search_dirs()),
         clipboard_manager: clipboard::detect(),
         recording: record::check(audio),
+        mp4: record::check(config::Recording {
+            format: config::RecordingFormat::Mp4,
+            ..audio
+        }),
         text: text_support(chosen),
     }
 }
@@ -523,8 +528,20 @@ fn recording(report: &Report, style: &Style) -> String {
     });
     match (&report.recording, screen_cast) {
         (Err(reason), _) => style.warn(&format!("unavailable, {reason}")),
-        (Ok(()), false) => style.warn("unavailable, no ScreenCast portal"),
-        (Ok(()), true) => style.good("ScreenCast portal, WebM"),
+        (Ok(_), false) => style.warn("unavailable, no ScreenCast portal"),
+        (Ok(encoders), true) => style.good(&format!("ScreenCast portal, {encoders}")),
+    }
+}
+
+fn mp4(report: &Report, style: &Style) -> String {
+    match &report.mp4 {
+        Ok(encoders) => style.good(&format!(
+            "H.264 with {}, {} with {}",
+            encoders.video.name(),
+            encoders.audio.codec(),
+            encoders.audio.name()
+        )),
+        Err(reason) => style.warn(&format!("unavailable, {reason}")),
     }
 }
 
@@ -582,6 +599,7 @@ fn render(report: &Report, style: &Style) -> String {
     };
     text.push_str(&field(style, "clipboard", &keeper));
     text.push_str(&field(style, "recording", &recording(report, style)));
+    text.push_str(&field(style, "mp4 recording", &mp4(report, style)));
     text.push_str(&field(style, "text capture", &text_capture(report, style)));
     if report.kwin_present {
         let access = match report.kwin_access {
@@ -749,7 +767,14 @@ mod tests {
                 .map(|file| Ok(PathBuf::from(file)))
                 .collect(),
             clipboard_manager: Some(ClipboardManager::Klipper),
-            recording: Ok(()),
+            recording: Ok(record::Encoders {
+                video: record::VideoEncoder::Vp8,
+                audio: record::AudioEncoder::Opus,
+            }),
+            mp4: Ok(record::Encoders {
+                video: record::VideoEncoder::VaH264,
+                audio: record::AudioEncoder::FdkAac,
+            }),
             text: Ok(TextSupport {
                 version: "5.5.0".into(),
                 installed: vec![Language::english()],
@@ -779,8 +804,27 @@ mod tests {
     }
 
     #[test]
+    fn lists_mp4_recording_with_its_encoders_or_why_not() {
+        assert!(
+            render(&report(), &PLAIN)
+                .contains("mp4 recording     H.264 with vah264enc, AAC with fdkaacenc")
+        );
+        let mut bare = report();
+        bare.mp4 = Err(record::GstError::MissingElement {
+            element: "x264enc".into(),
+            package: "the GStreamer ugly plugins",
+        });
+        assert!(render(&bare, &PLAIN).contains(
+            "mp4 recording     unavailable, GStreamer has no x264enc element, install the GStreamer ugly plugins"
+        ));
+    }
+
+    #[test]
     fn says_why_recording_is_unavailable() {
-        assert!(render(&report(), &PLAIN).contains("recording         ScreenCast portal, WebM"));
+        assert!(
+            render(&report(), &PLAIN)
+                .contains("recording         ScreenCast portal, WebM, VP8 and Opus")
+        );
         let mut bare = report();
         bare.recording = Err(record::GstError::NotInstalled);
         assert!(

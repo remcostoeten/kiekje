@@ -39,6 +39,7 @@ pub struct Item {
     window: Availability,
     text: Availability,
     recording: bool,
+    paused: bool,
     microphone: bool,
 }
 
@@ -64,6 +65,7 @@ impl TrayHost for SniTray {
             window: self.window,
             text: self.text,
             recording: false,
+            paused: false,
             microphone: self.microphone,
         }
         .spawn()
@@ -111,10 +113,19 @@ impl TrayGuard for SniGuard {
     fn set_recording(&self, recording: bool) {
         if self
             .handle
-            .update(|item| item.recording = recording)
+            .update(|item| {
+                item.recording = recording;
+                item.paused &= recording;
+            })
             .is_none()
         {
             warn!("the tray is gone, its recording state was not updated");
+        }
+    }
+
+    fn set_paused(&self, paused: bool) {
+        if self.handle.update(|item| item.paused = paused).is_none() {
+            warn!("the tray is gone, its paused state was not updated");
         }
     }
 
@@ -160,10 +171,10 @@ impl Tray for Item {
     fn tool_tip(&self) -> ToolTip {
         ToolTip {
             title: "Kiekje".into(),
-            description: if self.recording {
-                "Recording, open the menu to stop".into()
-            } else {
-                "Click for the capture menu".into()
+            description: match (self.recording, self.paused) {
+                (true, true) => "Recording paused, open the menu to resume or stop".into(),
+                (true, false) => "Recording, open the menu to pause or stop".into(),
+                (false, _) => "Click for the capture menu".into(),
             },
             ..Default::default()
         }
@@ -174,7 +185,7 @@ impl Tray for Item {
     }
 
     fn menu(&self) -> Vec<MenuItem<Self>> {
-        vec![
+        let mut items = vec![
             command_item(
                 "Capture region",
                 TrayCommand::Capture {
@@ -204,6 +215,18 @@ impl Tray for Item {
                 },
                 TrayCommand::Record,
             ),
+        ];
+        if self.recording {
+            items.push(command_item(
+                if self.paused {
+                    "Resume recording"
+                } else {
+                    "Pause recording"
+                },
+                TrayCommand::PauseRecording,
+            ));
+        }
+        items.extend([
             CheckmarkItem {
                 label: "Record microphone".into(),
                 checked: self.microphone,
@@ -216,7 +239,8 @@ impl Tray for Item {
             command_item("Settings", TrayCommand::OpenSettings),
             MenuItem::Separator,
             command_item("Quit", TrayCommand::Quit),
-        ]
+        ]);
+        items
     }
 }
 

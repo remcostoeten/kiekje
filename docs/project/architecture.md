@@ -21,7 +21,7 @@ Kiekje is one Rust binary with a GTK 4 interface and direct protocol and D-Bus b
 | Storage | `png` and JPEG encoders, exclusive-create writes, filename templates |
 | Library | `rusqlite` (bundled), `fast_image_resize` thumbnails on a worker pool |
 | Config | TOML through `serde` and `toml`, migrated on load, written atomically |
-| Recording | GStreamer loaded at runtime with `dlopen`, `pipewiresrc` from the ScreenCast portal, VP8 in WebM |
+| Recording | GStreamer loaded at runtime with `dlopen`, `pipewiresrc` from the ScreenCast portal, VP8 in WebM or H.264 in MP4 (`vah264enc`, `vaapih264enc`, `x264enc` or `openh264enc`) |
 | Async | GLib main loop for the UI, a worker runtime for D-Bus and IO, bridged with `async-channel` |
 
 Not in the stack, by decision: a webview, Tauri, Wails, Qt, libadwaita, and subprocess calls to `grim`, `slurp`, `spectacle` or `wl-copy`.

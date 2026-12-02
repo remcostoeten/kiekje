@@ -2,17 +2,20 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use gtk::prelude::*;
+use gtk::{gio, glib};
 
 use super::Model;
 use super::general::{Changes, Page, send};
 use super::preview::{self, Part, Preview, Settings};
 use super::text::{self, Text};
-use crate::config::{AfterSelection, Config, SlowPointer};
-use crate::ui::widgets::{group, keycap, problem, row, switch, tagged_row};
+use crate::config::{AfterSelection, Config, RecordingFormat, SlowPointer};
+use crate::record;
+use crate::ui::widgets::{group, keycap, note, problem, row, switch, tagged_row};
 
 const EDIT_CAPTION: &str = "Draw on the region, then Enter copies and saves it.";
 const FINISH_CAPTION: &str = "Let go of the mouse and the region is copied and saved.";
 const MAGNIFIER_OFF: &str = "Magnifier off";
+const FORMAT_ABOUT: &str = "WebM records VP8. MP4 records H.264, which more phones and editors open, on the graphics card when it can.";
 
 pub(super) struct Capture {
     quiet: Cell<bool>,
@@ -29,6 +32,8 @@ pub(super) struct Capture {
     slow_pointer_row: gtk::ListBoxRow,
     system_audio: gtk::Switch,
     microphone: gtk::Switch,
+    formats: Vec<(RecordingFormat, gtk::ToggleButton)>,
+    format_note: gtk::Label,
     problem: gtk::Label,
     text: Rc<Text>,
 }
@@ -106,6 +111,11 @@ pub(super) fn append(page: &gtk::Box, model: &Model, changes: &Changes) -> Rc<Ca
         Some("Records the default input. With system audio on, both are mixed into one track."),
         Some(&microphone),
     ));
+    let (format_chips, formats) = format_chips(model.recording.format);
+    recording_group.add(row("Video format", Some(FORMAT_ABOUT), Some(&format_chips)));
+    let format_note = note("");
+    format_note.set_visible(false);
+    recording_group.footer(&format_note);
 
     let text = text::append(page, model, changes);
 
@@ -124,11 +134,14 @@ pub(super) fn append(page: &gtk::Box, model: &Model, changes: &Changes) -> Rc<Ca
         slow_pointer_row,
         system_audio,
         microphone,
+        formats,
+        format_note,
         problem,
         text,
     });
     capture.sync();
     connect(&capture, changes);
+    check_mp4(&capture);
     watch(&capture, &snap_row, &capture.window_snap, Part::Snap);
     watch(&capture, &hints_row, &capture.hints, Part::Hints);
     watch(&capture, &magnifier_row, &capture.magnifier, Part::Loupe);
@@ -284,6 +297,48 @@ fn speed_chips(selected: SlowPointer) -> (gtk::Box, Vec<(SlowPointer, gtk::Toggl
     (segmented, speeds)
 }
 
+fn format_chips(
+    selected: RecordingFormat,
+) -> (gtk::Box, Vec<(RecordingFormat, gtk::ToggleButton)>) {
+    let segmented = gtk::Box::builder()
+        .orientation(gtk::Orientation::Horizontal)
+        .spacing(2)
+        .valign(gtk::Align::Center)
+        .css_classes(["segmented"])
+        .build();
+    let mut leader: Option<gtk::ToggleButton> = None;
+    let mut formats = Vec::new();
+    for format in RecordingFormat::ALL {
+        let chip = gtk::ToggleButton::builder()
+            .label(format.label())
+            .css_classes(["chip"])
+            .build();
+        match &leader {
+            Some(first) => chip.set_group(Some(first)),
+            None => leader = Some(chip.clone()),
+        }
+        chip.set_active(format == selected);
+        segmented.append(&chip);
+        formats.push((format, chip));
+    }
+    (segmented, formats)
+}
+
+fn check_mp4(capture: &Rc<Capture>) {
+    let weak = Rc::downgrade(capture);
+    glib::spawn_future_local(async move {
+        let mp4 = gio::spawn_blocking(|| record::encoders(RecordingFormat::Mp4)).await;
+        let Some(capture) = weak.upgrade() else {
+            return;
+        };
+        match mp4 {
+            Ok(Ok(_)) => {}
+            Ok(Err(reason)) => capture.disable_mp4(&reason.to_string()),
+            Err(_) => error!("the MP4 check worker stopped"),
+        }
+    });
+}
+
 fn fraction(label: &str) -> &str {
     label.split_whitespace().next().unwrap_or(label)
 }
@@ -329,6 +384,27 @@ fn connect(capture: &Rc<Capture>, changes: &Changes) {
     connect_switch(capture, &capture.microphone, changes, |config, on| {
         config.recording.microphone = on;
     });
+    for (format, chip) in &capture.formats {
+        let format = *format;
+        let weak = Rc::downgrade(capture);
+        let sender = changes.clone();
+        chip.connect_toggled(move |chip| {
+            if !chip.is_active() {
+                return;
+            }
+            let Some(capture) = weak.upgrade() else {
+                return;
+            };
+            if capture.quiet.get() {
+                return;
+            }
+            send(
+                &sender,
+                Page::Capture,
+                Box::new(move |config| config.recording.format = format),
+            );
+        });
+    }
     for (speed, chip) in &capture.speeds {
         let speed = *speed;
         let weak = Rc::downgrade(capture);
@@ -513,6 +589,11 @@ impl Capture {
         self.magnifier.set_active(config.overlay.magnifier);
         self.system_audio.set_active(config.recording.system_audio);
         self.microphone.set_active(config.recording.microphone);
+        for (format, chip) in &self.formats {
+            if *format == config.recording.format {
+                chip.set_active(true);
+            }
+        }
         self.text.reset(config);
         for (speed, chip) in &self.speeds {
             if *speed == config.overlay.slow_pointer {
@@ -523,6 +604,27 @@ impl Capture {
             .set_sensitive(config.overlay.magnifier);
         self.sync();
         self.quiet.set(false);
+    }
+
+    fn disable_mp4(&self, reason: &str) {
+        for (format, chip) in &self.formats {
+            if *format == RecordingFormat::Mp4 {
+                chip.set_sensitive(false);
+                chip.set_tooltip_text(Some(reason));
+            }
+        }
+        let chosen = self
+            .formats
+            .iter()
+            .any(|(format, chip)| *format == RecordingFormat::Mp4 && chip.is_active());
+        let advice = if chosen {
+            " Pick WebM to record until then."
+        } else {
+            ""
+        };
+        self.format_note
+            .set_label(&format!("MP4 is unavailable: {reason}.{advice}"));
+        self.format_note.set_visible(true);
     }
 
     pub(super) fn complain(&self, message: &str) {

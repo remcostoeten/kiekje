@@ -68,6 +68,6 @@ fn dock_action(action: ShortcutAction) -> Option<Action> {
         ShortcutAction::Fullscreen => Some(Action::Screen),
         ShortcutAction::Text => Some(Action::Text),
         ShortcutAction::Record => Some(Action::Video),
-        ShortcutAction::Window => None,
+        ShortcutAction::Window | ShortcutAction::PauseRecording => None,
     }
 }

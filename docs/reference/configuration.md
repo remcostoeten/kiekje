@@ -68,6 +68,11 @@ turn_right = "."
 enabled = false
 expiry = "24h"
 
+[recording]
+system_audio = true
+microphone = false
+format = "webm"
+
 [text]
 languages = ["eng"]
 
@@ -185,6 +190,14 @@ One key per drawing action, pressed without modifiers. A letter, a digit or punc
 | `enabled` | `false` | Show Upload and copy link in the gallery, which sends the file to Litterbox |
 | `expiry` | `"24h"` | How long the link lives: `"1h"`, `"12h"`, `"24h"` or `"72h"` |
 
+## `[recording]`
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `system_audio` | `true` | Record what plays on the default output |
+| `microphone` | `false` | Record the default input. With `system_audio` on, both are mixed into one track |
+| `format` | `"webm"` | `"webm"` records VP8 in WebM. `"mp4"` records H.264 in MP4 with `vah264enc`, `vaapih264enc`, `x264enc` or `openh264enc`, the first one installed, and AAC sound when `fdkaacenc` or `avenc_aac` is installed, Opus otherwise. With `"mp4"` and no H.264 encoder, recording fails with a notification naming the package |
+
 ## `[text]`
 
 | Key | Default | Meaning |
@@ -207,6 +220,7 @@ One key per drawing action, pressed without modifiers. A letter, a digit or punc
 | `capture-window` | off | Freeze the screen and pick a window |
 | `capture-text` | off | Freeze the screen and copy the text in a region |
 | `record` | off | Start a recording, or stop the one that is running |
+| `pause-recording` | off | Pause the running recording, or resume a paused one |
 
 A shortcut is modifiers and a key joined with `+`: `CTRL`, `ALT`, `SHIFT` and `LOGO` (also written `SUPER` or `META`), then a key name such as `Print`, `F9` or `s`. An empty string turns a shortcut off. The recorder in Settings enforces the same rules the parser does:
 

@@ -48,6 +48,9 @@ pub enum Notice {
     RecordingFailed {
         reason: String,
     },
+    RecordingNotPaused {
+        reason: String,
+    },
     GifExporting {
         path: PathBuf,
     },
@@ -151,6 +154,7 @@ impl Notice {
             | Self::MonitorLost
             | Self::RecordingStarted
             | Self::RecordingFailed { .. }
+            | Self::RecordingNotPaused { .. }
             | Self::GifExporting { .. }
             | Self::GifFailed { .. }
             | Self::TextCopied { .. }
@@ -297,6 +301,14 @@ impl Notice {
                 image: None,
                 actions: Vec::new(),
                 urgency: Urgency::Critical,
+            },
+            Self::RecordingNotPaused { reason } => Content {
+                summary: "Recording not paused",
+                body: escape(&format!("The recording goes on. {reason}")),
+                icon: "dialog-warning",
+                image: None,
+                actions: Vec::new(),
+                urgency: Urgency::Normal,
             },
             Self::GifExporting { path } => Content {
                 summary: "Exporting GIF",

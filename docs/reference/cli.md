@@ -67,6 +67,8 @@ kiekje capture fullscreen --output detail.png --crop 0,0,800,600   # the top-lef
 | `kiekje gallery` | Open the gallery |
 | `kiekje pin <path>` | Keep an image on screen above other windows |
 | `kiekje record` | Start recording the screen, or stop and save the running recording |
+| `kiekje record pause` | Pause the running recording. The paused time is left out of the file |
+| `kiekje record resume` | Carry on with a paused recording |
 
 ## Setup
 

@@ -25,7 +25,7 @@ Capture always happens before selection. What you select is what was on screen w
 | Capture | Region, full screen, window (Plasma 6 and Hyprland), repeat last region, delay up to 60 seconds, multi-monitor with mixed scales, a pixel loupe and a colour picker |
 | Annotate | An inline editor on the overlay and a separate editor window with box, ellipse, arrow, line, pen, marker, numbered steps, text, check, cross, emoji, pixelate, crop, undo and redo |
 | Library | A gallery with grid and list views, search, filters, sorting, file actions, missing-file relinking, pinned captures and picked colours |
-| Record | WebM screen recording through the ScreenCast portal |
+| Record | WebM or MP4 screen recording through the ScreenCast portal |
 | App | Tray with a styled popover, global shortcuts with a recorder, settings, a doctor that says what your session supports and how to fix the rest |
 
 ## Where it stands

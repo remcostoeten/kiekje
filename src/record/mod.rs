@@ -1,8 +1,11 @@
 mod animation;
 mod gst;
+mod pause;
 mod portal;
 mod tokens;
 
+use std::ffi::CStr;
+use std::fmt;
 use std::fs;
 use std::os::fd::AsRawFd;
 use std::path::{Path, PathBuf};
@@ -14,9 +17,12 @@ use std::time::Duration;
 pub use animation::{Exported, export as export_gif};
 pub use gst::GstError;
 
+use pause::{AUDIO_VALVE, Pauser, VIDEO_VALVE};
+
 use gtk::glib;
 use thiserror::Error;
 
+use crate::config::RecordingFormat;
 use crate::storage::{self, Stamp};
 use crate::{config, sound};
 
@@ -30,6 +36,13 @@ const AUDIO_BITRATE: u32 = 128_000;
 const SYSTEM_SOURCE: &str =
     "pulsesrc device=@DEFAULT_MONITOR@ provide-clock=false do-timestamp=true";
 const MICROPHONE_SOURCE: &str = "pulsesrc provide-clock=false do-timestamp=true";
+const H264_ENCODERS: [VideoEncoder; 4] = [
+    VideoEncoder::VaH264,
+    VideoEncoder::VaapiH264,
+    VideoEncoder::X264,
+    VideoEncoder::OpenH264,
+];
+const AAC_ENCODERS: [AudioEncoder; 2] = [AudioEncoder::FdkAac, AudioEncoder::LibavAac];
 
 #[derive(Debug, Error)]
 pub enum RecordError {
@@ -95,10 +108,118 @@ impl Area {
     }
 }
 
+/// The GStreamer element that encodes the video of a recording.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum VideoEncoder {
+    Vp8,
+    VaH264,
+    VaapiH264,
+    X264,
+    OpenH264,
+}
+
+impl VideoEncoder {
+    fn factory(self) -> &'static CStr {
+        match self {
+            Self::Vp8 => c"vp8enc",
+            Self::VaH264 => c"vah264enc",
+            Self::VaapiH264 => c"vaapih264enc",
+            Self::X264 => c"x264enc",
+            Self::OpenH264 => c"openh264enc",
+        }
+    }
+
+    pub fn name(self) -> &'static str {
+        self.factory().to_str().unwrap_or_default()
+    }
+
+    fn stage(self, threads: usize) -> String {
+        match self {
+            Self::Vp8 => format!(
+                "vp8enc deadline=1 cpu-used=8 threads={threads} end-usage=vbr target-bitrate=8000000 \
+                 ! webmmux name=mux"
+            ),
+            Self::VaH264 | Self::VaapiH264 => format!(
+                "video/x-raw,format=NV12 ! {} ! h264parse ! mp4mux name=mux fragment-duration=1000",
+                self.name()
+            ),
+            Self::X264 => format!(
+                "video/x-raw,format=I420 \
+                 ! x264enc speed-preset=veryfast tune=zerolatency bitrate=8000 key-int-max=60 threads={threads} \
+                 ! h264parse ! mp4mux name=mux fragment-duration=1000"
+            ),
+            Self::OpenH264 => "video/x-raw,format=I420 ! openh264enc bitrate=8000000 \
+                 ! h264parse ! mp4mux name=mux fragment-duration=1000"
+                .to_owned(),
+        }
+    }
+}
+
+/// The GStreamer element that encodes the sound of a recording.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AudioEncoder {
+    Opus,
+    FdkAac,
+    LibavAac,
+}
+
+impl AudioEncoder {
+    fn factory(self) -> &'static CStr {
+        match self {
+            Self::Opus => c"opusenc",
+            Self::FdkAac => c"fdkaacenc",
+            Self::LibavAac => c"avenc_aac",
+        }
+    }
+
+    pub fn name(self) -> &'static str {
+        self.factory().to_str().unwrap_or_default()
+    }
+
+    pub fn codec(self) -> &'static str {
+        match self {
+            Self::Opus => "Opus",
+            Self::FdkAac | Self::LibavAac => "AAC",
+        }
+    }
+}
+
+/// The encoders a recording in one format uses, picked from the installed GStreamer elements.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Encoders {
+    pub video: VideoEncoder,
+    pub audio: AudioEncoder,
+}
+
+impl Encoders {
+    const WEBM: Self = Self {
+        video: VideoEncoder::Vp8,
+        audio: AudioEncoder::Opus,
+    };
+}
+
+impl fmt::Display for Encoders {
+    fn fmt(&self, formatter: &mut fmt::Formatter) -> fmt::Result {
+        match self.video {
+            VideoEncoder::Vp8 => write!(formatter, "WebM, VP8 and {}", self.audio.codec()),
+            video => write!(
+                formatter,
+                "MP4, H.264 with {} and {} with {}",
+                video.name(),
+                self.audio.codec(),
+                self.audio.name()
+            ),
+        }
+    }
+}
+
 #[derive(Debug)]
 pub enum Event {
     Countdown { beeps: bool, proceed: Sender<bool> },
     Started,
+    Paused,
+    Resumed,
+    NotPaused(String),
     Saved(PathBuf),
     Partial { path: PathBuf, error: RecordError },
     Failed(RecordError),
@@ -106,13 +227,20 @@ pub enum Event {
 
 /// A recording in progress; [`Recording::stop`] finishes the file.
 pub struct Recording {
-    stop: Sender<Stop>,
+    requests: Sender<Request>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Stop {
     Save,
     Discard,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Request {
+    Stop(Stop),
+    Pause,
+    Resume,
 }
 
 impl Recording {
@@ -125,7 +253,7 @@ impl Recording {
     /// ```
     pub fn stop(&self) {
         // A gone worker has already sent its last event, so there is nothing left to stop.
-        let _ = self.stop.send(Stop::Save);
+        let _ = self.requests.send(Request::Stop(Stop::Save));
     }
 
     /// Asks the worker to stop and delete what it recorded; a [`Event::Failed`] with
@@ -138,27 +266,101 @@ impl Recording {
     /// ```
     pub fn cancel(&self) {
         // A gone worker has already sent its last event, so there is nothing left to cancel.
-        let _ = self.stop.send(Stop::Discard);
+        let _ = self.requests.send(Request::Stop(Stop::Discard));
+    }
+
+    /// Asks the worker to stop writing until [`Recording::resume`]; an [`Event::Paused`] or
+    /// [`Event::NotPaused`] follows.
+    ///
+    /// The paused time is left out of the file. Before the recording has started this does nothing.
+    ///
+    /// # Examples
+    ///
+    /// ```ignore
+    /// recording.pause();
+    /// ```
+    pub fn pause(&self) {
+        // A gone worker has already sent its last event, so there is nothing left to pause.
+        let _ = self.requests.send(Request::Pause);
+    }
+
+    /// Asks a paused worker to write again; an [`Event::Resumed`] follows.
+    ///
+    /// # Examples
+    ///
+    /// ```ignore
+    /// recording.resume();
+    /// ```
+    pub fn resume(&self) {
+        // A gone worker has already sent its last event, so there is nothing left to resume.
+        let _ = self.requests.send(Request::Resume);
     }
 }
 
-/// Checks whether this system can record: GStreamer with the PipeWire, VP8 and WebM elements, plus
-/// the PulseAudio and Opus elements when `audio` asks for sound.
+/// Checks whether this system can record in the chosen format and returns the encoders it would use.
 ///
-/// The ScreenCast portal is checked when a recording starts. Loads GStreamer, so call it off the
-/// GTK main thread.
+/// Needs GStreamer with the PipeWire elements, the encoders and muxer of `recording.format`, and the
+/// PulseAudio and Opus elements when `recording` asks for sound. The ScreenCast portal is checked
+/// when a recording starts. Loads GStreamer, so call it off the GTK main thread.
 ///
 /// # Examples
 ///
 /// ```ignore
 /// if let Err(reason) = record::check(config::load().recording) { println!("recording is off: {reason}"); }
 /// ```
-pub fn check(audio: config::Recording) -> Result<(), GstError> {
+pub fn check(recording: config::Recording) -> Result<Encoders, GstError> {
     gst::check()?;
-    if audio.system_audio || audio.microphone {
+    if recording.system_audio || recording.microphone {
         gst::check_audio()?;
     }
-    Ok(())
+    encoders(recording.format)
+}
+
+/// Picks the encoders for `format`: VP8 and Opus for WebM, and for MP4 the first H.264 encoder of
+/// `vah264enc`, `vaapih264enc`, `x264enc` and `openh264enc` with AAC when an AAC encoder exists.
+///
+/// Fails with the package to install when the format's muxer or every H.264 encoder is missing.
+/// Loads GStreamer, so call it off the GTK main thread.
+///
+/// # Examples
+///
+/// ```ignore
+/// let mp4 = record::encoders(RecordingFormat::Mp4).is_ok();
+/// ```
+pub fn encoders(format: RecordingFormat) -> Result<Encoders, GstError> {
+    match format {
+        RecordingFormat::WebM => gst::check_webm()?,
+        RecordingFormat::Mp4 => gst::check_mp4()?,
+    }
+    pick(format, gst::has)
+}
+
+fn pick(
+    format: RecordingFormat,
+    has: impl Fn(&CStr) -> Result<bool, GstError>,
+) -> Result<Encoders, GstError> {
+    if format == RecordingFormat::WebM {
+        return Ok(Encoders::WEBM);
+    }
+    let mut video = None;
+    for encoder in H264_ENCODERS {
+        if has(encoder.factory())? {
+            video = Some(encoder);
+            break;
+        }
+    }
+    let video = video.ok_or_else(|| GstError::MissingElement {
+        element: VideoEncoder::X264.name().to_owned(),
+        package: gst::H264_PACKAGE,
+    })?;
+    let mut audio = AudioEncoder::Opus;
+    for encoder in AAC_ENCODERS {
+        if has(encoder.factory())? {
+            audio = encoder;
+            break;
+        }
+    }
+    Ok(Encoders { video, audio })
 }
 
 /// Returns `$XDG_VIDEOS_DIR/Kiekje`, where recordings are saved.
@@ -186,14 +388,18 @@ pub fn folder() -> PathBuf {
 /// let recording = record::start(sender, None);
 /// ```
 pub fn start(events: async_channel::Sender<Event>, area: Option<Area>) -> Recording {
-    let (stop, stopped) = mpsc::channel();
+    let (requests, received) = mpsc::channel();
     thread::spawn(move || {
-        let event = outcome(run(&events, &stopped, area));
-        if events.send_blocking(event).is_err() {
-            warn!("a recording event was dropped, the app is shutting down");
-        }
+        let event = outcome(run(&events, &received, area));
+        send(&events, event);
     });
-    Recording { stop }
+    Recording { requests }
+}
+
+fn send(events: &async_channel::Sender<Event>, event: Event) {
+    if events.send_blocking(event).is_err() {
+        warn!("a recording event was dropped, the app is shutting down");
+    }
 }
 
 fn outcome(result: Result<PathBuf, RecordError>) -> Event {
@@ -209,11 +415,11 @@ fn outcome(result: Result<PathBuf, RecordError>) -> Event {
 
 fn run(
     events: &async_channel::Sender<Event>,
-    stopped: &Receiver<Stop>,
+    requests: &Receiver<Request>,
     area: Option<Area>,
 ) -> Result<PathBuf, RecordError> {
     let audio = config::load().recording;
-    check(audio)?;
+    let encoders = check(audio)?;
     let edges =
         match area {
             Some(area) => Some(area.edges().ok_or_else(|| {
@@ -237,23 +443,32 @@ fn run(
     if let Some(token) = &stream.restore_token {
         tokens::store(&key, token);
     }
-    await_countdown(events, stopped)?;
-    if stopped.try_recv().is_ok() {
+    await_countdown(events, requests)?;
+    if stop_requested(requests) {
         return Err(RecordError::Canceled);
     }
     let scratch = glib::user_cache_dir().join("kiekje").join("recording");
     fs::create_dir_all(&scratch)?;
-    let file = scratch.join(format!("{}.webm", file_stem(&storage::now())));
+    let file = scratch.join(format!(
+        "{}.{}",
+        file_stem(&storage::now()),
+        audio.format.extension()
+    ));
     let description = pipeline(
         stream.fd.as_raw_fd(),
         stream.node,
         &file,
         area.zip(edges),
         audio,
+        encoders,
     )?;
     let pipeline = gst::Pipeline::start(&description)?;
     if events.send_blocking(Event::Started).is_err() {
         return Err(RecordError::Canceled);
+    }
+    let mut pauser = Pauser::new(&pipeline, audio.system_audio || audio.microphone);
+    if let Err(error) = &pauser {
+        warn!("this recording can't be paused: {error}");
     }
     let mut stop = Stop::Save;
     let finished = loop {
@@ -262,15 +477,28 @@ fn run(
             Some(gst::Poll::Ended) => break Ok(()),
             None => {}
         }
-        match stopped.recv_timeout(ERROR_POLL) {
-            Ok(requested) => {
+        match requests.recv_timeout(ERROR_POLL) {
+            Ok(Request::Stop(requested)) => {
                 stop = requested;
-                break pipeline.finish(FINISH_WAIT);
+                break finish(&pipeline, &mut pauser);
             }
-            Err(RecvTimeoutError::Disconnected) => break pipeline.finish(FINISH_WAIT),
+            Ok(Request::Pause) => {
+                if let Some(event) = pause(&pipeline, &mut pauser) {
+                    send(events, event);
+                }
+            }
+            Ok(Request::Resume) => {
+                if let Ok(pauser) = &mut pauser
+                    && pauser.resume(&pipeline)
+                {
+                    send(events, Event::Resumed);
+                }
+            }
+            Err(RecvTimeoutError::Disconnected) => break finish(&pipeline, &mut pauser),
             Err(RecvTimeoutError::Timeout) => {}
         }
     };
+    drop(pauser);
     drop(pipeline);
     drop(stream);
     if stop == Stop::Discard {
@@ -305,9 +533,36 @@ fn run(
     }
 }
 
+fn pause(pipeline: &gst::Pipeline, pauser: &mut Result<Pauser, RecordError>) -> Option<Event> {
+    match pauser {
+        Ok(pauser) => match pauser.pause(pipeline) {
+            Ok(true) => Some(Event::Paused),
+            Ok(false) => None,
+            Err(error) => Some(Event::NotPaused(error.to_string())),
+        },
+        Err(error) => Some(Event::NotPaused(error.to_string())),
+    }
+}
+
+fn finish(
+    pipeline: &gst::Pipeline,
+    pauser: &mut Result<Pauser, RecordError>,
+) -> Result<(), RecordError> {
+    if let Ok(pauser) = pauser {
+        pauser.before_finish(pipeline);
+    }
+    pipeline.finish(FINISH_WAIT)
+}
+
+fn stop_requested(requests: &Receiver<Request>) -> bool {
+    requests
+        .try_iter()
+        .any(|request| matches!(request, Request::Stop(_)))
+}
+
 fn await_countdown(
     events: &async_channel::Sender<Event>,
-    stopped: &Receiver<Stop>,
+    requests: &Receiver<Request>,
 ) -> Result<(), RecordError> {
     let beeps = config::load().notifications.sound;
     if beeps {
@@ -322,7 +577,7 @@ fn await_countdown(
             Ok(true) => return Ok(()),
             Ok(false) | Err(RecvTimeoutError::Disconnected) => return Err(RecordError::Canceled),
             Err(RecvTimeoutError::Timeout) => {
-                if stopped.try_recv().is_ok() {
+                if stop_requested(requests) {
                     return Err(RecordError::Canceled);
                 }
             }
@@ -366,16 +621,17 @@ fn crop_stage(region: Option<(Area, Edges)>) -> String {
     })
 }
 
-fn audio_stage(audio: config::Recording) -> String {
-    let encoder = format!("opusenc bitrate={AUDIO_BITRATE} ! queue ! mux.");
+fn audio_stage(audio: config::Recording, encoder: AudioEncoder) -> String {
+    let encoder = format!("{} bitrate={AUDIO_BITRATE} ! queue ! mux.", encoder.name());
     let convert = "! queue ! audioconvert ! audioresample";
+    let valve = format!("valve name={AUDIO_VALVE} drop=false");
     match (audio.system_audio, audio.microphone) {
         (false, false) => String::new(),
-        (true, false) => format!(" {SYSTEM_SOURCE} {convert} ! {encoder}"),
-        (false, true) => format!(" {MICROPHONE_SOURCE} {convert} ! {encoder}"),
+        (true, false) => format!(" {SYSTEM_SOURCE} ! {valve} {convert} ! {encoder}"),
+        (false, true) => format!(" {MICROPHONE_SOURCE} ! {valve} {convert} ! {encoder}"),
         (true, true) => format!(
             " audiomixer name=mix start-time-selection=first latency=50000000 \
-             ! audioconvert ! {encoder} \
+             ! {valve} ! audioconvert ! {encoder} \
              {SYSTEM_SOURCE} {convert} ! mix. \
              {MICROPHONE_SOURCE} {convert} ! mix."
         ),
@@ -388,20 +644,22 @@ fn pipeline(
     file: &Path,
     region: Option<(Area, Edges)>,
     audio: config::Recording,
+    encoders: Encoders,
 ) -> Result<String, RecordError> {
     let location = quoted(file)?;
     let threads = thread::available_parallelism().map_or(2, |count| count.get().min(8));
     let crop = crop_stage(region);
-    let sound = audio_stage(audio);
+    let video = encoders.video.stage(threads);
+    let sound = audio_stage(audio, encoders.audio);
     Ok(format!(
         "pipewiresrc fd={fd} path={node} do-timestamp=true \
          ! video/x-raw,pixel-aspect-ratio=1/1 \
          ! videorate drop-only=true max-rate={MAX_RATE} \
+         ! valve name={VIDEO_VALVE} drop=false \
          {crop}! videoscale name=limit ! video/x-raw,width=[1,{MAX_WIDTH}],pixel-aspect-ratio=1/1 \
          ! videoconvert \
          ! queue leaky=downstream max-size-buffers=4 max-size-time=0 max-size-bytes=0 \
-         ! vp8enc deadline=1 cpu-used=8 threads={threads} end-usage=vbr target-bitrate=8000000 \
-         ! webmmux name=mux ! filesink location=\"{location}\"{sound}"
+         ! {video} ! filesink location=\"{location}\"{sound}"
     ))
 }
 
@@ -472,6 +730,7 @@ mod tests {
     const SILENT: config::Recording = config::Recording {
         system_audio: false,
         microphone: false,
+        format: RecordingFormat::WebM,
     };
 
     #[test]
@@ -501,14 +760,23 @@ mod tests {
 
     #[test]
     fn quotes_the_file_in_the_pipeline() {
-        let description = pipeline(7, 42, Path::new("/home/a b/rec.webm"), None, SILENT).unwrap();
+        let description = pipeline(
+            7,
+            42,
+            Path::new("/home/a b/rec.webm"),
+            None,
+            SILENT,
+            Encoders::WEBM,
+        )
+        .unwrap();
         assert!(description.starts_with("pipewiresrc fd=7 path=42 "));
         assert!(description.ends_with("filesink location=\"/home/a b/rec.webm\""));
     }
 
     #[test]
     fn records_no_sound_when_both_sources_are_off() {
-        let description = pipeline(7, 42, Path::new("/rec.webm"), None, SILENT).unwrap();
+        let description =
+            pipeline(7, 42, Path::new("/rec.webm"), None, SILENT, Encoders::WEBM).unwrap();
         assert!(!description.contains("pulsesrc"));
         assert!(!description.contains("opusenc"));
     }
@@ -518,8 +786,10 @@ mod tests {
         let audio = config::Recording {
             system_audio: true,
             microphone: false,
+            format: RecordingFormat::WebM,
         };
-        let description = pipeline(7, 42, Path::new("/rec.webm"), None, audio).unwrap();
+        let description =
+            pipeline(7, 42, Path::new("/rec.webm"), None, audio, Encoders::WEBM).unwrap();
         assert_eq!(description.matches("pulsesrc").count(), 1);
         assert!(description.contains("pulsesrc device=@DEFAULT_MONITOR@"));
         assert!(description.contains("opusenc bitrate=128000 ! queue ! mux."));
@@ -531,8 +801,10 @@ mod tests {
         let audio = config::Recording {
             system_audio: false,
             microphone: true,
+            format: RecordingFormat::WebM,
         };
-        let description = pipeline(7, 42, Path::new("/rec.webm"), None, audio).unwrap();
+        let description =
+            pipeline(7, 42, Path::new("/rec.webm"), None, audio, Encoders::WEBM).unwrap();
         assert!(description.contains(" pulsesrc provide-clock=false"));
         assert!(!description.contains("@DEFAULT_MONITOR@"));
     }
@@ -542,8 +814,10 @@ mod tests {
         let audio = config::Recording {
             system_audio: true,
             microphone: true,
+            format: RecordingFormat::WebM,
         };
-        let description = pipeline(7, 42, Path::new("/rec.webm"), None, audio).unwrap();
+        let description =
+            pipeline(7, 42, Path::new("/rec.webm"), None, audio, Encoders::WEBM).unwrap();
         assert_eq!(description.matches("pulsesrc").count(), 2);
         assert_eq!(description.matches("! mix.").count(), 2);
         assert_eq!(description.matches("opusenc").count(), 1);
@@ -552,7 +826,8 @@ mod tests {
 
     #[test]
     fn caps_the_recording_rate_and_width_before_the_encoder() {
-        let description = pipeline(7, 42, Path::new("/rec.webm"), None, SILENT).unwrap();
+        let description =
+            pipeline(7, 42, Path::new("/rec.webm"), None, SILENT, Encoders::WEBM).unwrap();
         let system_memory = description
             .find("! video/x-raw,pixel-aspect-ratio=1/1 ")
             .unwrap();
@@ -567,6 +842,37 @@ mod tests {
         assert!(system_memory < rate && rate < scale && scale < queue && queue < encoder);
     }
 
+    #[test]
+    fn puts_a_pause_valve_on_the_video_after_the_rate_limit() {
+        let description =
+            pipeline(7, 42, Path::new("/rec.webm"), None, SILENT, Encoders::WEBM).unwrap();
+        let rate = description.find("videorate").unwrap();
+        let valve = description
+            .find("valve name=pausevideo drop=false")
+            .unwrap();
+        let encoder = description.find("vp8enc").unwrap();
+        assert!(rate < valve && valve < encoder);
+        assert!(!description.contains("pauseaudio"));
+    }
+
+    #[test]
+    fn puts_one_pause_valve_on_the_sound_before_its_encoder() {
+        for (system_audio, microphone) in [(true, false), (false, true), (true, true)] {
+            let audio = config::Recording {
+                system_audio,
+                microphone,
+                format: RecordingFormat::WebM,
+            };
+            let description =
+                pipeline(7, 42, Path::new("/rec.webm"), None, audio, Encoders::WEBM).unwrap();
+            assert_eq!(description.matches("name=pauseaudio").count(), 1);
+            let valve = description
+                .find("valve name=pauseaudio drop=false")
+                .unwrap();
+            assert!(valve < description.find("opusenc").unwrap());
+        }
+    }
+
     fn record_unmarked_frames(width: u32, height: u32) -> Option<Result<(), RecordError>> {
         if !gst::ready_for_tests() {
             return None;
@@ -579,7 +885,15 @@ mod tests {
         let raw = folder.join("frame.raw");
         let bytes = usize::try_from(width * height * 4).unwrap();
         fs::write(&raw, vec![0; bytes]).unwrap();
-        let description = pipeline(7, 42, &folder.join("clip.webm"), None, SILENT).unwrap();
+        let description = pipeline(
+            7,
+            42,
+            &folder.join("clip.webm"),
+            None,
+            SILENT,
+            Encoders::WEBM,
+        )
+        .unwrap();
         let (_, stages) = description.split_once(" ! ").unwrap();
         let recorded = gst::Pipeline::start(&format!(
             "multifilesrc location=\"{}\" loop=true num-buffers=5 do-timestamp=true \
@@ -643,6 +957,7 @@ mod tests {
             Path::new("/rec.webm"),
             area.edges().map(|edges| (area, edges)),
             SILENT,
+            Encoders::WEBM,
         )
         .unwrap();
         let rate = description.find("videorate").unwrap();
@@ -700,8 +1015,225 @@ mod tests {
     #[test]
     fn refuses_a_file_gstreamer_would_misread() {
         assert!(matches!(
-            pipeline(7, 42, Path::new("/home/a\"b/rec.webm"), None, SILENT),
+            pipeline(
+                7,
+                42,
+                Path::new("/home/a\"b/rec.webm"),
+                None,
+                SILENT,
+                Encoders::WEBM
+            ),
             Err(RecordError::Unavailable(_))
         ));
+    }
+
+    fn installed(elements: &'static [&'static str]) -> impl Fn(&CStr) -> Result<bool, GstError> {
+        move |element: &CStr| Ok(elements.contains(&element.to_str().unwrap()))
+    }
+
+    fn mp4(video: VideoEncoder, audio: AudioEncoder) -> Encoders {
+        Encoders { video, audio }
+    }
+
+    #[test]
+    fn records_webm_with_vp8_and_opus_whatever_else_is_installed() {
+        let encoders = pick(
+            RecordingFormat::WebM,
+            installed(&["vah264enc", "fdkaacenc"]),
+        )
+        .unwrap();
+        assert_eq!(encoders, Encoders::WEBM);
+    }
+
+    #[test]
+    fn prefers_va_api_then_the_older_va_api_plugin_then_software_for_h264() {
+        let all = &["openh264enc", "x264enc", "vaapih264enc", "vah264enc"];
+        assert_eq!(
+            pick(RecordingFormat::Mp4, installed(all)).unwrap().video,
+            VideoEncoder::VaH264
+        );
+        assert_eq!(
+            pick(
+                RecordingFormat::Mp4,
+                installed(&["openh264enc", "x264enc", "vaapih264enc"])
+            )
+            .unwrap()
+            .video,
+            VideoEncoder::VaapiH264
+        );
+        assert_eq!(
+            pick(RecordingFormat::Mp4, installed(&["openh264enc", "x264enc"]))
+                .unwrap()
+                .video,
+            VideoEncoder::X264
+        );
+        assert_eq!(
+            pick(RecordingFormat::Mp4, installed(&["openh264enc"]))
+                .unwrap()
+                .video,
+            VideoEncoder::OpenH264
+        );
+    }
+
+    #[test]
+    fn names_the_package_when_no_h264_encoder_is_installed() {
+        let missing = pick(RecordingFormat::Mp4, installed(&["fdkaacenc", "vp8enc"])).unwrap_err();
+        assert_eq!(
+            missing,
+            GstError::MissingElement {
+                element: "x264enc".into(),
+                package: gst::H264_PACKAGE,
+            }
+        );
+        assert!(missing.to_string().contains("gst-plugins-ugly"));
+    }
+
+    #[test]
+    fn muxes_aac_into_mp4_when_an_aac_encoder_exists_and_opus_otherwise() {
+        assert_eq!(
+            pick(
+                RecordingFormat::Mp4,
+                installed(&["x264enc", "avenc_aac", "fdkaacenc"])
+            )
+            .unwrap(),
+            mp4(VideoEncoder::X264, AudioEncoder::FdkAac)
+        );
+        assert_eq!(
+            pick(RecordingFormat::Mp4, installed(&["x264enc", "avenc_aac"])).unwrap(),
+            mp4(VideoEncoder::X264, AudioEncoder::LibavAac)
+        );
+        assert_eq!(
+            pick(RecordingFormat::Mp4, installed(&["x264enc"])).unwrap(),
+            mp4(VideoEncoder::X264, AudioEncoder::Opus)
+        );
+    }
+
+    #[test]
+    fn passes_a_lookup_failure_on() {
+        let failed = pick(RecordingFormat::Mp4, |_: &CStr| Err(GstError::NotInstalled));
+        assert_eq!(failed, Err(GstError::NotInstalled));
+    }
+
+    #[test]
+    fn writes_webm_with_vp8_and_the_webm_muxer() {
+        let description =
+            pipeline(7, 42, Path::new("/rec.webm"), None, SILENT, Encoders::WEBM).unwrap();
+        assert!(description.contains("! vp8enc deadline=1"));
+        assert!(description.contains("! webmmux name=mux ! filesink"));
+        assert!(!description.contains("h264parse"));
+        assert!(!description.contains("mp4mux"));
+    }
+
+    #[test]
+    fn writes_fragmented_mp4_through_the_h264_parser() {
+        for video in H264_ENCODERS {
+            let description = pipeline(
+                7,
+                42,
+                Path::new("/rec.mp4"),
+                None,
+                SILENT,
+                mp4(video, AudioEncoder::Opus),
+            )
+            .unwrap();
+            let queue = description.find("queue leaky=downstream").unwrap();
+            let encoder = description.find(&format!("! {} ", video.name())).unwrap();
+            let parse = description
+                .find("! h264parse ! mp4mux name=mux fragment-duration=1000 ! filesink")
+                .unwrap();
+            assert!(
+                queue < encoder && encoder < parse,
+                "{video:?}: {description}"
+            );
+            assert!(!description.contains("vp8enc"));
+            assert!(!description.contains("webmmux"));
+            assert!(description.ends_with("filesink location=\"/rec.mp4\""));
+        }
+    }
+
+    #[test]
+    fn feeds_the_h264_encoders_a_format_they_encode_for_every_player() {
+        let threads = 4;
+        assert!(
+            VideoEncoder::X264
+                .stage(threads)
+                .starts_with("video/x-raw,format=I420 ! x264enc ")
+        );
+        assert!(
+            VideoEncoder::X264
+                .stage(threads)
+                .contains("tune=zerolatency")
+        );
+        assert!(VideoEncoder::X264.stage(threads).contains("threads=4"));
+        assert!(
+            VideoEncoder::OpenH264
+                .stage(threads)
+                .starts_with("video/x-raw,format=I420 ! openh264enc ")
+        );
+        assert!(
+            VideoEncoder::VaH264
+                .stage(threads)
+                .starts_with("video/x-raw,format=NV12 ! vah264enc ")
+        );
+        assert!(
+            VideoEncoder::VaapiH264
+                .stage(threads)
+                .starts_with("video/x-raw,format=NV12 ! vaapih264enc ")
+        );
+    }
+
+    #[test]
+    fn encodes_mp4_sound_with_the_picked_audio_encoder() {
+        let audio = config::Recording {
+            system_audio: true,
+            microphone: true,
+            format: RecordingFormat::Mp4,
+        };
+        for (encoder, other) in [
+            (AudioEncoder::FdkAac, "opusenc"),
+            (AudioEncoder::LibavAac, "opusenc"),
+            (AudioEncoder::Opus, "aac"),
+        ] {
+            let description = pipeline(
+                7,
+                42,
+                Path::new("/rec.mp4"),
+                None,
+                audio,
+                mp4(VideoEncoder::X264, encoder),
+            )
+            .unwrap();
+            assert_eq!(
+                description
+                    .matches(" bitrate=128000 ! queue ! mux.")
+                    .count(),
+                1
+            );
+            assert!(
+                description.contains(&format!("{} bitrate=128000 ! queue ! mux.", encoder.name()))
+            );
+            assert!(!description.contains(other));
+            assert_eq!(description.matches("! mix.").count(), 2);
+        }
+        let silent = pipeline(
+            7,
+            42,
+            Path::new("/rec.mp4"),
+            None,
+            SILENT,
+            mp4(VideoEncoder::X264, AudioEncoder::FdkAac),
+        )
+        .unwrap();
+        assert!(!silent.contains("fdkaacenc"));
+        assert!(!silent.contains("pulsesrc"));
+    }
+
+    #[test]
+    fn describes_the_encoders_for_doctor() {
+        assert_eq!(Encoders::WEBM.to_string(), "WebM, VP8 and Opus");
+        assert_eq!(
+            mp4(VideoEncoder::VaH264, AudioEncoder::FdkAac).to_string(),
+            "MP4, H.264 with vah264enc and AAC with fdkaacenc"
+        );
     }
 }

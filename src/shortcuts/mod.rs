@@ -20,15 +20,17 @@ pub enum ShortcutAction {
     Window,
     Text,
     Record,
+    PauseRecording,
 }
 
 impl ShortcutAction {
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 6] = [
         Self::Region,
         Self::Fullscreen,
         Self::Window,
         Self::Text,
         Self::Record,
+        Self::PauseRecording,
     ];
 
     pub fn id(self) -> &'static str {
@@ -38,6 +40,7 @@ impl ShortcutAction {
             Self::Window => "capture-window",
             Self::Text => "capture-text",
             Self::Record => "record",
+            Self::PauseRecording => "pause-recording",
         }
     }
 
@@ -52,6 +55,7 @@ impl ShortcutAction {
             Self::Window => "Capture a window",
             Self::Text => "Copy the text in a region",
             Self::Record => "Start or stop a recording",
+            Self::PauseRecording => "Pause or resume a recording",
         }
     }
 
@@ -68,7 +72,7 @@ impl ShortcutAction {
         match self {
             Self::Region => Some("Print"),
             Self::Fullscreen => Some("SHIFT+Print"),
-            Self::Window | Self::Text | Self::Record => None,
+            Self::Window | Self::Text | Self::Record | Self::PauseRecording => None,
         }
     }
 
@@ -115,6 +119,8 @@ pub struct Shortcuts {
     pub capture_text: Slot,
     #[serde(skip_serializing_if = "Slot::is_off")]
     pub record: Slot,
+    #[serde(skip_serializing_if = "Slot::is_off")]
+    pub pause_recording: Slot,
 }
 
 #[derive(Debug, Error, PartialEq, Eq)]
@@ -133,6 +139,7 @@ impl Default for Shortcuts {
             capture_window: ShortcutAction::Window.default_slot(),
             capture_text: ShortcutAction::Text.default_slot(),
             record: ShortcutAction::Record.default_slot(),
+            pause_recording: ShortcutAction::PauseRecording.default_slot(),
         }
     }
 }
@@ -145,6 +152,7 @@ impl Shortcuts {
             ShortcutAction::Window => &self.capture_window,
             ShortcutAction::Text => &self.capture_text,
             ShortcutAction::Record => &self.record,
+            ShortcutAction::PauseRecording => &self.pause_recording,
         }
     }
 
@@ -155,6 +163,7 @@ impl Shortcuts {
             ShortcutAction::Window => self.capture_window = slot,
             ShortcutAction::Text => self.capture_text = slot,
             ShortcutAction::Record => self.record = slot,
+            ShortcutAction::PauseRecording => self.pause_recording = slot,
         }
     }
 
@@ -309,6 +318,30 @@ mod tests {
         assert_eq!(ShortcutAction::Record.id(), "record");
         assert_eq!(shortcuts.record, Slot::Off);
         assert_eq!(shortcuts.slot(ShortcutAction::Record), &Slot::Off);
+    }
+
+    #[test]
+    fn leaves_the_pause_shortcut_without_a_default_key() {
+        let shortcuts = Shortcuts::default();
+        assert_eq!(ShortcutAction::PauseRecording.id(), "pause-recording");
+        assert_eq!(ShortcutAction::PauseRecording.default_trigger(), None);
+        assert_eq!(shortcuts.pause_recording, Slot::Off);
+        assert_eq!(
+            ShortcutAction::parse("pause-recording"),
+            Some(ShortcutAction::PauseRecording)
+        );
+    }
+
+    #[test]
+    fn refuses_a_pause_key_that_a_capture_action_uses() {
+        let mut shortcuts = Shortcuts::default();
+        shortcuts.set(
+            ShortcutAction::PauseRecording,
+            shortcuts.capture_region.clone(),
+        );
+        let conflict = shortcuts.conflict().unwrap();
+        assert_eq!(conflict.first, ShortcutAction::Region);
+        assert_eq!(conflict.second, ShortcutAction::PauseRecording);
     }
 
     #[test]

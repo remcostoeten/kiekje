@@ -5,7 +5,7 @@ use gtk::{gio, glib};
 
 use super::escape;
 use super::flow::start_capture;
-use super::recording::toggle_recording;
+use super::recording::{toggle_pause, toggle_recording};
 use super::{Request, Session};
 use crate::capture::{Availability, CaptureMode};
 use crate::config::{self};
@@ -55,6 +55,10 @@ pub(super) fn register_shortcuts(
             return;
         }
         info!("shortcut {}", action.id());
+        if action == ShortcutAction::PauseRecording {
+            toggle_pause(&session);
+            return;
+        }
         match action_mode(action) {
             Some(_) if session.recorder.active.borrow().is_some() => toggle_recording(&session),
             Some(mode) => start_capture(&app, Request::saved(mode), &session),
@@ -240,7 +244,7 @@ pub(super) fn action_mode(action: ShortcutAction) -> Option<CaptureMode> {
         ShortcutAction::Fullscreen => Some(CaptureMode::Fullscreen),
         ShortcutAction::Window => Some(CaptureMode::Window),
         ShortcutAction::Text => Some(CaptureMode::Text),
-        ShortcutAction::Record => None,
+        ShortcutAction::Record | ShortcutAction::PauseRecording => None,
     }
 }
 
@@ -264,6 +268,7 @@ mod tests {
     #[test]
     fn starts_no_capture_for_the_record_shortcut() {
         assert_eq!(action_mode(ShortcutAction::Record), None);
+        assert_eq!(action_mode(ShortcutAction::PauseRecording), None);
         assert_eq!(
             action_mode(ShortcutAction::Window),
             Some(CaptureMode::Window)

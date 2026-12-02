@@ -4,6 +4,7 @@ use std::sync::OnceLock;
 use std::time::{Duration, Instant};
 
 use gtk::glib;
+use gtk::glib::prelude::*;
 use gtk::glib::translate::FromGlibPtrFull;
 use thiserror::Error;
 
@@ -34,9 +35,14 @@ const CHANGE_FAILURE: c_int = 0;
 const MESSAGE_EOS: c_uint = 1;
 const MESSAGE_ERROR: c_uint = 1 << 1;
 const NANOS_PER_MILLI: u64 = 1_000_000;
+const CLOCK_TIME_NONE: u64 = u64::MAX;
 const POLL: Duration = Duration::from_millis(100);
 
-const ELEMENTS: [(&CStr, &str); 7] = [
+const GOOD_PLUGINS: &str = "the GStreamer good plugins (gst-plugins-good on Arch, gstreamer1.0-plugins-good on Debian and Ubuntu, gstreamer1-plugins-good on Fedora)";
+const BAD_PLUGINS: &str = "the GStreamer bad plugins (gst-plugins-bad on Arch, gstreamer1.0-plugins-bad on Debian and Ubuntu, gstreamer1-plugins-bad-free on Fedora)";
+pub const H264_PACKAGE: &str = "the GStreamer ugly plugins for x264enc (gst-plugins-ugly on Arch, gstreamer1.0-plugins-ugly on Debian and Ubuntu, gstreamer1-plugins-ugly from RPM Fusion on Fedora), or the bad plugins with a VA-API driver";
+
+const ELEMENTS: [(&CStr, &str); 6] = [
     (
         c"pipewiresrc",
         "the GStreamer PipeWire plugin (gst-plugin-pipewire on Arch, gstreamer1.0-pipewire on Debian and Ubuntu, pipewire-gstreamer on Fedora)",
@@ -45,21 +51,15 @@ const ELEMENTS: [(&CStr, &str); 7] = [
         c"videoconvert",
         "the GStreamer base plugins (gst-plugins-base on Arch, gstreamer1.0-plugins-base on Debian and Ubuntu, gstreamer1-plugins-base on Fedora)",
     ),
-    (
-        c"vp8enc",
-        "the GStreamer good plugins (gst-plugins-good on Arch, gstreamer1.0-plugins-good on Debian and Ubuntu, gstreamer1-plugins-good on Fedora)",
-    ),
-    (
-        c"webmmux",
-        "the GStreamer good plugins (gst-plugins-good on Arch, gstreamer1.0-plugins-good on Debian and Ubuntu, gstreamer1-plugins-good on Fedora)",
-    ),
-    (
-        c"videocrop",
-        "the GStreamer good plugins (gst-plugins-good on Arch, gstreamer1.0-plugins-good on Debian and Ubuntu, gstreamer1-plugins-good on Fedora)",
-    ),
+    (c"videocrop", GOOD_PLUGINS),
     (c"queue", "GStreamer's core elements"),
+    (c"valve", "GStreamer's core elements"),
     (c"filesink", "GStreamer's core elements"),
 ];
+
+const WEBM_ELEMENTS: [(&CStr, &str); 2] = [(c"vp8enc", GOOD_PLUGINS), (c"webmmux", GOOD_PLUGINS)];
+
+const MP4_ELEMENTS: [(&CStr, &str); 2] = [(c"mp4mux", GOOD_PLUGINS), (c"h264parse", BAD_PLUGINS)];
 
 const AUDIO_ELEMENTS: [(&CStr, &str); 5] = [
     (
@@ -137,6 +137,53 @@ pub fn check() -> Result<(), GstError> {
     require(&ELEMENTS)
 }
 
+/// Checks whether the VP8 encoder and the WebM muxer are installed.
+///
+/// Loads GStreamer on first use, so call it off the GTK main thread.
+///
+/// # Examples
+///
+/// ```ignore
+/// if let Err(reason) = gst::check_webm() { println!("WebM is off: {reason}"); }
+/// ```
+pub fn check_webm() -> Result<(), GstError> {
+    require(&WEBM_ELEMENTS)
+}
+
+/// Checks whether the MP4 muxer and the H.264 parser are installed; the encoder is looked up apart.
+///
+/// Loads GStreamer on first use, so call it off the GTK main thread.
+///
+/// # Examples
+///
+/// ```ignore
+/// if let Err(reason) = gst::check_mp4() { println!("MP4 is off: {reason}"); }
+/// ```
+pub fn check_mp4() -> Result<(), GstError> {
+    require(&MP4_ELEMENTS)
+}
+
+/// Returns whether GStreamer has an element factory called `element`.
+///
+/// Loads GStreamer on first use, so call it off the GTK main thread.
+///
+/// # Examples
+///
+/// ```ignore
+/// let hardware = gst::has(c"vah264enc")?;
+/// ```
+pub fn has(element: &CStr) -> Result<bool, GstError> {
+    let api = api()?;
+    // SAFETY: `find` takes a nul-terminated factory name and returns an owned reference or null.
+    let factory = unsafe { (api.find)(element.as_ptr()) };
+    if factory.is_null() {
+        return Ok(false);
+    }
+    // SAFETY: the factory reference is owned by us and released once.
+    unsafe { (api.object_unref)(factory) };
+    Ok(true)
+}
+
 /// Checks whether every element that records system audio or the microphone is installed.
 ///
 /// Loads GStreamer on first use, so call it off the GTK main thread.
@@ -151,18 +198,13 @@ pub fn check_audio() -> Result<(), GstError> {
 }
 
 fn require(elements: &[(&CStr, &'static str)]) -> Result<(), GstError> {
-    let api = api()?;
     for &(element, package) in elements {
-        // SAFETY: `find` takes a nul-terminated factory name and returns an owned reference or null.
-        let factory = unsafe { (api.find)(element.as_ptr()) };
-        if factory.is_null() {
+        if !has(element)? {
             return Err(GstError::MissingElement {
                 element: element.to_string_lossy().into_owned(),
                 package,
             });
         }
-        // SAFETY: the factory reference is owned by us and released once.
-        unsafe { (api.object_unref)(factory) };
     }
     Ok(())
 }
@@ -394,6 +436,156 @@ impl Drop for Pipeline {
     }
 }
 
+struct PauseApi {
+    by_name: unsafe extern "C" fn(Pointer, *const c_char) -> Pointer,
+    static_pad: unsafe extern "C" fn(Pointer, *const c_char) -> Pointer,
+    set_offset: unsafe extern "C" fn(Pointer, i64),
+    running_time: unsafe extern "C" fn(Pointer) -> u64,
+}
+
+static PAUSE_API: OnceLock<Result<PauseApi, GstError>> = OnceLock::new();
+
+fn pause_api() -> Result<&'static PauseApi, GstError> {
+    PAUSE_API
+        .get_or_init(|| {
+            api()?;
+            // SAFETY: the symbols are looked up by their documented C names and called with the
+            // signatures from gst/gst.h; the library stays loaded for the process lifetime.
+            unsafe {
+                let core = libc::dlopen(LIBRARY.as_ptr(), libc::RTLD_NOW | libc::RTLD_GLOBAL);
+                if core.is_null() {
+                    return Err(GstError::NotInstalled);
+                }
+                Ok(PauseApi {
+                    by_name: bind(core, c"gst_bin_get_by_name")?,
+                    static_pad: bind(core, c"gst_element_get_static_pad")?,
+                    set_offset: bind(core, c"gst_pad_set_offset")?,
+                    running_time: bind(core, c"gst_element_get_current_running_time")?,
+                })
+            }
+        })
+        .as_ref()
+        .map_err(Clone::clone)
+}
+
+/// A `valve` element in a running [`Pipeline`] that holds back one branch while a recording
+/// is paused.
+pub struct Valve {
+    api: &'static PauseApi,
+    element: glib::Object,
+    pad: glib::Object,
+    passes_end: bool,
+}
+
+fn forward_sticky_events(element: &glib::Object) -> bool {
+    let Some(mode) = element
+        .find_property("drop-mode")
+        .and_then(|spec| glib::EnumClass::with_type(spec.value_type()))
+        .and_then(|class| class.to_value_by_nick("forward-sticky-events"))
+    else {
+        return false;
+    };
+    element.set_property("drop-mode", mode);
+    true
+}
+
+impl Pipeline {
+    /// Returns the `valve` element called `name`.
+    ///
+    /// # Examples
+    ///
+    /// ```ignore
+    /// let valve = pipeline.valve(c"pausevideo")?;
+    /// ```
+    pub fn valve(&self, name: &CStr) -> Result<Valve, RecordError> {
+        let api = pause_api()?;
+        // SAFETY: `element` is a live pipeline and `name` is nul-terminated; the result is an owned
+        // reference or null.
+        let element = unsafe { (api.by_name)(self.element, name.as_ptr()) };
+        if element.is_null() {
+            return Err(RecordError::Pipeline(format!(
+                "the pipeline has no {} valve",
+                name.to_string_lossy()
+            )));
+        }
+        // SAFETY: the reference from `gst_bin_get_by_name` is ours and not floating, so the
+        // wrapper takes it over and releases it once.
+        let element: glib::Object =
+            unsafe { glib::Object::from_glib_full(element.cast::<glib::gobject_ffi::GObject>()) };
+        // SAFETY: the valve is live and `src` is nul-terminated; the result is an owned reference
+        // or null.
+        let pad = unsafe { (api.static_pad)(element.as_ptr().cast(), c"src".as_ptr()) };
+        if pad.is_null() {
+            return Err(RecordError::Pipeline(format!(
+                "the {} valve has no source pad",
+                name.to_string_lossy()
+            )));
+        }
+        // SAFETY: the pad reference is ours and not floating, so the wrapper takes it over.
+        let pad: glib::Object =
+            unsafe { glib::Object::from_glib_full(pad.cast::<glib::gobject_ffi::GObject>()) };
+        let passes_end = forward_sticky_events(&element);
+        Ok(Valve {
+            api,
+            element,
+            pad,
+            passes_end,
+        })
+    }
+
+    /// Returns how long the pipeline has been playing on its own clock, or `None` without a clock.
+    ///
+    /// # Examples
+    ///
+    /// ```ignore
+    /// let paused_at = pipeline.running_time()?;
+    /// ```
+    pub fn running_time(&self) -> Option<Duration> {
+        let api = pause_api().ok()?;
+        // SAFETY: `element` is a live pipeline.
+        let nanos = unsafe { (api.running_time)(self.element) };
+        (nanos != CLOCK_TIME_NONE).then_some(Duration::from_nanos(nanos))
+    }
+}
+
+impl Valve {
+    /// Lets buffers through when `open`, drops them otherwise.
+    ///
+    /// # Examples
+    ///
+    /// ```ignore
+    /// valve.set_open(false);
+    /// ```
+    pub fn set_open(&self, open: bool) {
+        self.element.set_property("drop", !open);
+    }
+
+    /// Whether the end of the stream gets through while the valve is closed, which needs
+    /// GStreamer 1.20.
+    ///
+    /// # Examples
+    ///
+    /// ```ignore
+    /// if !valve.passes_end() { valve.set_open(true); }
+    /// ```
+    pub fn passes_end(&self) -> bool {
+        self.passes_end
+    }
+
+    /// Moves every later buffer `back` in time, so a paused span leaves no gap in the file.
+    ///
+    /// # Examples
+    ///
+    /// ```ignore
+    /// valve.shift(Duration::from_secs(3));
+    /// ```
+    pub fn shift(&self, back: Duration) {
+        let offset = i64::try_from(back.as_nanos()).map_or(i64::MIN, |nanos| -nanos);
+        // SAFETY: `pad` is a live pad owned by this value.
+        unsafe { (self.api.set_offset)(self.pad.as_ptr().cast(), offset) };
+    }
+}
+
 struct FrameApi {
     by_name: unsafe extern "C" fn(Pointer, *const c_char) -> Pointer,
     try_pull: unsafe extern "C" fn(Pointer, u64) -> Pointer,
@@ -583,7 +775,7 @@ fn take_error(error: *mut glib::ffi::GError) -> String {
 
 #[cfg(test)]
 pub fn ready_for_tests() -> bool {
-    match check() {
+    match check().and_then(|()| check_webm()) {
         Ok(()) => true,
         Err(error) if std::env::var_os("KIEKJE_REQUIRE_GSTREAMER").is_some() => panic!("{error}"),
         Err(error) => {
