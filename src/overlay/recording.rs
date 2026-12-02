@@ -19,6 +19,9 @@ const LINE: f64 = 1.0;
 const BORDER_ALPHA: f64 = 0.75;
 const DASH: [f64; 2] = [6.0, 5.0];
 const ACCENT: (f64, f64, f64) = (254.0 / 255.0, 81.0 / 255.0, 1.0 / 255.0);
+const PAUSED_BORDER: (f64, f64, f64, f64) = (1.0, 1.0, 1.0, 0.55);
+const PAUSED_HEIGHT: i32 = 28;
+const PAUSED_GAP: f64 = 8.0;
 
 const CLEAR_BACKGROUND: &str = "window.recording-frame { background: transparent; \
      background-color: transparent; background-image: none; }";
@@ -39,6 +42,27 @@ pub struct Marker {
 /// Dropping it closes the surface.
 pub struct RecordingFrame {
     window: gtk::Window,
+    area: gtk::DrawingArea,
+    paused: Rc<Cell<bool>>,
+    badge: Option<gtk::Box>,
+}
+
+impl RecordingFrame {
+    /// Shows the paused state: a solid grey outline and a Paused label outside the region, so
+    /// the label never ends up in the recording.
+    ///
+    /// # Examples
+    ///
+    /// ```ignore
+    /// frame.set_paused(true);
+    /// ```
+    pub fn set_paused(&self, paused: bool) {
+        self.paused.set(paused);
+        if let Some(badge) = &self.badge {
+            badge.set_visible(paused);
+        }
+        self.area.queue_draw();
+    }
 }
 
 impl Drop for RecordingFrame {
@@ -85,20 +109,66 @@ pub fn show(marker: &Marker) -> Option<RecordingFrame> {
         return None;
     }
     let (display, monitor) = find_monitor(Some(&marker.connector))?;
+    crate::ui::load_stylesheet();
     let window = layer_window(&display, &monitor, "kiekje-recording-frame");
     let region = marker.region;
+    let paused = Rc::new(Cell::new(false));
+    let drawn = paused.clone();
     let area = gtk::DrawingArea::new();
     area.set_hexpand(true);
     area.set_vexpand(true);
     area.set_can_target(false);
     area.set_draw_func(move |_, cr, width, height| {
-        if let Err(error) = draw(cr, f64::from(width), f64::from(height), region) {
+        if let Err(error) = draw(cr, f64::from(width), f64::from(height), region, drawn.get()) {
             warn!("could not draw the recording frame: {error}");
         }
     });
-    window.set_child(Some(&area));
+    let layers = gtk::Overlay::new();
+    layers.set_child(Some(&area));
+    layers.set_can_target(false);
+    let badge = paused_top(region, f64::from(monitor.geometry().height())).map(|top| {
+        let badge = paused_badge(region.0, top);
+        layers.add_overlay(&badge);
+        badge
+    });
+    window.set_child(Some(&layers));
     window.present();
-    Some(RecordingFrame { window })
+    Some(RecordingFrame {
+        window,
+        area,
+        paused,
+        badge,
+    })
+}
+
+fn paused_top((_, y, _, height): (f64, f64, f64, f64), monitor_height: f64) -> Option<f64> {
+    let clearance = GAP + LINE + PAUSED_GAP;
+    let above = y - clearance - f64::from(PAUSED_HEIGHT);
+    if above >= 0.0 {
+        return Some(above);
+    }
+    let below = y + height + clearance;
+    (below + f64::from(PAUSED_HEIGHT) <= monitor_height).then_some(below)
+}
+
+fn paused_badge(left: f64, top: f64) -> gtk::Box {
+    let badge = gtk::Box::builder()
+        .css_classes(["recording-paused"])
+        .halign(gtk::Align::Start)
+        .valign(gtk::Align::Start)
+        .margin_start(left.max(0.0).round() as i32)
+        .margin_top(top.round() as i32)
+        .height_request(PAUSED_HEIGHT)
+        .visible(false)
+        .can_target(false)
+        .build();
+    let label = gtk::Label::builder()
+        .label("Paused")
+        .valign(gtk::Align::Center)
+        .vexpand(true)
+        .build();
+    badge.append(&label);
+    badge
 }
 
 /// A transparent, click-through countdown number shown before a recording starts.
@@ -271,16 +341,23 @@ fn draw(
     width: f64,
     height: f64,
     (x, y, region_width, region_height): (f64, f64, f64, f64),
+    paused: bool,
 ) -> Result<(), cairo::Error> {
     cr.set_source_rgba(0.0, 0.0, 0.0, DIM);
     cr.set_fill_rule(cairo::FillRule::EvenOdd);
     cr.rectangle(0.0, 0.0, width, height);
     cr.rectangle(x, y, region_width, region_height);
     cr.fill()?;
-    let (red, green, blue) = ACCENT;
-    cr.set_source_rgba(red, green, blue, BORDER_ALPHA);
+    if paused {
+        let (red, green, blue, alpha) = PAUSED_BORDER;
+        cr.set_source_rgba(red, green, blue, alpha);
+        cr.set_dash(&[], 0.0);
+    } else {
+        let (red, green, blue) = ACCENT;
+        cr.set_source_rgba(red, green, blue, BORDER_ALPHA);
+        cr.set_dash(&DASH, 0.0);
+    }
     cr.set_line_width(LINE);
-    cr.set_dash(&DASH, 0.0);
     let inset = GAP + LINE / 2.0;
     cr.rectangle(
         x - inset,
@@ -317,6 +394,23 @@ mod tests {
         let marker = marker_for(&area(200, 100, 400, 300), "DP-1", monitor);
         assert_eq!(marker.region, (100.0, 50.0, 200.0, 150.0));
         assert_eq!(marker.connector, "DP-1");
+    }
+
+    #[test]
+    fn puts_the_paused_label_above_the_region_when_it_fits() {
+        let top = paused_top((100.0, 200.0, 400.0, 300.0), 1080.0).unwrap();
+        assert!(top + f64::from(PAUSED_HEIGHT) < 200.0 - GAP);
+    }
+
+    #[test]
+    fn puts_the_paused_label_below_a_region_at_the_top_edge() {
+        let top = paused_top((0.0, 10.0, 400.0, 300.0), 1080.0).unwrap();
+        assert!(top > 310.0 + GAP);
+    }
+
+    #[test]
+    fn leaves_out_the_paused_label_when_the_region_fills_the_monitor() {
+        assert_eq!(paused_top((0.0, 0.0, 1920.0, 1080.0), 1080.0), None);
     }
 
     #[test]

@@ -44,7 +44,7 @@ features:
     linkText: Desktops
   - icon: ●
     title: Record the screen
-    details: kiekje record starts a WebM recording through the ScreenCast portal. Run it again to stop and save to your Videos folder.
+    details: kiekje record starts a WebM or MP4 recording through the ScreenCast portal. Run it again to stop and save to your Videos folder.
     link: /guide/record-and-share
     linkText: Record
   - icon: ◌

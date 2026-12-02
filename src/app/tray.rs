@@ -7,7 +7,7 @@ use gtk::{gio, glib};
 
 use super::flow::start_capture;
 use super::panels::{open_captures, open_gallery, open_settings, window_capture};
-use super::recording::{toggle_microphone, toggle_recording};
+use super::recording::{toggle_microphone, toggle_pause, toggle_recording};
 use super::shortcuts::action_mode;
 use super::{Request, Session};
 use crate::capture::Availability;
@@ -72,6 +72,7 @@ fn handle_tray_command(app: &gtk::Application, session: &Rc<Session>, command: T
             capture_after_menu(app, session, Request::annotated());
         }
         TrayCommand::Record => toggle_recording(session),
+        TrayCommand::PauseRecording => toggle_pause(session),
         TrayCommand::Microphone => toggle_microphone(session),
         TrayCommand::OpenMenu { x, y } => toggle_menu(app, session, Some((x, y))),
         TrayCommand::OpenCaptures => open_captures(),
@@ -122,6 +123,7 @@ pub(super) fn toggle_menu(
             window: window_capture(&session),
             text: ocr::availability(),
             recording: session.recorder.active.borrow().is_some(),
+            paused: session.recorder.paused.get(),
             microphone,
         };
         let pick_app = app.downgrade();
@@ -140,6 +142,7 @@ pub(super) fn toggle_menu(
                     capture_after_menu(&app, &session, Request::annotated());
                 }
                 Pick::Record => toggle_recording(&session),
+                Pick::PauseRecording => toggle_pause(&session),
                 Pick::Microphone => toggle_microphone(&session),
                 Pick::OpenCaptures => open_captures(),
                 Pick::Settings => open_settings(&app, &session),

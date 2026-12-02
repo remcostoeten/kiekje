@@ -13,6 +13,7 @@ pub enum TrayCommand {
     Capture { mode: CaptureMode },
     Annotate,
     Record,
+    PauseRecording,
     Microphone,
     OpenMenu { x: i32, y: i32 },
     OpenCaptures,
@@ -53,6 +54,8 @@ pub trait TrayGuard {
     fn flash(&self);
 
     fn set_recording(&self, recording: bool);
+
+    fn set_paused(&self, paused: bool);
 
     fn set_microphone(&self, on: bool);
 }

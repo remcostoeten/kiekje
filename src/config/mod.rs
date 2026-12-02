@@ -129,6 +129,33 @@ pub struct Upload {
 pub struct Recording {
     pub system_audio: bool,
     pub microphone: bool,
+    pub format: RecordingFormat,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum RecordingFormat {
+    #[default]
+    WebM,
+    Mp4,
+}
+
+impl RecordingFormat {
+    pub const ALL: [Self; 2] = [Self::WebM, Self::Mp4];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::WebM => "WebM",
+            Self::Mp4 => "MP4",
+        }
+    }
+
+    pub fn extension(self) -> &'static str {
+        match self {
+            Self::WebM => "webm",
+            Self::Mp4 => "mp4",
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize)]
@@ -315,6 +342,7 @@ impl Default for Recording {
         Self {
             system_audio: true,
             microphone: false,
+            format: RecordingFormat::default(),
         }
     }
 }
@@ -1047,8 +1075,20 @@ mod tests {
         .unwrap();
         assert!(!custom.recording.system_audio);
         assert!(custom.recording.microphone);
+        assert_eq!(custom.recording.format, RecordingFormat::WebM);
         let newer = parse("[recording]\nvolume = 3", Path::new("config.toml")).unwrap();
         assert_eq!(newer.unknown_keys(), ["recording.volume"]);
+    }
+
+    #[test]
+    fn reads_the_recording_format_and_defaults_it_to_webm() {
+        let older = parse("version = 1", Path::new("config.toml")).unwrap();
+        assert_eq!(older.recording.format, RecordingFormat::WebM);
+        let mp4 = parse("[recording]\nformat = \"mp4\"", Path::new("config.toml")).unwrap();
+        assert_eq!(mp4.recording.format, RecordingFormat::Mp4);
+        let webm = parse("[recording]\nformat = \"webm\"", Path::new("config.toml")).unwrap();
+        assert_eq!(webm.recording.format, RecordingFormat::WebM);
+        assert!(parse("[recording]\nformat = \"mkv\"", Path::new("config.toml")).is_err());
     }
 
     #[test]

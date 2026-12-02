@@ -112,6 +112,18 @@ const SESSION: &[Entry] = &[
         description: "Start recording the screen, or stop and save",
         note: "",
     },
+    Entry {
+        name: "record",
+        argument: "pause",
+        description: "Pause the recording, the paused time is left out",
+        note: "",
+    },
+    Entry {
+        name: "record",
+        argument: "resume",
+        description: "Carry on with a paused recording",
+        note: "",
+    },
 ];
 
 const SETUP: &[Entry] = &[

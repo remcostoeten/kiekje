@@ -26,6 +26,7 @@ pub enum Pick {
     Capture(CaptureMode),
     Annotate,
     Record,
+    PauseRecording,
     Microphone,
     OpenCaptures,
     Settings,
@@ -57,6 +58,7 @@ pub struct Content {
     pub window: Availability,
     pub text: Availability,
     pub recording: bool,
+    pub paused: bool,
     pub microphone: bool,
 }
 
@@ -459,6 +461,21 @@ fn build(
         title: record_title,
         section: 1,
     });
+    if content.recording {
+        let (pause_title, pause_icon) = if content.paused {
+            ("Resume recording", "kiekje-record-symbolic")
+        } else {
+            ("Pause recording", "kiekje-pause-symbolic")
+        };
+        let pause = action(pause_icon, pause_title, None);
+        connect_pick(&pause, window, picked, Pick::PauseRecording);
+        list.append(&pause);
+        rows.push(ActionRow {
+            button: pause,
+            title: pause_title,
+            section: 1,
+        });
+    }
     let microphone = action("kiekje-mic-symbolic", MICROPHONE_TITLE, None);
     let state = if content.microphone { "On" } else { "Off" };
     if let Some(row) = microphone.child().and_downcast::<gtk::Box>() {

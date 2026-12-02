@@ -1319,6 +1319,18 @@ window.settings-window .sidebar {
   font-weight: 300;
 }
 
+.recording-paused {
+  background-color: color-mix(in srgb, var(--surface) 82%, transparent);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-lg);
+  padding: 0 10px;
+}
+
+.recording-paused label {
+  color: var(--fg);
+  font-size: 13px;
+}
+
 .overlay-modes {
   background-color: var(--surface);
   color: var(--fg);
@@ -1954,5 +1966,9 @@ popover.dock-tip > contents {
 }
 
 popover.dock-tip .dock-tip-reason {
+  color: var(--faint);
+}
+
+.panel .segmented button.chip:disabled {
   color: var(--faint);
 }

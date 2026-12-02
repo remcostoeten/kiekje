@@ -438,6 +438,10 @@ mod tests {
                     action: ShortcutAction::Record,
                     trigger: None,
                 },
+                Binding {
+                    action: ShortcutAction::PauseRecording,
+                    trigger: None,
+                },
             ]
         );
     }

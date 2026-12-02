@@ -22,7 +22,8 @@ It prints one line per capability, then every problem with its fix. Nothing is d
 | `window snap`, `window capture` | The geometry source, or why there is none |
 | `daemon`, `tray` | Whether the daemon runs and which tray host it found |
 | `clipboard` | The clipboard manager, or `none found, copies are lost when Kiekje quits` |
-| `recording` | `ScreenCast portal, WebM`, or what is missing |
+| `recording` | `ScreenCast portal` with the configured format and its encoders, such as `WebM, VP8 and Opus`, or what is missing |
+| `mp4 recording` | The H.264 and audio encoders MP4 would use, or the package to install |
 | `kwin access` | Whether the installed desktop file authorises ScreenShot2 |
 | `hyprland binds` | `sourced` or `not sourced`, with the line to add |
 | `config` | The path, and whether it parsed |

@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use thiserror::Error;
 
-use crate::app::Request;
+use crate::app::{RecordCommand, Request};
 use crate::capture::mapping::PixelRect;
 use crate::capture::{Availability, BackendChoice, CaptureMode};
 use crate::storage::ImageFormat;
@@ -28,6 +28,8 @@ pub enum CliError {
     TextUnavailable(&'static str),
     #[error("pin takes the path of one image")]
     PinArguments,
+    #[error("record takes nothing, pause or resume, not `{0}`")]
+    RecordArguments(String),
     #[error("could not resolve `{path}`: {source}")]
     Resolve { path: String, source: io::Error },
     #[error("`{0}` is not a file")]
@@ -231,6 +233,23 @@ pub fn parse_pin(arguments: &[String]) -> Result<PathBuf, CliError> {
         return Err(CliError::NotAFile(path.clone()));
     }
     Ok(absolute)
+}
+
+/// Reads the arguments after `kiekje record`: none starts or stops a recording, `pause` and
+/// `resume` pause and resume the running one.
+///
+/// # Examples
+///
+/// ```ignore
+/// assert_eq!(parse_record(&["pause".into()])?, RecordCommand::Pause);
+/// ```
+pub fn parse_record(arguments: &[String]) -> Result<RecordCommand, CliError> {
+    match arguments {
+        [] => Ok(RecordCommand::Toggle),
+        [action] if action == "pause" => Ok(RecordCommand::Pause),
+        [action] if action == "resume" => Ok(RecordCommand::Resume),
+        _ => Err(CliError::RecordArguments(arguments.join(" "))),
+    }
 }
 
 pub fn is_help_request(arguments: &[String]) -> bool {
@@ -461,6 +480,28 @@ mod tests {
         assert!(parse_pin(&[]).is_err());
         assert!(parse_pin(&[format!("{manifest}/missing.png")]).is_err());
         assert!(parse_pin(&["a.png".into(), "b.png".into()]).is_err());
+    }
+
+    #[test]
+    fn toggles_a_recording_or_pauses_and_resumes_it() {
+        let record = |arguments: &[&str]| {
+            let arguments: Vec<String> = arguments
+                .iter()
+                .map(|argument| (*argument).into())
+                .collect();
+            parse_record(&arguments)
+        };
+        assert_eq!(record(&[]).unwrap(), RecordCommand::Toggle);
+        assert_eq!(record(&["pause"]).unwrap(), RecordCommand::Pause);
+        assert_eq!(record(&["resume"]).unwrap(), RecordCommand::Resume);
+        assert!(matches!(
+            record(&["stop"]),
+            Err(CliError::RecordArguments(value)) if value == "stop"
+        ));
+        assert!(matches!(
+            record(&["pause", "resume"]),
+            Err(CliError::RecordArguments(value)) if value == "pause resume"
+        ));
     }
 
     #[test]

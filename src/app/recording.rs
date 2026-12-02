@@ -48,6 +48,39 @@ pub(super) fn toggle_recording(session: &Rc<Session>) {
     begin_recording(session, None, false);
 }
 
+pub(super) fn toggle_pause(session: &Rc<Session>) {
+    set_paused(session, !session.recorder.paused.get());
+}
+
+pub(super) fn set_paused(session: &Rc<Session>, paused: bool) {
+    let verb = if paused { "pause" } else { "resume" };
+    let active = session.recorder.active.borrow();
+    let Some(recording) = active.as_ref().filter(|_| session.recorder.live.get()) else {
+        info!("no running recording to {verb}");
+        return;
+    };
+    if session.recorder.paused.get() == paused {
+        info!("the recording is already {verb}d");
+        return;
+    }
+    info!("asking the recording to {verb}");
+    if paused {
+        recording.pause();
+    } else {
+        recording.resume();
+    }
+}
+
+fn show_paused(session: &Session, paused: bool) {
+    session.recorder.paused.set(paused);
+    if let Some(tray) = session.tray.borrow().as_ref() {
+        tray.set_paused(paused);
+    }
+    if let Some(frame) = session.recorder.frame.borrow().as_ref() {
+        frame.set_paused(paused);
+    }
+}
+
 pub(super) fn record_region(
     session: &Rc<Session>,
     frames: &[Frame],
@@ -122,6 +155,20 @@ fn recording_event(session: &Rc<Session>, event: record::Event) {
                     .replace(overlay::recording::show(&marker));
             }
             Notice::RecordingStarted
+        }
+        record::Event::Paused => {
+            info!("recording paused");
+            show_paused(session, true);
+            return;
+        }
+        record::Event::Resumed => {
+            info!("recording resumed");
+            show_paused(session, false);
+            return;
+        }
+        record::Event::NotPaused(reason) => {
+            warn!("the recording was not paused: {reason}");
+            Notice::RecordingNotPaused { reason }
         }
         record::Event::Saved(path) => {
             info!("recording saved to {}", path.display());
@@ -380,6 +427,7 @@ fn end_recording(session: &Session) {
     }
     session.recorder.marker.take();
     session.recorder.frame.take();
+    session.recorder.paused.set(false);
     if session.recorder.live.replace(false) {
         set_tray_recording(session, false);
     }

@@ -36,7 +36,9 @@ use gtk::glib;
 
 use app::Command;
 use backends::windows;
-use cli::{CaptureCommand, check_available, is_help_request, parse_capture, parse_pin};
+use cli::{
+    CaptureCommand, check_available, is_help_request, parse_capture, parse_pin, parse_record,
+};
 use help::Topic;
 
 fn main() -> glib::ExitCode {
@@ -94,7 +96,17 @@ fn main() -> glib::ExitCode {
         Some("menu") => app::run(Command::Menu),
         Some("settings") => app::run(Command::Settings),
         Some("gallery") => app::run(Command::Gallery),
-        Some("record") => app::run(Command::Record),
+        Some("record") if is_help_request(&arguments[1..]) => {
+            help::print(Topic::Overview);
+            glib::ExitCode::SUCCESS
+        }
+        Some("record") => match parse_record(&arguments[1..]) {
+            Ok(command) => app::run(Command::Record(command)),
+            Err(message) => {
+                help::print_error(&message.to_string(), Topic::Overview);
+                glib::ExitCode::FAILURE
+            }
+        },
         Some("doctor") => {
             doctor::run();
             glib::ExitCode::SUCCESS

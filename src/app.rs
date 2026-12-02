@@ -38,7 +38,7 @@ mod tray;
 
 use flow::start_capture;
 use panels::{open_gallery, open_settings, pin_file};
-use recording::{quit_after_recording, start_gif_export, toggle_recording};
+use recording::{quit_after_recording, set_paused, start_gif_export, toggle_recording};
 pub(crate) use save::store_at;
 use startup::{
     check_library, report_unusable_config, schedule_update_checks, start_session_services,
@@ -49,6 +49,7 @@ use tray::toggle_menu;
 struct Recorder {
     active: RefCell<Option<Recording>>,
     live: Cell<bool>,
+    paused: Cell<bool>,
     exporting_gif: Cell<bool>,
     gif_after: Cell<bool>,
     countdown: RefCell<Option<recording::Ticker>>,
@@ -98,7 +99,24 @@ pub enum Command {
     Gallery,
     Capture(Request),
     Pin(std::path::PathBuf),
-    Record,
+    Record(RecordCommand),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RecordCommand {
+    Toggle,
+    Pause,
+    Resume,
+}
+
+impl RecordCommand {
+    fn action(self) -> &'static str {
+        match self {
+            Self::Toggle => "record",
+            Self::Pause => "pause-recording",
+            Self::Resume => "resume-recording",
+        }
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -230,6 +248,7 @@ pub fn run(command: Command) -> glib::ExitCode {
         recorder: Recorder {
             active: RefCell::new(None),
             live: Cell::new(false),
+            paused: Cell::new(false),
             exporting_gif: Cell::new(false),
             gif_after: Cell::new(false),
             countdown: RefCell::new(None),
@@ -264,7 +283,9 @@ pub fn run(command: Command) -> glib::ExitCode {
         Some(Command::Settings) => open_settings(app, &session),
         Some(Command::Gallery) => open_gallery(app, &session),
         Some(Command::Pin(path)) => pin_file(app, path),
-        Some(Command::Record) => toggle_recording(&session),
+        Some(Command::Record(RecordCommand::Toggle)) => toggle_recording(&session),
+        Some(Command::Record(RecordCommand::Pause)) => set_paused(&session, true),
+        Some(Command::Record(RecordCommand::Resume)) => set_paused(&session, false),
         Some(Command::Daemon | Command::Quit) | None => {
             glib::idle_add_local_once(overlay::warm_up);
         }
@@ -282,7 +303,7 @@ fn forward(app: &gtk::Application, command: Command) -> glib::ExitCode {
         Command::Menu => app.activate_action("menu", None),
         Command::Settings => app.activate_action("settings", None),
         Command::Gallery => app.activate_action("gallery", None),
-        Command::Record => app.activate_action("record", None),
+        Command::Record(record) => app.activate_action(record.action(), None),
         Command::Capture(request) => app.activate_action("capture", Some(&request.to_variant())),
         Command::Pin(path) => {
             let Some(path) = path.to_str() else {
@@ -419,6 +440,17 @@ fn install_actions(app: &gtk::Application, session: &Rc<Session>) {
     });
     app.add_action(&record);
 
+    for (command, paused) in [(RecordCommand::Pause, true), (RecordCommand::Resume, false)] {
+        let action = gio::SimpleAction::new(command.action(), None);
+        let action_session = Rc::downgrade(session);
+        action.connect_activate(move |_, _| {
+            if let Some(session) = action_session.upgrade() {
+                set_paused(&session, paused);
+            }
+        });
+        app.add_action(&action);
+    }
+
     let export_gif = gio::SimpleAction::new("export-gif", Some(glib::VariantTy::STRING));
     let gif_session = Rc::downgrade(session);
     export_gif.connect_activate(move |_, parameter| {
@@ -463,6 +495,13 @@ mod tests {
         let request = Request::saved(CaptureMode::Window);
         let decoded = Request::from_variant(&request.to_variant()).unwrap();
         assert_eq!(decoded.mode, CaptureMode::Window);
+    }
+
+    #[test]
+    fn forwards_each_record_command_to_its_own_action() {
+        assert_eq!(RecordCommand::Toggle.action(), "record");
+        assert_eq!(RecordCommand::Pause.action(), "pause-recording");
+        assert_eq!(RecordCommand::Resume.action(), "resume-recording");
     }
 
     #[test]

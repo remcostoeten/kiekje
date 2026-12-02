@@ -1,6 +1,6 @@
 ---
 title: Record and share
-description: WebM screen and region recording through the ScreenCast portal, GIF export and opt-in temporary upload links.
+description: WebM or MP4 screen and region recording through the ScreenCast portal, GIF export and opt-in temporary upload links.
 ---
 
 # Record and share
@@ -13,13 +13,22 @@ Region recording has been seen in use on one physical KDE Plasma machine. Up to 
 kiekje record
 ```
 
-`kiekje record`, Record screen in the tray menu or the capture menu starts a recording. Your desktop's own ScreenCast picker chooses a screen or a window. A three second countdown follows with one beep per second when `[notifications] sound` is on, and no window, so nothing of it ends up in the video. Escape on KDE, the `[shortcuts] record` key or Stop recording in the tray abandons the recording during the countdown. Run the command again, pick Stop recording, or press the Start or stop a recording shortcut (`[shortcuts] record`, off until you set a key in Settings) to stop and save. The file is WebM (VP8) in `~/Videos/Kiekje`, and a notification offers Open, Show in folder and Export GIF. A finished recording also appears in the gallery with a poster frame as its thumbnail, a Video badge and its own Recording filter. Edit, Pin, Copy image and Upload are off for recordings.
+`kiekje record`, Record screen in the tray menu or the capture menu starts a recording. Your desktop's own ScreenCast picker chooses a screen or a window. A three second countdown follows with one beep per second when `[notifications] sound` is on, and no window, so nothing of it ends up in the video. Escape on KDE, the `[shortcuts] record` key or Stop recording in the tray abandons the recording during the countdown. Run the command again, pick Stop recording, or press the Start or stop a recording shortcut (`[shortcuts] record`, off until you set a key in Settings) to stop and save. The file is WebM (VP8) or MP4 (H.264), as [chosen in Settings](#webm-or-mp4), in `~/Videos/Kiekje`, and a notification offers Open, Show in folder and Export GIF. A finished recording also appears in the gallery with a poster frame as its thumbnail, a Video badge and its own Recording filter. Edit, Pin, Copy image and Upload are off for recordings.
 
 On KDE Plasma, pressing Escape twice quickly, or holding it for two seconds, cancels the recording and deletes it. Escape is a global key only while a recording runs, so other apps do not get it until the recording ends. Stopping and saving stays on `kiekje record`, the `[shortcuts] record` key and Stop recording in the tray. Other desktops have no Escape cancel yet.
 
+### Pause and resume
+
+```sh
+kiekje record pause
+kiekje record resume
+```
+
+While a recording runs, the tray menu and the capture menu have Pause recording, which turns into Resume recording while it is paused. The Pause or resume a recording shortcut (`[shortcuts] pause-recording`, off until you set a key in Settings) does the same. The paused time is left out of the file, and sound and video stay in sync after it. A region recording shows Paused over the region and turns its outline grey while paused. Stopping a paused recording saves what was recorded before the pause. Pause and resume are unverified on a real desktop.
+
 ## Record a region
 
-With the inline editor open on the overlay, **Record** (<kbd>Ctrl</kbd>+<kbd>R</kbd>) and **Record GIF** (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>) sit next to Copy and Pin. They record the selected region instead of taking a screenshot. The overlay closes, the desktop's picker asks for the screen the region is on, and the recording is cropped to the region. Run `kiekje record` again, or pick Stop recording, to stop. Record GIF also writes a GIF next to the WebM when the recording is saved.
+With the inline editor open on the overlay, **Record** (<kbd>Ctrl</kbd>+<kbd>R</kbd>) and **Record GIF** (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>) sit next to Copy and Pin. They record the selected region instead of taking a screenshot. The overlay closes, the desktop's picker asks for the screen the region is on, and the recording is cropped to the region. Run `kiekje record` again, or pick Stop recording, to stop. Record GIF also writes a GIF next to the recording when it is saved.
 
 You can also choose before selecting: <kbd>G</kbd> on the overlay, or the Screenshot, Video and GIF buttons at its top, switches what the selection makes.
 
@@ -41,7 +50,29 @@ Without them the recording fails with a notification naming the package, and `ki
 
 Recordings capture system audio by default and the microphone when you turn it on, mixed into one track. Settings has a switch for each, and the tray menu has one for the microphone.
 
-Next on the list: MP4 with H.264 through VA-API, and pause and resume. Neither exists yet.
+## WebM or MP4
+
+Settings, Capture, Recording has **Video format** with WebM and MP4, stored as `[recording] format`. WebM, the default, is VP8 with Opus sound. MP4 is H.264, which more phones and video editors open.
+
+```toml
+[recording]
+format = "mp4"   # "webm" or "mp4"
+```
+
+For MP4 Kiekje looks up the H.264 encoder when the recording starts and takes the first one GStreamer has: `vah264enc` (VA-API, on the graphics card), `vaapih264enc` (the older VA-API plugin), `x264enc`, then `openh264enc`. Sound is AAC through `fdkaacenc` or `avenc_aac` when one is installed, and Opus otherwise. The MP4 is written in one second fragments, so a recording that stops on an error still plays up to that point.
+
+| MP4 needs | Package on Arch |
+| --- | --- |
+| `mp4mux` | `gst-plugins-good` |
+| `h264parse`, `vah264enc` | `gst-plugins-bad`, with a VA-API driver such as `intel-media-driver` or `mesa` for `vah264enc` |
+| `x264enc`, when there is no VA-API encoder | `gst-plugins-ugly` |
+| `avenc_aac` for AAC sound, optional | `gst-libav` |
+
+Without `mp4mux`, `h264parse` or any H.264 encoder, the MP4 choice in Settings is off with the reason, and a config set to `"mp4"` makes the recording fail with a notification naming the package. `kiekje doctor` lists the encoders it would use under `mp4 recording`. The gallery's poster frame and GIF export decode the MP4, which needs an H.264 decoder such as `avdec_h264` from `gst-libav`.
+
+MP4 recording is unverified on a real desktop; its pipeline has unit tests only.
+
+Next on the list: pause and resume. It does not exist yet.
 
 ## Temporary upload links
 
