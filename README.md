@@ -128,12 +128,12 @@ Linux Mint 22 shares Ubuntu 24.04's GTK 4.14 and behaves the same, but is not in
 | Capture sound | Sound theme shutter or the bundled one, needs the GStreamer base plugins | Lab tested |
 | Gallery | Grid and list views, search, sorting, and filters for kind, period, dimensions, file size, annotated and unsaved | Filters unit tested, unverified on desktops |
 | File actions | Open, show in folder, copy image, copy path, trash, remove, edit, pin, rename | Lab tested on sway |
-| Screen recording | `kiekje record`, Record screen in the tray menu or the capture menu. The desktop's ScreenCast picker chooses a screen or window; running it again stops and saves WebM (VP8) to `~/Videos/Kiekje`. Needs the GStreamer PipeWire plugin and the good plugins; `doctor` says what is missing | Pipeline lab tested. Up to 0.1.0-alpha.14 it fails on a screen or window wider than 2560 pixels: on a 3840x2160 screen the 3 recordings without a region that were not cancelled all failed. Fixed after it and reproduced against a PipeWire test source, unverified through the portal |
+| Screen recording | `kiekje record`, Record screen in the tray menu or the capture menu. The desktop's ScreenCast picker chooses a screen or window; running it again stops and saves WebM (VP8), or MP4 (H.264) with `[recording] format = "mp4"`, to `~/Videos/Kiekje`. `kiekje record pause` and `resume` leave a span out. Needs the GStreamer PipeWire plugin and the good plugins; `doctor` says what is missing | Pipeline lab tested. Up to 0.1.0-alpha.14 it fails on a screen or window wider than 2560 pixels: on a 3840x2160 screen the 3 recordings without a region that were not cancelled all failed. Fixed after it and reproduced against a PipeWire test source, unverified through the portal |
 | Region recording | Video or GIF mode on the overlay, or Record in the inline editor, records the selected region of one screen | Seen in use on Plasma, 11 recordings saved. Hyprland, Sway and GNOME unverified |
 | Recording countdown and cancel | Three seconds before a recording starts. On Plasma, Escape pressed twice or held cancels a running recording | Cancelling in the countdown and with Escape seen in use on Plasma |
 | Recording audio | System audio on by default, the microphone optional, mixed into one track | Unverified. No run checked that a recording has sound |
 | GIF export | Ctrl+G on a recording, Export GIF on its notification, or GIF mode on the overlay | Lab tested on a generated WebM, unverified on desktops |
-| Temporary upload | Off by default. When on, Upload and copy link (Ctrl+U) in the gallery sends the file to [Litterbox](https://litterbox.catbox.moe) and copies the link. The link expires after 1, 12, 24 or 72 hours | Unit tested, unverified against the live host |
+| Upload | Off by default. When on, Upload and copy link (Ctrl+U) in the gallery sends the file to [Litterbox](https://litterbox.catbox.moe), where the link expires after 1, 12, 24 or 72 hours, or to a host imported as a ShareX `.sxcu` uploader with its token in the keyring, and copies the link | Litterbox upload run from the gallery in a headless harness; custom uploaders tested against a local server with GNOME Keyring |
 | Missing files | Detects moved or deleted files and lets you relink them | Lab tested on sway |
 | Large libraries | Thumbnails load only for visible items; 10,000 captures tested | Lab tested on sway |
 
@@ -323,7 +323,7 @@ Set `[saving] enabled = false`, or switch off Save captures to the folder in Set
 
 **Kiekje makes no network requests unless you ask for them.** There are no analytics. The update check is off by default. When you turn it on in Settings, General, or press Check now on the About page, Kiekje sends one request to `api.github.com` for the list of Kiekje releases. The request carries a `kiekje/<version>` user agent and nothing else about you or your captures.
 
-Uploading is off by default too. With Upload to a temporary link on in Settings, General, Upload and copy link sends the one file you picked to `litterbox.catbox.moe` as `capture.<extension>`, so the file name stays on your machine. Anyone with the link can open the file until it expires, and Kiekje can't delete it earlier.
+Uploading is off by default too. With Upload and copy links on in Settings, General, Upload and copy link sends the one file you picked as `capture.<extension>`, so the file name stays on your machine, to `litterbox.catbox.moe` or to the host of a `.sxcu` uploader you imported. Anyone with the link can open the file. Litterbox deletes it after the chosen expiry and Kiekje can't delete it earlier.
 
 | Data | Location |
 | --- | --- |
