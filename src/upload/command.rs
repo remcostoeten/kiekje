@@ -92,8 +92,12 @@ fn import_file(
             lines.push(format!("moved the {header} token to the keyring"));
         }
         TokenPlace::File(header) => lines.push(format!(
-            "the {header} token stays in the file, readable by you only, because the keyring did not answer"
+            "the {header} token stays in the file, readable by you only; set one with kiekje upload token {}",
+            imported.name
         )),
+    }
+    if !imported.ignored.is_empty() {
+        lines.push(format!("ignored {}", imported.ignored.join(", ")));
     }
     Ok(lines)
 }
@@ -102,6 +106,7 @@ fn store_token(name: &str, dir: &Path) -> Result<Vec<String>, CommandError> {
     if !custom::names(dir).iter().any(|known| known == name) {
         return Err(CommandError::Unknown(name.to_owned()));
     }
+    let host = custom::Uploader::load(dir, name)?.host();
     let mut token = String::new();
     io::stdin()
         .lock()
@@ -111,6 +116,6 @@ fn store_token(name: &str, dir: &Path) -> Result<Vec<String>, CommandError> {
     if token.is_empty() {
         return Err(CommandError::EmptyToken);
     }
-    secret::store(name, token)?;
+    secret::store(name, &host, token)?;
     Ok(vec![format!("stored the token for {name} in the keyring")])
 }

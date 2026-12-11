@@ -233,6 +233,9 @@ pub(super) fn append(pages: &Pages, model: &Model) -> Weak<General> {
     ));
     let mut provider_names = vec![upload::LITTERBOX.to_owned()];
     provider_names.extend(model.uploaders.iter().cloned());
+    if !provider_names.contains(&model.upload.provider) {
+        provider_names.push(model.upload.provider.clone());
+    }
     let labels: Vec<String> = provider_names
         .iter()
         .map(|name| provider_label(name))
@@ -907,7 +910,13 @@ fn connect_sharing(
         glib::spawn_future_local(async move {
             let stored = gio::spawn_blocking({
                 let name = name.clone();
-                move || upload::secret::store(&name, token.trim())
+                move || {
+                    let host = upload::Uploader::load(&config::uploaders_dir(), &name)
+                        .map_err(|error| error.to_string())?
+                        .host();
+                    upload::secret::store(&name, &host, token.trim())
+                        .map_err(|error| error.to_string())
+                }
             })
             .await;
             match stored {
@@ -995,9 +1004,14 @@ fn pick_uploader(button: &gtk::Button, general: Weak<General>, changes: Changes)
                     imported.name
                 ),
                 TokenPlace::File(header) => format!(
-                    "Added {}; its {header} token stays in the file because the keyring did not answer.",
+                    "Added {}; its {header} token stays in the file, readable by you only. Paste it under Token to move it to your keyring.",
                     imported.name
                 ),
+            };
+            let message = if imported.ignored.is_empty() {
+                message
+            } else {
+                format!("{message} Ignored {}.", imported.ignored.join(", "))
             };
             general.tell(&message);
             let name = imported.name;

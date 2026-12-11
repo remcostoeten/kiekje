@@ -427,87 +427,100 @@ impl Gallery {
     }
 
     fn upload(self: &Rc<Self>, path: PathBuf, name: String) {
+        if self.uploading.replace(true) {
+            self.say(
+                "An upload is already running; wait for its link first",
+                true,
+            );
+            return;
+        }
         let gallery = self.clone();
         glib::spawn_future_local(async move {
-            let settings = gio::spawn_blocking(|| config::load().upload).await;
-            let Ok(settings) = settings else {
+            gallery.clone().send_upload(path, name).await;
+            gallery.uploading.set(false);
+        });
+    }
+
+    async fn send_upload(self: Rc<Self>, path: PathBuf, name: String) {
+        let gallery = self;
+        let settings = gio::spawn_blocking(|| config::load().upload).await;
+        let Ok(settings) = settings else {
+            gallery.say("The upload worker stopped", true);
+            return;
+        };
+        if !settings.enabled {
+            gallery.say(
+                "Turn on Upload to a temporary link in Settings, General first",
+                true,
+            );
+            return;
+        }
+        let name_of_provider = settings.provider.clone();
+        let resolved = gio::spawn_blocking(move || {
+            upload::Provider::resolve(&name_of_provider, &config::uploaders_dir())
+        })
+        .await;
+        let provider = match resolved {
+            Ok(Ok(provider)) => provider,
+            Ok(Err(error)) => {
+                warn!("{name} was not uploaded: {error}");
+                gallery.say(&format!("Not uploaded: {error}"), true);
+                return;
+            }
+            Err(_) => {
                 gallery.say("The upload worker stopped", true);
                 return;
-            };
-            if !settings.enabled {
-                gallery.say(
-                    "Turn on Upload to a temporary link in Settings, General first",
-                    true,
-                );
-                return;
             }
-            let name_of_provider = settings.provider.clone();
-            let resolved = gio::spawn_blocking(move || {
-                upload::Provider::resolve(&name_of_provider, &config::uploaders_dir())
-            })
-            .await;
-            let provider = match resolved {
-                Ok(Ok(provider)) => provider,
-                Ok(Err(error)) => {
-                    warn!("{name} was not uploaded: {error}");
-                    gallery.say(&format!("Not uploaded: {error}"), true);
-                    return;
+        };
+        let host = provider.host();
+        gallery.working(&format!("Uploading {name} to {host}"));
+        let (percents, progress) = async_channel::bounded::<u64>(1);
+        let watcher = gallery.clone();
+        let label = format!("Uploading {name} to {host}");
+        let finished = Rc::new(Cell::new(false));
+        let done = finished.clone();
+        glib::spawn_future_local(async move {
+            while let Ok(percent) = progress.recv().await {
+                if done.get() {
+                    break;
                 }
-                Err(_) => {
-                    gallery.say("The upload worker stopped", true);
-                    return;
-                }
-            };
-            let host = provider.host();
-            gallery.working(&format!("Uploading {name} to {host}"));
-            let (percents, progress) = async_channel::bounded::<u64>(1);
-            let watcher = gallery.clone();
-            let label = format!("Uploading {name} to {host}");
-            let finished = Rc::new(Cell::new(false));
-            let done = finished.clone();
-            glib::spawn_future_local(async move {
-                while let Ok(percent) = progress.recv().await {
-                    if done.get() {
-                        break;
-                    }
-                    watcher.working(&format!("{label}: {percent}%"));
-                }
-            });
-            let expiry = settings.expiry;
-            let sent = gio::spawn_blocking(move || {
-                let mut shown = 0;
-                provider.send(&path, expiry, &mut |sent, total| {
-                    let percent = sent.saturating_mul(100) / total.max(1);
-                    if percent != shown {
-                        shown = percent;
-                        // A full channel only skips one percent step; the next one follows.
-                        let _ = percents.try_send(percent);
-                    }
-                })
-            })
-            .await;
-            finished.set(true);
-            match sent {
-                Ok(Ok(uploaded)) => {
-                    info!("uploaded {name} to {}", uploaded.link);
-                    gallery.clipboard().set_text(&uploaded.link);
-                    let message = if uploaded.expires.is_some() {
-                        format!(
-                            "Copied the link to {name}; it expires after {}",
-                            expiry.label()
-                        )
-                    } else {
-                        format!("Copied the link to {name}")
-                    };
-                    gallery.say(&message, false);
-                }
-                Ok(Err(error)) => {
-                    warn!("{name} was not uploaded: {error}");
-                    gallery.say(&format!("Not uploaded: {error}"), true);
-                }
-                Err(_) => gallery.say("The upload worker stopped", true),
+                watcher.working(&format!("{label}: {percent}%"));
             }
         });
+        let expiry = settings.expiry;
+        let sent = gio::spawn_blocking(move || {
+            let mut shown = 0;
+            provider.send(&path, expiry, &mut |sent, total| {
+                let percent = sent.saturating_mul(100) / total.max(1);
+                if percent != shown {
+                    shown = percent;
+                    // A full channel only skips one percent step; the next one follows.
+                    let _ = percents.try_send(percent);
+                }
+            })
+        })
+        .await;
+        finished.set(true);
+        match sent {
+            Ok(Ok(uploaded)) => {
+                info!("uploaded {name} to {}", uploaded.link);
+                gallery.clipboard().set_text(&uploaded.link);
+                let message = if uploaded.expires.is_some() {
+                    format!(
+                        "Copied the link to {name}; it expires after {}",
+                        expiry.label()
+                    )
+                } else {
+                    format!("Copied the link to {name}")
+                };
+                gallery.say(&message, false);
+            }
+            Ok(Err(error)) => {
+                warn!("{name} was not uploaded: {error}");
+                gallery.say(&format!("Not uploaded: {error}"), true);
+            }
+            Err(_) => gallery.say("The upload worker stopped", true),
+        }
     }
 
     fn locate(self: &Rc<Self>, path: PathBuf) {

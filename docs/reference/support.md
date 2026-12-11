@@ -99,7 +99,7 @@ Linux Mint 22 shares Ubuntu 24.04's GTK 4.14 and behaves the same, but is not in
 | Recording countdown and cancel | Three seconds before a recording starts. On Plasma, Escape pressed twice or held cancels a running recording | Cancelling in the countdown and with Escape seen in use on Plasma |
 | Recording audio | System audio on by default, the microphone optional, mixed into one track | Unverified. No run checked that a recording has sound |
 | GIF export | Ctrl+G on a recording, Export GIF on its notification, or GIF mode on the overlay | Lab tested on a generated WebM, unverified on desktops |
-| Temporary upload | Off by default. Upload and copy link sends the file to Litterbox with a 1 to 72 hour expiry | Unit tested, unverified against the live host |
+| Upload | Off by default. Upload and copy link sends the file to Litterbox with a 1 to 72 hour expiry, or to a host imported as a ShareX `.sxcu` uploader with its token in the keyring | Litterbox upload run from the gallery in the Xvfb harness; custom uploaders tested against a local server with GNOME Keyring; KWallet untested |
 | Missing files | Detects moved or deleted files and lets you relink them | Lab tested on sway |
 | Large libraries | Thumbnails load only for visible items; 10,000 captures tested | Lab tested on sway |
 

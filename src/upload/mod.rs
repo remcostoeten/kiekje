@@ -99,6 +99,8 @@ pub enum UploadError {
     Uploader(String, UploaderError),
     #[error("the {0} uploader needs a token; set one in Settings, General, Sharing")]
     NoSecret(String),
+    #[error("{0} takes plain http, so Kiekje does not send the token there; use https://")]
+    Insecure(String),
     #[error("could not read the token for {0}: {1}")]
     Secret(String, Box<secret::SecretError>),
 }
@@ -190,7 +192,7 @@ impl Provider {
             Self::Litterbox => litterbox::send(path, expiry, progress),
             Self::Custom(uploader) => {
                 let secret = if uploader.needs_secret() {
-                    match secret::read(&uploader.name) {
+                    match secret::read(&uploader.name, &uploader.host()) {
                         Ok(secret) => Some(secret),
                         Err(secret::SecretError::Missing) => {
                             return Err(UploadError::NoSecret(uploader.name.clone()));

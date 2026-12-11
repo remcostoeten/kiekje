@@ -109,7 +109,7 @@ Kiekje reads these fields of the file:
 | `URL` | Where the link is in the reply: `{json:files[0].url}`, `{response}` or text around them. Defaults to `{response}` |
 | `DeletionURL` | Read the same way, when the host returns one |
 
-`{filename}` in a request field becomes `capture.<extension>`. Other ShareX syntax, such as `{regex:...}`, makes the import fail with the field that uses it.
+`{filename}` in a request field becomes `capture.<extension>`. Other ShareX syntax, such as `{regex:...}` or `{random}`, makes the import fail with the field that uses it. Fields Kiekje does not read, such as `ThumbnailURL`, are named after the import.
 
 ### Tokens
 
@@ -119,4 +119,4 @@ A token never has to live in a file. On import, Kiekje moves one header that hol
 kiekje upload token mine < token.txt
 ```
 
-The keyring is the Secret Service on the session bus, which GNOME Keyring and KWallet provide. Without one, an imported token stays in the uploader file and Kiekje makes that file readable by you only. `kiekje doctor` shows the chosen provider and whether its token is stored.
+A stored token belongs to the uploader name and its host, so an uploader imported again with another `RequestURL` needs its token set again. Kiekje sends a token only over `https://`, or plain `http://` to `localhost`. The keyring is the Secret Service on the session bus, which GNOME Keyring and KWallet provide. Without one, or when more than one header holds a token, the tokens stay in the uploader file. Uploader files are always readable by you only. `kiekje doctor` shows the chosen provider and whether its token is stored.

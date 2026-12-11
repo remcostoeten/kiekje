@@ -78,8 +78,8 @@ impl Keyring {
         )?)
     }
 
-    fn search(&self, name: &str) -> Result<Vec<String>, SecretError> {
-        let reply = self.service("SearchItems", vec![attributes(name)?])?;
+    fn search(&self, name: &str, host: &str) -> Result<Vec<String>, SecretError> {
+        let reply = self.service("SearchItems", vec![attributes(name, host)?])?;
         let mut unlocked = reply.first().map(paths).ok_or(SecretError::Reply)?;
         let locked = reply.get(1).map(paths).ok_or(SecretError::Reply)?;
         if !locked.is_empty() {
@@ -207,10 +207,11 @@ fn path_array(items: &[String]) -> Result<Value<'static>, SecretError> {
     Ok(Value::Array(array))
 }
 
-fn attributes(name: &str) -> Result<Value<'static>, SecretError> {
+fn attributes(name: &str, host: &str) -> Result<Value<'static>, SecretError> {
     let mut dict = Dict::new(&Signature::Str, &Signature::Str);
     dict.append(Value::from("application"), Value::from(APPLICATION))?;
     dict.append(Value::from("kiekje-uploader"), Value::from(name.to_owned()))?;
+    dict.append(Value::from("kiekje-host"), Value::from(host.to_owned()))?;
     Ok(Value::Dict(dict))
 }
 
@@ -234,7 +235,7 @@ fn secret_bytes(value: &OwnedValue) -> Option<Vec<u8>> {
         .collect()
 }
 
-/// Reads the upload token stored for the uploader called `name`.
+/// Reads the upload token stored for the uploader called `name` that sends to `host`.
 ///
 /// Blocks on D-Bus and may wait for the user to unlock the keyring, so call it off the GTK
 /// main thread.
@@ -242,11 +243,11 @@ fn secret_bytes(value: &OwnedValue) -> Option<Vec<u8>> {
 /// # Examples
 ///
 /// ```ignore
-/// let token = secret::read("mine")?;
+/// let token = secret::read("mine", "i.example.dev")?;
 /// ```
-pub fn read(name: &str) -> Result<String, SecretError> {
+pub fn read(name: &str, host: &str) -> Result<String, SecretError> {
     let keyring = Keyring::open()?;
-    let items = keyring.search(name)?;
+    let items = keyring.search(name, host)?;
     if items.is_empty() {
         return Err(SecretError::Missing);
     }
@@ -262,28 +263,29 @@ pub fn read(name: &str) -> Result<String, SecretError> {
     String::from_utf8(bytes).map_err(|_| SecretError::NotText)
 }
 
-/// Returns whether a token is stored for the uploader called `name`, without unlocking the
-/// keyring.
+/// Returns whether a token is stored for the uploader called `name` that sends to `host`,
+/// without unlocking the keyring.
 ///
 /// # Examples
 ///
 /// ```ignore
-/// if !secret::exists("mine")? { println!("no token"); }
+/// if !secret::exists("mine", "i.example.dev")? { println!("no token"); }
 /// ```
-pub fn exists(name: &str) -> Result<bool, SecretError> {
+pub fn exists(name: &str, host: &str) -> Result<bool, SecretError> {
     let connection = Connection::session().map_err(SecretError::Unavailable)?;
     let reply = call(
         &connection,
         SERVICE_PATH,
         SERVICE_INTERFACE,
         "SearchItems",
-        vec![attributes(name)?],
+        vec![attributes(name, host)?],
     )
     .map_err(SecretError::Unavailable)?;
     Ok(reply.iter().any(|items| !paths(items).is_empty()))
 }
 
-/// Stores `token` as the upload token for the uploader called `name`, replacing an older one.
+/// Stores `token` as the upload token for the uploader called `name` that sends to `host`,
+/// replacing an older one.
 ///
 /// Blocks on D-Bus and may wait for the user to unlock the keyring, so call it off the GTK
 /// main thread.
@@ -291,9 +293,9 @@ pub fn exists(name: &str) -> Result<bool, SecretError> {
 /// # Examples
 ///
 /// ```ignore
-/// secret::store("mine", "Bearer abc")?;
+/// secret::store("mine", "i.example.dev", "Bearer abc")?;
 /// ```
-pub fn store(name: &str, token: &str) -> Result<(), SecretError> {
+pub fn store(name: &str, host: &str, token: &str) -> Result<(), SecretError> {
     let keyring = Keyring::open()?;
     let collection = keyring
         .service("ReadAlias", vec![Value::from("default")])?
@@ -324,7 +326,7 @@ pub fn store(name: &str, token: &str) -> Result<(), SecretError> {
     )?;
     properties.append(
         Value::from("org.freedesktop.Secret.Item.Attributes"),
-        Value::new(attributes(name)?),
+        Value::new(attributes(name, host)?),
     )?;
     let secret = StructureBuilder::new()
         .append_field(Value::ObjectPath(ObjectPath::try_from(

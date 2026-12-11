@@ -246,7 +246,7 @@ fn upload_state(settings: config::Upload) -> UploadState {
         Ok(resolved) => {
             let token = match &resolved {
                 Provider::Custom(uploader) if uploader.needs_secret() => {
-                    match secret::exists(&uploader.name) {
+                    match secret::exists(&uploader.name, &uploader.host()) {
                         Ok(true) => TokenState::Stored,
                         Ok(false) => TokenState::Missing,
                         Err(error) => TokenState::Unreadable(error.to_string()),

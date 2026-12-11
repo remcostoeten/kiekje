@@ -50,6 +50,10 @@ pub enum UploaderError {
     Syntax(String),
     #[error("could not write {0}: {1}")]
     Write(String, String),
+    #[error(
+        "{0} is in a request field and Kiekje would send it as it is; only {{filename}} and {{secret}} are filled in"
+    )]
+    RequestSyntax(String),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -57,6 +61,7 @@ pub struct Imported {
     pub name: String,
     pub path: PathBuf,
     pub token: TokenPlace,
+    pub ignored: Vec<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -134,9 +139,11 @@ pub fn name_from(stem: &str) -> String {
 }
 
 /// Checks a `.sxcu` file, moves a literal token in its headers into the keyring through
-/// `store`, and writes it to `dir` as `<name>.sxcu`, replacing an older one.
+/// `store`, and writes it to `dir` as `<name>.sxcu`, readable by the owner only, replacing an
+/// older one.
 ///
-/// When `store` fails the token stays in the file, which is then readable by the owner only.
+/// `store` gets the uploader name, its host and the token, so a token never reaches another
+/// host. When `store` fails, or more than one header holds a token, the tokens stay in the file.
 ///
 /// # Examples
 ///
@@ -147,76 +154,134 @@ pub fn import<E: std::fmt::Display>(
     text: &str,
     name: &str,
     dir: &Path,
-    store: impl FnOnce(&str, &str) -> Result<(), E>,
+    store: impl FnOnce(&str, &str, &str) -> Result<(), E>,
 ) -> Result<Imported, UploaderError> {
     if !valid_name(name) || name == super::LITTERBOX {
         return Err(UploaderError::Name(name.to_owned()));
     }
     let text = text.trim_start_matches('\u{feff}');
-    Uploader::parse(name, text)?;
+    let uploader = Uploader::parse(name, text)?;
     let mut json: Value = serde_json::from_str(text)
         .map_err(|error| UploaderError::Unreadable(format!("not a .sxcu file: {error}")))?;
-    let mut token = TokenPlace::None;
-    let header = json
+    let ignored = json
+        .as_object()
+        .map(|object| {
+            object
+                .keys()
+                .filter(|key| !READ.contains(&key.as_str()) && !SILENT.contains(&key.as_str()))
+                .cloned()
+                .collect()
+        })
+        .unwrap_or_default();
+    let path = path(dir, name);
+    let literal = json.clone();
+    let tokens = json
         .get("Headers")
         .and_then(Value::as_object)
-        .and_then(token_header);
-    if let Some((key, value)) = header {
-        token = match store(name, &value) {
-            Ok(()) => {
-                if let Some(headers) = json.get_mut("Headers").and_then(Value::as_object_mut) {
-                    headers.insert(key.clone(), Value::String(SECRET.to_owned()));
+        .map(token_headers)
+        .unwrap_or_default();
+    let token = match tokens.as_slice() {
+        [] => TokenPlace::None,
+        [(key, value)] => {
+            if let Some(headers) = json.get_mut("Headers").and_then(Value::as_object_mut) {
+                headers.insert(key.clone(), Value::String(SECRET.to_owned()));
+            }
+            write_private(&path, &json)?;
+            match store(name, &uploader.host(), value) {
+                Ok(()) => TokenPlace::Keyring(key.clone()),
+                Err(error) => {
+                    warn!("the token for {name} stays in its file: {error}");
+                    TokenPlace::File(key.clone())
                 }
-                TokenPlace::Keyring(key)
             }
-            Err(error) => {
-                warn!("the token for {name} stays in its file: {error}");
-                TokenPlace::File(key)
-            }
-        };
-    }
-    let path = path(dir, name);
-    let written = serde_json::to_string(&json)
-        .map_err(|error| error.to_string())
-        .and_then(|text| {
-            crate::storage::write_atomic(&path, text.as_bytes()).map_err(|error| error.to_string())
-        });
-    written.map_err(|error| UploaderError::Write(path.display().to_string(), error))?;
-    if matches!(token, TokenPlace::File(_)) {
-        owner_only(&path)
-            .map_err(|error| UploaderError::Write(path.display().to_string(), error.to_string()))?;
+        }
+        several => TokenPlace::File(
+            several
+                .iter()
+                .map(|(key, _)| key.as_str())
+                .collect::<Vec<_>>()
+                .join(", "),
+        ),
+    };
+    if !matches!(token, TokenPlace::Keyring(_)) {
+        write_private(&path, &literal)?;
     }
     Ok(Imported {
         name: name.to_owned(),
         path,
         token,
+        ignored,
     })
 }
 
-fn token_header(headers: &serde_json::Map<String, Value>) -> Option<(String, String)> {
-    let mut found = headers.iter().filter_map(|(key, value)| {
-        let value = value.as_str()?;
-        let lower = key.to_ascii_lowercase();
-        let secretive = lower == "authorization"
-            || ["token", "key", "secret", "password"]
-                .iter()
-                .any(|word| lower.contains(word));
-        (secretive && !value.is_empty() && !value.contains(SECRET))
-            .then(|| (key.clone(), value.to_owned()))
-    });
-    let first = found.next()?;
-    found.next().is_none().then_some(first)
+const READ: [&str; 10] = [
+    "RequestMethod",
+    "RequestURL",
+    "Parameters",
+    "Headers",
+    "Body",
+    "Arguments",
+    "FileFormName",
+    "URL",
+    "DeletionURL",
+    "Name",
+];
+const SILENT: [&str; 2] = ["Version", "DestinationType"];
+
+fn token_headers(headers: &serde_json::Map<String, Value>) -> Vec<(String, String)> {
+    headers
+        .iter()
+        .filter_map(|(key, value)| {
+            let value = value.as_str()?;
+            let lower = key.to_ascii_lowercase();
+            let secretive = lower == "authorization"
+                || ["token", "key", "secret", "password"]
+                    .iter()
+                    .any(|word| lower.contains(word));
+            (secretive && !value.is_empty() && !value.contains(SECRET))
+                .then(|| (key.clone(), value.to_owned()))
+        })
+        .collect()
+}
+
+fn write_private(path: &Path, json: &Value) -> Result<(), UploaderError> {
+    let failed = |error: String| UploaderError::Write(path.display().to_string(), error);
+    let text = serde_json::to_string(json).map_err(|error| failed(error.to_string()))?;
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent).map_err(|error| failed(error.to_string()))?;
+    }
+    let temporary = path.with_extension(format!("{EXTENSION}.{}.tmp", std::process::id()));
+    let written = create_private(&temporary)
+        .and_then(|mut file| {
+            std::io::Write::write_all(&mut file, text.as_bytes())?;
+            file.sync_all()
+        })
+        .and_then(|()| fs::rename(&temporary, path));
+    if let Err(error) = written {
+        if fs::remove_file(&temporary).is_err() {
+            debug!("no temporary uploader file to remove");
+        }
+        return Err(failed(error.to_string()));
+    }
+    Ok(())
 }
 
 #[cfg(unix)]
-fn owner_only(path: &Path) -> std::io::Result<()> {
-    use std::os::unix::fs::PermissionsExt;
-    fs::set_permissions(path, fs::Permissions::from_mode(0o600))
+fn create_private(path: &Path) -> std::io::Result<fs::File> {
+    use std::os::unix::fs::OpenOptionsExt;
+    fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o600)
+        .open(path)
 }
 
 #[cfg(not(unix))]
-fn owner_only(_path: &Path) -> std::io::Result<()> {
-    Ok(())
+fn create_private(path: &Path) -> std::io::Result<fs::File> {
+    fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(path)
 }
 
 impl Uploader {
@@ -273,6 +338,13 @@ impl Uploader {
         if body == BodyKind::Multipart && file_field.is_empty() {
             return Err(UploaderError::FileField);
         }
+        let parameters = fields(json.get("Parameters"));
+        let headers = fields(json.get("Headers"));
+        let arguments = fields(json.get("Arguments"));
+        check_request(&url)?;
+        for (_, value) in headers.iter().chain(&parameters).chain(&arguments) {
+            check_request(value)?;
+        }
         let link = text_of("URL").unwrap_or_else(|| "{response}".to_owned());
         check_syntax(&link)?;
         let deletion = text_of("DeletionURL").filter(|url| !url.is_empty());
@@ -283,10 +355,10 @@ impl Uploader {
             name: name.to_owned(),
             method,
             url,
-            parameters: fields(json.get("Parameters")),
-            headers: fields(json.get("Headers")),
+            parameters,
+            headers,
             body,
-            arguments: fields(json.get("Arguments")),
+            arguments,
             file_field,
             link,
             deletion,
@@ -306,7 +378,7 @@ impl Uploader {
             .split_once("://")
             .map_or(self.url.as_str(), |(_, rest)| rest);
         let end = rest.find(['/', '?', '#']).unwrap_or(rest.len());
-        rest[..end].to_owned()
+        rest[..end].chars().filter(|c| !c.is_control()).collect()
     }
 
     /// Returns whether a header uses `{secret}`, the token kept in the keyring.
@@ -336,8 +408,11 @@ impl Uploader {
         secret: Option<&str>,
         progress: Progress,
     ) -> Result<Uploaded, UploadError> {
+        if secret.is_some() && self.url.starts_with("http://") && !local(&self.host()) {
+            return Err(UploadError::Insecure(self.host()));
+        }
         let fill = |value: &str| fill(value, path, secret);
-        let mut url = fill(&self.url);
+        let mut url = fill_url(&self.url, path, secret);
         if !self.parameters.is_empty() {
             let query: Vec<String> = self
                 .parameters
@@ -424,6 +499,39 @@ fn fill(value: &str, path: &Path, secret: Option<&str>) -> String {
         Some(secret) => value.replace(SECRET, secret),
         None => value,
     }
+}
+
+fn fill_url(url: &str, path: &Path, secret: Option<&str>) -> String {
+    let encoded = secret.map(encode);
+    fill(url, path, encoded.as_deref())
+}
+
+fn local(host: &str) -> bool {
+    let name = match host.rsplit_once(':') {
+        Some((name, port)) if port.chars().all(|c| c.is_ascii_digit()) => name,
+        _ => host,
+    };
+    matches!(name, "localhost" | "127.0.0.1" | "[::1]")
+}
+
+fn check_request(value: &str) -> Result<(), UploaderError> {
+    let mut rest = value;
+    while let Some(start) = rest.find('{') {
+        let after = &rest[start + 1..];
+        let Some(end) = after.find('}') else {
+            break;
+        };
+        let token = &after[..end];
+        let placeholder = token
+            .split(':')
+            .next()
+            .is_some_and(|word| !word.is_empty() && word.chars().all(|c| c.is_ascii_lowercase()));
+        if placeholder && token != "filename" && token != "secret" {
+            return Err(UploaderError::RequestSyntax(format!("{{{token}}}")));
+        }
+        rest = &after[end + 1..];
+    }
+    Ok(())
 }
 
 fn encode(text: &str) -> String {
@@ -602,12 +710,25 @@ mod tests {
         let dir = test_server::file("x", b"").with_file_name("uploaders-keyring");
         let text = ZIPLINE.replace("{secret}", "abc123");
         let mut stored = None;
-        let imported = import(&text, "zipline", &dir, |name: &str, token: &str| {
-            stored = Some((name.to_owned(), token.to_owned()));
-            Ok::<(), String>(())
-        })
+        let imported = import(
+            &text,
+            "zipline",
+            &dir,
+            |name: &str, host: &str, token: &str| {
+                stored = Some((name.to_owned(), host.to_owned(), token.to_owned()));
+                Ok::<(), String>(())
+            },
+        )
         .unwrap();
-        assert_eq!(stored, Some(("zipline".into(), "abc123".into())));
+        assert_eq!(
+            stored,
+            Some((
+                "zipline".into(),
+                "zipline.example.com".into(),
+                "abc123".into()
+            ))
+        );
+        assert!(imported.ignored.is_empty());
         assert_eq!(imported.token, TokenPlace::Keyring("Authorization".into()));
         let written = fs::read_to_string(&imported.path).unwrap();
         assert!(!written.contains("abc123"));
@@ -619,8 +740,10 @@ mod tests {
     fn keeps_the_token_in_an_owner_only_file_without_a_keyring() {
         let dir = test_server::file("x", b"").with_file_name("uploaders-file");
         let text = ZIPLINE.replace("{secret}", "abc123");
-        let imported =
-            import(&text, "zipline", &dir, |_: &str, _: &str| Err("no keyring")).unwrap();
+        let imported = import(&text, "zipline", &dir, |_: &str, _: &str, _: &str| {
+            Err("no keyring")
+        })
+        .unwrap();
         assert_eq!(imported.token, TokenPlace::File("Authorization".into()));
         assert!(
             fs::read_to_string(&imported.path)
@@ -638,7 +761,7 @@ mod tests {
     #[test]
     fn refuses_to_import_as_litterbox_or_a_bad_name() {
         let dir = std::env::temp_dir();
-        let ok = |_: &str, _: &str| Ok::<(), String>(());
+        let ok = |_: &str, _: &str, _: &str| Ok::<(), String>(());
         assert!(matches!(
             import(ZIPLINE, "litterbox", &dir, ok),
             Err(UploaderError::Name(_))
@@ -649,6 +772,71 @@ mod tests {
         ));
         assert_eq!(name_from("Zipline (home)"), "zipline-home");
         assert_eq!(name_from("  my_host.sxcu "), "my_host-sxcu");
+    }
+
+    #[test]
+    fn keeps_several_tokens_in_the_file_and_reports_ignored_fields() {
+        let dir = test_server::file("x", b"").with_file_name("uploaders-several");
+        let text = r#"{"RequestURL": "https://x.dev/", "FileFormName": "f",
+            "Headers": {"Authorization": "a", "X-Api-Key": "b"}, "ThumbnailURL": "{json:t}"}"#;
+        let mut called = false;
+        let imported = import(text, "two", &dir, |_: &str, _: &str, _: &str| {
+            called = true;
+            Ok::<(), String>(())
+        })
+        .unwrap();
+        assert!(!called);
+        assert_eq!(
+            imported.token,
+            TokenPlace::File("Authorization, X-Api-Key".into())
+        );
+        assert_eq!(imported.ignored, ["ThumbnailURL"]);
+    }
+
+    #[test]
+    fn reads_xbackbone_and_chibisafe_files() {
+        let xbackbone = r#"{"Version": "13.1.0", "DestinationType": "ImageUploader, FileUploader",
+            "RequestMethod": "POST", "RequestURL": "https://xbb.example.dev/upload",
+            "Body": "MultipartFormData", "Arguments": {"token": "{secret}"},
+            "FileFormName": "upload", "URL": "$json:url$", "DeletionURL": "$json:raw_url$"}"#;
+        let uploader = Uploader::parse("xbackbone", xbackbone).unwrap();
+        assert!(uploader.needs_secret());
+        assert!(uploader.deletes());
+        let chibisafe = r#"{"Version": "14.0.1", "RequestMethod": "POST",
+            "RequestURL": "https://chibi.example.dev/api/upload",
+            "Headers": {"x-api-key": "{secret}"}, "Body": "MultipartFormData",
+            "FileFormName": "file[]", "URL": "{json:url}"}"#;
+        let uploader = Uploader::parse("chibisafe", chibisafe).unwrap();
+        assert_eq!(uploader.host(), "chibi.example.dev");
+        assert!(uploader.needs_secret());
+    }
+
+    #[test]
+    fn refuses_unknown_placeholders_in_requests_and_plain_http_with_a_token() {
+        assert_eq!(
+            Uploader::parse(
+                "a",
+                r#"{"RequestURL": "https://x.dev/{random:8}", "Body": "Binary"}"#
+            ),
+            Err(UploaderError::RequestSyntax("{random:8}".into()))
+        );
+        let remote = Uploader::parse(
+            "a",
+            r#"{"RequestURL": "http://x.dev/", "Body": "Binary", "Headers": {"A": "{secret}"}}"#,
+        )
+        .unwrap();
+        let path = test_server::file("p.png", b"X");
+        let mut progress = |_, _| {};
+        assert!(matches!(
+            remote.send(&path, Some("t"), &mut progress),
+            Err(UploadError::Insecure(_))
+        ));
+        assert!(local("127.0.0.1:8080"));
+        assert!(!local("x.dev"));
+        assert_eq!(
+            fill_url("https://x.dev/?k={secret}", &path, Some("a&b")),
+            "https://x.dev/?k=a%26b"
+        );
     }
 
     #[test]

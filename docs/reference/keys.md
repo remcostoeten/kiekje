@@ -91,7 +91,7 @@ Defaults, rebindable under Settings, Shortcuts, Drawing keys or in [`[drawing.ke
 | Key | Action |
 | --- | --- |
 | <kbd>F2</kbd> | Rename the selected capture |
-| <kbd>Ctrl</kbd>+<kbd>U</kbd> | Upload and copy link, with temporary upload turned on |
+| <kbd>Ctrl</kbd>+<kbd>U</kbd> | Upload and copy link, with uploading turned on |
 
 ## Global shortcuts
 
