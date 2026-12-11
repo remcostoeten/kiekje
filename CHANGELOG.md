@@ -4,7 +4,12 @@ All notable changes to Kiekje. The full notes for each release, including what w
 
 ## [Unreleased]
 
+## [0.1.0-alpha.15] - 2026-12-11
+
 ### Added
+
+- MP4 with H.264 as a recording format next to WebM, under `[recording] format`, with the encoder chosen at runtime and VA-API first. Settings disables MP4 with the reason when it can't work.
+- Pause and resume a running recording with `kiekje record pause` and `kiekje record resume`; the paused time is left out of the file.
 
 - A capture that falls back to another backend because the preferred one failed sends one notification per cause in each daemon run, and `kiekje doctor` shows it until capture recovers.
 - Drag a capture from the gallery into another app, as a file and, for PNG and JPEG, as an image. Ctrl+drag does the same from a pin, and a plain drag still moves the pin. Unverified on Hyprland and GNOME.
@@ -224,7 +229,8 @@ All notable changes to Kiekje. The full notes for each release, including what w
 
 First alpha: region capture with an overlay, a gallery, an editor with shapes, text and crop, a tray, and settings.
 
-[Unreleased]: https://github.com/remcostoeten/kiekje/compare/v0.1.0-alpha.14...HEAD
+[Unreleased]: https://github.com/remcostoeten/kiekje/compare/v0.1.0-alpha.15...HEAD
+[0.1.0-alpha.15]: https://github.com/remcostoeten/kiekje/releases/tag/v0.1.0-alpha.15
 [0.1.0-alpha.14]: https://github.com/remcostoeten/kiekje/releases/tag/v0.1.0-alpha.14
 [0.1.0-alpha.13]: https://github.com/remcostoeten/kiekje/releases/tag/v0.1.0-alpha.13
 [0.1.0-alpha.12]: https://github.com/remcostoeten/kiekje/releases/tag/v0.1.0-alpha.12
