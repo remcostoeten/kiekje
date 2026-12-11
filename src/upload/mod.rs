@@ -1,18 +1,22 @@
+mod body;
+pub mod command;
+pub mod custom;
+mod http;
+mod litterbox;
+pub mod secret;
+#[cfg(test)]
+mod test_server;
+
 use std::fs;
 use std::io;
 use std::path::Path;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime};
 
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
-pub const HOST: &str = "litterbox.catbox.moe";
-const ENDPOINT: &str = "https://litterbox.catbox.moe/resources/internals/api.php";
-const LINK_PREFIX: &str = "https://litter.catbox.moe/";
-const USER_AGENT: &str = concat!("kiekje/", env!("CARGO_PKG_VERSION"));
-const TIMEOUT: Duration = Duration::from_secs(300);
-const MAX_REPLY_BYTES: u64 = 4 * 1024;
-pub const MAX_BYTES: u64 = 1024 * 1024 * 1024;
+pub use body::Progress;
+pub use custom::{Uploader, UploaderError};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize, Serialize)]
 pub enum Expiry {
@@ -39,6 +43,16 @@ impl Expiry {
         }
     }
 
+    fn duration(self) -> Duration {
+        let hours = match self {
+            Self::Hour => 1,
+            Self::HalfDay => 12,
+            Self::Day => 24,
+            Self::ThreeDays => 72,
+        };
+        Duration::from_secs(hours * 60 * 60)
+    }
+
     pub fn label(self) -> &'static str {
         match self {
             Self::Hour => "1 hour",
@@ -49,180 +63,159 @@ impl Expiry {
     }
 }
 
+pub const LITTERBOX: &str = "litterbox";
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Provider {
+    Litterbox,
+    Custom(Uploader),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Capabilities {
+    pub expiries: &'static [Expiry],
+    pub max_bytes: Option<u64>,
+    pub deletes: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Uploaded {
+    pub link: String,
+    pub expires: Option<SystemTime>,
+    pub deletion: Option<String>,
+}
+
 #[derive(Debug, Error)]
 pub enum UploadError {
     #[error("could not read the file: {0}")]
     Read(#[from] io::Error),
-    #[error("the file is {0} bytes; the limit is 1 GB")]
-    TooLarge(u64),
+    #[error("the file is {size} bytes; {host} takes at most {limit} bytes")]
+    TooLarge { size: u64, limit: u64, host: String },
     #[error("the upload failed: {0}")]
     Request(#[from] ureq::Error),
     #[error("the host did not return a link")]
     NoLink,
+    #[error("the {0} uploader: {1}")]
+    Uploader(String, UploaderError),
+    #[error("the {0} uploader needs a token; set one in Settings, General, Sharing")]
+    NoSecret(String),
+    #[error("{0} takes plain http, so Kiekje does not send the token there; use https://")]
+    Insecure(String),
+    #[error("could not read the token for {0}: {1}")]
+    Secret(String, Box<secret::SecretError>),
 }
 
-/// Uploads a file to Litterbox and returns the public link, which expires after `expiry`.
-///
-/// The file goes up as `capture.<extension>` so its name stays private. Blocks on the disk and
-/// the network, so call it off the GTK main thread.
-///
-/// # Examples
-///
-/// ```ignore
-/// let link = gio::spawn_blocking(move || upload::send(&path, Expiry::Day)).await;
-/// ```
-pub fn send(path: &Path, expiry: Expiry) -> Result<String, UploadError> {
-    let size = fs::metadata(path)?.len();
-    if size > MAX_BYTES {
-        return Err(UploadError::TooLarge(size));
+impl Provider {
+    /// Finds the provider called `name`: `litterbox`, or a `.sxcu` uploader in `dir`.
+    ///
+    /// Reads from disk, so call it off the GTK main thread.
+    ///
+    /// # Examples
+    ///
+    /// ```ignore
+    /// let provider = Provider::resolve(&config.upload.provider, &config::uploaders_dir())?;
+    /// ```
+    pub fn resolve(name: &str, dir: &Path) -> Result<Self, UploadError> {
+        if name == LITTERBOX {
+            return Ok(Self::Litterbox);
+        }
+        Uploader::load(dir, name)
+            .map(Self::Custom)
+            .map_err(|error| UploadError::Uploader(name.to_owned(), error))
     }
-    let bytes = fs::read(path)?;
-    let extension = extension(path);
-    let boundary = boundary(&bytes);
-    let body = form(&boundary, expiry, &extension, &bytes);
-    let agent: ureq::Agent = ureq::Agent::config_builder()
-        .timeout_global(Some(TIMEOUT))
-        .user_agent(USER_AGENT)
-        .build()
-        .into();
-    let reply = agent
-        .post(ENDPOINT)
-        .header(
-            "Content-Type",
-            format!("multipart/form-data; boundary={boundary}"),
-        )
-        .send(&body[..])?
-        .body_mut()
-        .with_config()
-        .limit(MAX_REPLY_BYTES)
-        .read_to_string()?;
-    link(&reply)
-}
 
-fn extension(path: &Path) -> String {
-    path.extension()
-        .and_then(|extension| extension.to_str())
-        .filter(|extension| extension.chars().all(|c| c.is_ascii_alphanumeric()))
-        .map_or_else(|| "png".to_owned(), str::to_ascii_lowercase)
-}
-
-fn mime(extension: &str) -> &'static str {
-    match extension {
-        "png" => "image/png",
-        "jpg" | "jpeg" => "image/jpeg",
-        "gif" => "image/gif",
-        "webp" => "image/webp",
-        "webm" => "video/webm",
-        "mp4" => "video/mp4",
-        _ => "application/octet-stream",
+    /// Returns the host name shown to the user, such as `litterbox.catbox.moe`.
+    ///
+    /// # Examples
+    ///
+    /// ```ignore
+    /// gallery.working(&format!("Uploading to {}", provider.host()));
+    /// ```
+    pub fn host(&self) -> String {
+        match self {
+            Self::Litterbox => litterbox::HOST.to_owned(),
+            Self::Custom(uploader) => uploader.host(),
+        }
     }
-}
 
-fn boundary(bytes: &[u8]) -> String {
-    let seed = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(0, |elapsed| elapsed.as_nanos());
-    let mut boundary = format!("kiekje-{seed:x}-{:x}", std::process::id());
-    while contains(bytes, boundary.as_bytes()) {
-        boundary.push('x');
+    /// Returns what this provider supports.
+    ///
+    /// # Examples
+    ///
+    /// ```ignore
+    /// expiry_row.set_sensitive(!provider.capabilities().expiries.is_empty());
+    /// ```
+    pub fn capabilities(&self) -> Capabilities {
+        match self {
+            Self::Litterbox => Capabilities {
+                expiries: &Expiry::ALL,
+                max_bytes: Some(litterbox::MAX_BYTES),
+                deletes: false,
+            },
+            Self::Custom(uploader) => Capabilities {
+                expiries: &[],
+                max_bytes: None,
+                deletes: uploader.deletes(),
+            },
+        }
     }
-    boundary
-}
 
-fn contains(haystack: &[u8], needle: &[u8]) -> bool {
-    haystack
-        .windows(needle.len())
-        .any(|window| window == needle)
-}
-
-fn form(boundary: &str, expiry: Expiry, extension: &str, bytes: &[u8]) -> Vec<u8> {
-    let mut body = Vec::with_capacity(bytes.len() + 512);
-    for (name, value) in [("reqtype", "fileupload"), ("time", expiry.field())] {
-        body.extend_from_slice(
-            format!(
-                "--{boundary}\r\nContent-Disposition: form-data; name=\"{name}\"\r\n\r\n{value}\r\n"
-            )
-            .as_bytes(),
-        );
-    }
-    body.extend_from_slice(
-        format!(
-            "--{boundary}\r\nContent-Disposition: form-data; name=\"fileToUpload\"; filename=\"capture.{extension}\"\r\nContent-Type: {}\r\n\r\n",
-            mime(extension)
-        )
-        .as_bytes(),
-    );
-    body.extend_from_slice(bytes);
-    body.extend_from_slice(format!("\r\n--{boundary}--\r\n").as_bytes());
-    body
-}
-
-fn link(reply: &str) -> Result<String, UploadError> {
-    let reply = reply.trim();
-    let valid = reply
-        .strip_prefix(LINK_PREFIX)
-        .is_some_and(|rest| !rest.is_empty() && rest.chars().all(|c| c.is_ascii_graphic()));
-    if valid {
-        Ok(reply.to_owned())
-    } else {
-        Err(UploadError::NoLink)
+    /// Uploads a file and returns its public link.
+    ///
+    /// The file streams from disk under a neutral name, so its own name stays private, and
+    /// `progress` hears the bytes sent so far and the total. `expiry` applies when the provider
+    /// deletes uploads by itself. Blocks on the disk and the network, so call
+    /// it off the GTK main thread.
+    ///
+    /// # Examples
+    ///
+    /// ```ignore
+    /// let sent = gio::spawn_blocking(move || provider.send(&path, Expiry::Day, &mut |_, _| {})).await;
+    /// ```
+    pub fn send(
+        &self,
+        path: &Path,
+        expiry: Expiry,
+        progress: Progress,
+    ) -> Result<Uploaded, UploadError> {
+        let size = fs::metadata(path)?.len();
+        if let Some(limit) = self.capabilities().max_bytes
+            && size > limit
+        {
+            return Err(UploadError::TooLarge {
+                size,
+                limit,
+                host: self.host(),
+            });
+        }
+        match self {
+            Self::Litterbox => litterbox::send(path, expiry, progress),
+            Self::Custom(uploader) => {
+                let secret = if uploader.needs_secret() {
+                    match secret::read(&uploader.name, &uploader.host()) {
+                        Ok(secret) => Some(secret),
+                        Err(secret::SecretError::Missing) => {
+                            return Err(UploadError::NoSecret(uploader.name.clone()));
+                        }
+                        Err(error) => {
+                            return Err(UploadError::Secret(
+                                uploader.name.clone(),
+                                Box::new(error),
+                            ));
+                        }
+                    }
+                } else {
+                    None
+                };
+                uploader.send(path, secret.as_deref(), progress)
+            }
+        }
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn builds_a_multipart_form_with_expiry_and_a_private_name() {
-        let body = form("b", Expiry::HalfDay, "png", b"PIXELS");
-        let text = String::from_utf8(body).unwrap();
-        assert_eq!(
-            text,
-            "--b\r\nContent-Disposition: form-data; name=\"reqtype\"\r\n\r\nfileupload\r\n\
-             --b\r\nContent-Disposition: form-data; name=\"time\"\r\n\r\n12h\r\n\
-             --b\r\nContent-Disposition: form-data; name=\"fileToUpload\"; filename=\"capture.png\"\r\n\
-             Content-Type: image/png\r\n\r\nPIXELS\r\n--b--\r\n"
-        );
-    }
-
-    #[test]
-    fn picks_a_boundary_that_is_not_in_the_file() {
-        let first = boundary(b"");
-        let file = format!("prefix{first}suffix");
-        let second = boundary(file.as_bytes());
-        assert!(!contains(file.as_bytes(), second.as_bytes()));
-    }
-
-    #[test]
-    fn keeps_only_safe_lowercase_extensions() {
-        assert_eq!(extension(Path::new("/a/Shot.JPG")), "jpg");
-        assert_eq!(extension(Path::new("/a/clip.webm")), "webm");
-        assert_eq!(extension(Path::new("/a/odd.p\"g")), "png");
-        assert_eq!(extension(Path::new("/a/none")), "png");
-        assert_eq!(mime("mp4"), "video/mp4");
-        assert_eq!(mime("tiff"), "application/octet-stream");
-    }
-
-    #[test]
-    fn accepts_only_a_litterbox_link() {
-        assert_eq!(
-            link("https://litter.catbox.moe/abc123.png\n").unwrap(),
-            "https://litter.catbox.moe/abc123.png"
-        );
-        assert!(matches!(
-            link("Something went wrong"),
-            Err(UploadError::NoLink)
-        ));
-        assert!(matches!(
-            link("https://litter.catbox.moe/"),
-            Err(UploadError::NoLink)
-        ));
-        assert!(matches!(
-            link("https://evil.example/x.png"),
-            Err(UploadError::NoLink)
-        ));
-    }
 
     #[test]
     fn reads_and_writes_expiry_as_hours() {

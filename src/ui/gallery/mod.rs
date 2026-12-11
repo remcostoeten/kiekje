@@ -21,6 +21,7 @@ use loader::{Textures, Thumbnails};
 use toolbar::{Change, View};
 
 struct Gallery {
+    uploading: Cell<bool>,
     paths: gtk::StringList,
     selection: gtk::SingleSelection,
     menus: RefCell<Vec<gtk::PopoverMenu>>,
@@ -138,6 +139,7 @@ pub fn show(app: &gtk::Application) -> (gtk::Window, Handle) {
     footer.append(&status);
     let banner = StatusBar::new();
     let gallery = Rc::new(Gallery {
+        uploading: Cell::new(false),
         paths,
         selection,
         menus: RefCell::new(Vec::new()),

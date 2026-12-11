@@ -15,7 +15,7 @@ use crate::storage::{
 };
 use crate::ui::set_theme;
 use crate::ui::widgets::{group, note, problem, row, switch};
-use crate::upload::{self, Expiry};
+use crate::upload::{self, Expiry, custom::TokenPlace};
 
 pub(super) type Change = Box<dyn FnOnce(&mut Config) + Send>;
 pub(super) type Changes = async_channel::Sender<(Page, Change)>;
@@ -55,8 +55,15 @@ pub(super) struct General {
     dock_corner_row: gtk::ListBoxRow,
     updates: gtk::Switch,
     upload: gtk::Switch,
+    provider: gtk::DropDown,
+    providers: gtk::StringList,
+    provider_names: RefCell<Vec<String>>,
+    provider_row: gtk::ListBoxRow,
     expiry: gtk::DropDown,
     expiry_row: gtk::ListBoxRow,
+    token: gtk::PasswordEntry,
+    token_row: gtk::ListBoxRow,
+    sharing_note: gtk::Label,
     saving_problem: gtk::Label,
     general_problem: gtk::Label,
 }
@@ -220,12 +227,30 @@ pub(super) fn append(pages: &Pages, model: &Model) -> Weak<General> {
     let sharing = group(&pages.general, "Sharing");
     let upload = switch(model.upload.enabled);
     sharing.add(row(
-        "Upload to a temporary link",
-        Some(&format!(
-            "Upload and copy link in the gallery, Ctrl+U, sends the file to {}. Anyone with the link can open it until it expires.",
-            upload::HOST
-        )),
+        "Upload and copy links",
+        Some("Upload and copy link in the gallery, Ctrl+U, sends the file to the provider below. Anyone with the link can open it."),
         Some(&upload),
+    ));
+    let mut provider_names = vec![upload::LITTERBOX.to_owned()];
+    provider_names.extend(model.uploaders.iter().cloned());
+    if !provider_names.contains(&model.upload.provider) {
+        provider_names.push(model.upload.provider.clone());
+    }
+    let labels: Vec<String> = provider_names
+        .iter()
+        .map(|name| provider_label(name))
+        .collect();
+    let label_refs: Vec<&str> = labels.iter().map(String::as_str).collect();
+    let providers = gtk::StringList::new(&label_refs);
+    let provider = gtk::DropDown::builder().model(&providers).build();
+    provider.set_selected(name_index(&provider_names, &model.upload.provider));
+    provider.update_property(&[gtk::accessible::Property::Label("Upload provider")]);
+    let import = gtk::Button::with_label("Import .sxcu");
+    let provider_controls = controls(&[provider.upcast_ref(), import.upcast_ref()]);
+    let provider_row = sharing.add(row(
+        "Upload to",
+        Some("Litterbox keeps files for up to 3 days. Import a ShareX .sxcu file to add your own host."),
+        Some(&provider_controls),
     ));
     let expiries: Vec<&str> = Expiry::ALL.iter().map(|expiry| expiry.label()).collect();
     let expiry = gtk::DropDown::from_strings(&expiries);
@@ -233,10 +258,29 @@ pub(super) fn append(pages: &Pages, model: &Model) -> Weak<General> {
     expiry.update_property(&[gtk::accessible::Property::Label("Link expiry")]);
     let expiry_row = sharing.add(row(
         "Link expires after",
-        Some("The host deletes the file then."),
+        Some("Litterbox deletes the file then."),
         Some(&expiry),
     ));
-    expiry_row.set_sensitive(model.upload.enabled);
+    let token = gtk::PasswordEntry::builder()
+        .show_peek_icon(true)
+        .placeholder_text("Paste a new token")
+        .width_request(ENTRY_WIDTH)
+        .build();
+    token.update_property(&[gtk::accessible::Property::Label("Upload token")]);
+    let save_token = gtk::Button::with_label("Save");
+    let token_controls = controls(&[token.upcast_ref(), save_token.upcast_ref()]);
+    let token_row = sharing.add(row(
+        "Token",
+        Some("Kept in your keyring and sent where the uploader file says {secret}."),
+        Some(&token_controls),
+    ));
+    let sharing_note = note("");
+    sharing_note.set_visible(false);
+    sharing.footer(&sharing_note);
+    sharing.footer(&note(&format!(
+        "Uploaders live in {}.",
+        storage::tilde(&config::uploaders_dir())
+    )));
 
     let general = Rc::new(General {
         quiet: Cell::new(false),
@@ -261,13 +305,22 @@ pub(super) fn append(pages: &Pages, model: &Model) -> Weak<General> {
         dock_corner_row,
         updates,
         upload,
+        provider,
+        providers,
+        provider_names: RefCell::new(provider_names),
+        provider_row,
         expiry,
         expiry_row,
+        token,
+        token_row,
+        sharing_note,
         saving_problem,
         general_problem,
     });
     general.show_preview();
+    general.show_sharing(model.upload.enabled, &model.upload.provider);
     connect(&general, &choose, &changes);
+    connect_sharing(&general, &import, &save_token, &changes);
     connect_autostart(&general);
     let handle = Rc::downgrade(&general);
 
@@ -457,7 +510,8 @@ fn connect(general: &Rc<General>, choose: &gtk::Button, changes: &Changes) {
         let Some(general) = weak.upgrade() else {
             return;
         };
-        general.expiry_row.set_sensitive(on);
+        let chosen = general.chosen_provider();
+        general.show_sharing(on, &chosen);
         if general.quiet.get() {
             return;
         }
@@ -716,9 +770,44 @@ impl General {
             .set_selected(corner_index(config.dock.corner));
         self.updates.set_active(config.general.check_for_updates);
         self.upload.set_active(config.upload.enabled);
-        self.expiry_row.set_sensitive(config.upload.enabled);
+        self.provider.set_selected(name_index(
+            &self.provider_names.borrow(),
+            &config.upload.provider,
+        ));
+        self.show_sharing(config.upload.enabled, &config.upload.provider);
         self.expiry.set_selected(expiry_index(config.upload.expiry));
         self.quiet.set(false);
+    }
+
+    fn chosen_provider(&self) -> String {
+        usize::try_from(self.provider.selected())
+            .ok()
+            .and_then(|index| self.provider_names.borrow().get(index).cloned())
+            .unwrap_or_else(|| upload::LITTERBOX.to_owned())
+    }
+
+    fn show_sharing(&self, enabled: bool, provider: &str) {
+        let litterbox = provider == upload::LITTERBOX;
+        self.provider_row.set_sensitive(enabled);
+        self.expiry_row.set_sensitive(enabled && litterbox);
+        self.expiry_row.set_visible(litterbox);
+        self.token_row.set_sensitive(enabled);
+        self.token_row.set_visible(!litterbox);
+    }
+
+    fn tell(&self, message: &str) {
+        self.sharing_note.set_label(message);
+        self.sharing_note.set_visible(!message.is_empty());
+    }
+
+    fn add_provider(&self, name: &str) -> u32 {
+        let mut names = self.provider_names.borrow_mut();
+        if let Some(index) = names.iter().position(|known| known == name) {
+            return u32::try_from(index).unwrap_or(0);
+        }
+        names.push(name.to_owned());
+        self.providers.append(&provider_label(name));
+        u32::try_from(names.len() - 1).unwrap_or(0)
     }
 
     fn show_autostart(&self, enabled: bool) {
@@ -758,6 +847,181 @@ fn corner_index(corner: Corner) -> u32 {
         .position(|candidate| *candidate == corner)
         .and_then(|index| u32::try_from(index).ok())
         .unwrap_or(0)
+}
+
+fn provider_label(name: &str) -> String {
+    if name == upload::LITTERBOX {
+        "Litterbox".to_owned()
+    } else {
+        name.to_owned()
+    }
+}
+
+fn name_index(names: &[String], name: &str) -> u32 {
+    names
+        .iter()
+        .position(|candidate| candidate == name)
+        .and_then(|index| u32::try_from(index).ok())
+        .unwrap_or(0)
+}
+
+fn connect_sharing(
+    general: &Rc<General>,
+    import: &gtk::Button,
+    save_token: &gtk::Button,
+    changes: &Changes,
+) {
+    let weak = Rc::downgrade(general);
+    let sender = changes.clone();
+    general.provider.connect_selected_notify(move |_| {
+        let Some(general) = weak.upgrade() else {
+            return;
+        };
+        let chosen = general.chosen_provider();
+        general.show_sharing(general.upload.is_active(), &chosen);
+        general.tell("");
+        if general.quiet.get() {
+            return;
+        }
+        send(
+            &sender,
+            Page::General,
+            Box::new(move |config| config.upload.provider = chosen),
+        );
+    });
+
+    let weak = Rc::downgrade(general);
+    let sender = changes.clone();
+    import.connect_clicked(move |button| pick_uploader(button, weak.clone(), sender.clone()));
+
+    let weak = Rc::downgrade(general);
+    let save = move || {
+        let Some(general) = weak.upgrade() else {
+            return;
+        };
+        let token = general.token.text().to_string();
+        if token.trim().is_empty() {
+            general.complain(Page::General, "Paste a token first.");
+            return;
+        }
+        let name = general.chosen_provider();
+        general.token.set_text("");
+        general.tell("Saving the token in your keyring");
+        glib::spawn_future_local(async move {
+            let stored = gio::spawn_blocking({
+                let name = name.clone();
+                move || {
+                    let host = upload::Uploader::load(&config::uploaders_dir(), &name)
+                        .map_err(|error| error.to_string())?
+                        .host();
+                    upload::secret::store(&name, &host, token.trim())
+                        .map_err(|error| error.to_string())
+                }
+            })
+            .await;
+            match stored {
+                Ok(Ok(())) => {
+                    general.complain(Page::General, "");
+                    general.tell(&format!("Saved the token for {name} in your keyring."));
+                }
+                Ok(Err(error)) => {
+                    general.tell("");
+                    general.complain(Page::General, &format!("Token not saved: {error}"));
+                }
+                Err(_) => general.complain(Page::General, "The keyring worker stopped."),
+            }
+        });
+    };
+    let on_click = save.clone();
+    save_token.connect_clicked(move |_| on_click());
+    general.token.connect_activate(move |_| save());
+}
+
+fn pick_uploader(button: &gtk::Button, general: Weak<General>, changes: Changes) {
+    let window = button.root().and_downcast::<gtk::Window>();
+    let filter = gtk::FileFilter::new();
+    filter.set_name(Some("ShareX uploaders"));
+    filter.add_suffix(upload::custom::EXTENSION);
+    let filters = gio::ListStore::new::<gtk::FileFilter>();
+    filters.append(&filter);
+    let dialog = gtk::FileDialog::builder()
+        .title("Import a ShareX uploader")
+        .modal(true)
+        .filters(&filters)
+        .build();
+    dialog.open(window.as_ref(), None::<&gio::Cancellable>, move |chosen| {
+        let Some(general) = general.upgrade() else {
+            return;
+        };
+        let path = match chosen {
+            Ok(file) => file.path(),
+            Err(error) if error.matches(gtk::DialogError::Dismissed) => return,
+            Err(error) => {
+                general.complain(Page::General, &format!("The file picker failed: {error}"));
+                return;
+            }
+        };
+        let Some(path) = path else {
+            general.complain(Page::General, "That file is not on this computer.");
+            return;
+        };
+        glib::spawn_future_local(async move {
+            let imported = gio::spawn_blocking(move || {
+                let text = std::fs::read_to_string(&path)
+                    .map_err(|error| format!("could not read {}: {error}", path.display()))?;
+                let stem = path
+                    .file_stem()
+                    .map(|stem| stem.to_string_lossy().into_owned())
+                    .unwrap_or_default();
+                let name = upload::custom::name_from(&stem);
+                upload::custom::import(
+                    &text,
+                    &name,
+                    &config::uploaders_dir(),
+                    upload::secret::store,
+                )
+                .map_err(|error| error.to_string())
+            })
+            .await;
+            let imported = match imported {
+                Ok(Ok(imported)) => imported,
+                Ok(Err(error)) => {
+                    general.complain(Page::General, &format!("Not imported: {error}"));
+                    return;
+                }
+                Err(_) => {
+                    general.complain(Page::General, "The import worker stopped.");
+                    return;
+                }
+            };
+            general.complain(Page::General, "");
+            let index = general.add_provider(&imported.name);
+            general.provider.set_selected(index);
+            let message = match &imported.token {
+                TokenPlace::None => format!("Added {}.", imported.name),
+                TokenPlace::Keyring(header) => format!(
+                    "Added {}; its {header} token is now in your keyring.",
+                    imported.name
+                ),
+                TokenPlace::File(header) => format!(
+                    "Added {}; its {header} token stays in the file, readable by you only. Paste it under Token to move it to your keyring.",
+                    imported.name
+                ),
+            };
+            let message = if imported.ignored.is_empty() {
+                message
+            } else {
+                format!("{message} Ignored {}.", imported.ignored.join(", "))
+            };
+            general.tell(&message);
+            let name = imported.name;
+            send(
+                &changes,
+                Page::General,
+                Box::new(move |config| config.upload.provider = name),
+            );
+        });
+    });
 }
 
 fn expiry_index(expiry: Expiry) -> u32 {

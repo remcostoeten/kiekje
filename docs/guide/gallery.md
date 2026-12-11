@@ -34,7 +34,7 @@ Right-click a capture, or use the buttons on a selected card:
 | Edit | Opens the [editor](/guide/annotate); saves a new `-edited` file |
 | Pin | Keeps the capture floating above other windows |
 | Rename | <kbd>F2</kbd> renames the file in place |
-| Upload and copy link | <kbd>Ctrl</kbd>+<kbd>U</kbd>, only with [temporary upload](/guide/record-and-share#temporary-upload-links) turned on |
+| Upload and copy link | <kbd>Ctrl</kbd>+<kbd>U</kbd>, only with [upload links](/guide/record-and-share#upload-links) turned on |
 | Remove from gallery | Drops the record, keeps the file |
 | Move to trash | Trashes the file through the desktop's trash and drops the record |
 

@@ -45,3 +45,9 @@ debug = "line-tables-only"
 lto = "thin"
 codegen-units = 1
 strip = true
+
+[profile.quick]
+inherits = "release"
+lto = false
+codegen-units = 16
+incremental = true

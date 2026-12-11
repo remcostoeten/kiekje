@@ -51,6 +51,7 @@ pub struct Model {
     pub overlay: Overlay,
     pub general: General,
     pub upload: Upload,
+    pub uploaders: Vec<String>,
     pub recording: Recording,
     pub dock: Dock,
     pub drawing_keys: DrawingKeys,

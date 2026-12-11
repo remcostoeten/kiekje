@@ -15,7 +15,7 @@ use crate::editor::{Color, DrawAction, DrawKey, DrawingKeys, KeyConflict};
 use crate::ocr::Language;
 use crate::shortcuts::{Conflict, ShortcutAction, Shortcuts, Slot};
 use crate::storage::{self, ImageFormat, Quality, Template};
-use crate::upload::Expiry;
+use crate::upload::{self, Expiry};
 pub use migrate::{MigrateError, VERSION};
 
 #[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
@@ -117,11 +117,22 @@ impl Corner {
     }
 }
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize, Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct Upload {
     pub enabled: bool,
+    pub provider: String,
     pub expiry: Expiry,
+}
+
+impl Default for Upload {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            provider: upload::LITTERBOX.to_owned(),
+            expiry: Expiry::default(),
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
@@ -453,6 +464,17 @@ impl From<Folder> for String {
 /// ```
 pub fn path() -> PathBuf {
     glib::user_config_dir().join("kiekje").join("config.toml")
+}
+
+/// Returns `$XDG_CONFIG_HOME/kiekje/uploaders`, where custom `.sxcu` uploaders live.
+///
+/// # Examples
+///
+/// ```ignore
+/// let provider = Provider::resolve(&config.upload.provider, &config::uploaders_dir())?;
+/// ```
+pub fn uploaders_dir() -> PathBuf {
+    glib::user_config_dir().join("kiekje").join("uploaders")
 }
 
 /// Reads and migrates the config at `path`, or returns `None` when the file does not exist.
@@ -1123,13 +1145,15 @@ mod tests {
         let defaults = Config::default().upload;
         assert!(!defaults.enabled);
         assert_eq!(defaults.expiry, Expiry::Day);
+        assert_eq!(defaults.provider, "litterbox");
         let on = parse(
-            "[upload]\nenabled = true\nexpiry = \"1h\"",
+            "[upload]\nenabled = true\nexpiry = \"1h\"\nprovider = \"mine\"",
             Path::new("config.toml"),
         )
         .unwrap();
         assert!(on.upload.enabled);
         assert_eq!(on.upload.expiry, Expiry::Hour);
+        assert_eq!(on.upload.provider, "mine");
         let newer = parse("[upload]\nhost = \"x\"", Path::new("config.toml")).unwrap();
         assert_eq!(newer.unknown_keys(), ["upload.host"]);
     }

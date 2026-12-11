@@ -232,7 +232,7 @@ Port the Wails tool set (`cheese-wails/frontend/src/editor/*`) to a GTK snapshot
 | Feature | Cost | Notes |
 |---|---|---|
 | Recording | Large | Started: ScreenCast portal, recordings in the gallery with a poster-frame thumbnail, `pipewiresrc`, VP8 in WebM to `~/Videos/Kiekje`, GStreamer loaded with `dlopen` so it stays optional. MP4 (H.264, VA-API when available, unverified on a desktop). Next: region crop, pause/resume, mic and desktop audio through PipeWire |
-| Temporary upload | Small | Started: opt-in, Litterbox with 1 to 72 hour expiry, link to the clipboard. Next: right after a capture or recording |
+| Temporary upload | Small | Started: opt-in, Litterbox with 1 to 72 hour expiry or any host as a ShareX `.sxcu` uploader with its token in the keyring, link to the clipboard. Next: right after a capture or recording |
 | GIF export | Medium | Done: from a recording in the gallery, `gif` crate, 10 fps, 800 px wide, 30 s cap. Lab tested on a generated WebM; needs a real recording |
 | Color picker | Small | |
 | Ruler | Small | |
