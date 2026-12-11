@@ -66,6 +66,7 @@ turn_right = "."
 
 [upload]
 enabled = false
+provider = "litterbox"
 expiry = "24h"
 
 [recording]
@@ -187,8 +188,9 @@ One key per drawing action, pressed without modifiers. A letter, a digit or punc
 
 | Key | Default | Meaning |
 | --- | --- | --- |
-| `enabled` | `false` | Show Upload and copy link in the gallery, which sends the file to Litterbox |
-| `expiry` | `"24h"` | How long the link lives: `"1h"`, `"12h"`, `"24h"` or `"72h"` |
+| `enabled` | `false` | Turn on Upload and copy link in the gallery |
+| `provider` | `"litterbox"` | Where uploads go: `"litterbox"`, or the name of an uploader in `~/.config/kiekje/uploaders`. See [upload links](/guide/record-and-share#upload-links) |
+| `expiry` | `"24h"` | How long a Litterbox link lives: `"1h"`, `"12h"`, `"24h"` or `"72h"` |
 
 ## `[recording]`
 

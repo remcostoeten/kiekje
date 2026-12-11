@@ -74,14 +74,49 @@ MP4 recording is unverified on a real desktop; its pipeline has unit tests only.
 
 Next on the list: pause and resume. It does not exist yet.
 
-## Temporary upload links
+## Upload links
 
-Off by default. Settings, General, Sharing has **Upload to a temporary link** and **Link expires after**. With it on, **Upload and copy link** (<kbd>Ctrl</kbd>+<kbd>U</kbd>) in the gallery sends the capture to [Litterbox](https://litterbox.catbox.moe) and copies the link.
+Off by default. Settings, General, Sharing has **Upload and copy links**, **Upload to** and, for Litterbox, **Link expires after**. With it on, **Upload and copy link** (<kbd>Ctrl</kbd>+<kbd>U</kbd>) in the gallery sends the capture, recording or GIF to the chosen provider, shows the progress in the gallery footer and copies the link.
 
 ```toml
 [upload]
 enabled = true
-expiry = "24h"   # "1h", "12h", "24h" or "72h"
+provider = "litterbox"   # or the name of an uploader you imported
+expiry = "24h"           # Litterbox only: "1h", "12h", "24h" or "72h"
 ```
 
-What leaves your machine is the one file you picked, uploaded as `capture.<extension>`, so the file name stays local. Anyone with the link can open the file until it expires, and Kiekje can't delete it earlier. The [privacy page](/guide/privacy) lists every request Kiekje can make.
+What leaves your machine is the one file you picked, uploaded as `capture.<extension>`, so the file name stays local. The file streams from disk, so a large recording does not have to fit in memory. Anyone with the link can open the file. The [privacy page](/guide/privacy) lists every request Kiekje can make.
+
+### Litterbox
+
+The default provider. [Litterbox](https://litterbox.catbox.moe) takes files up to 1 GB and deletes them after 1, 12, 24 or 72 hours. Kiekje can't delete them earlier.
+
+### Your own host
+
+Any host that takes an HTTP upload can be added as a ShareX custom uploader (`.sxcu`), such as Zipline, XBackBone, Chibisafe or a Worker of your own. **Import .sxcu** in Settings, or `kiekje upload import FILE`, checks the file and copies it to `~/.config/kiekje/uploaders/<name>.sxcu`. The name comes from the file name, in lowercase.
+
+Kiekje reads these fields of the file:
+
+| Field | Meaning |
+| --- | --- |
+| `RequestMethod` | `POST` (default), `PUT` or `PATCH` |
+| `RequestURL` | Where the file goes, `https://` or `http://` |
+| `Parameters` | Added to the URL as a query string |
+| `Headers` | Sent with the request |
+| `Body` | `MultipartFormData` (default) or `Binary`, the file alone |
+| `Arguments` | Extra form fields next to the file |
+| `FileFormName` | The form field that holds the file, needed for `MultipartFormData` |
+| `URL` | Where the link is in the reply: `{json:files[0].url}`, `{response}` or text around them. Defaults to `{response}` |
+| `DeletionURL` | Read the same way, when the host returns one |
+
+`{filename}` in a request field becomes `capture.<extension>`. Other ShareX syntax, such as `{regex:...}`, makes the import fail with the field that uses it.
+
+### Tokens
+
+A token never has to live in a file. On import, Kiekje moves one header that holds a token (`Authorization`, or a name with token, key, secret or password in it) to your keyring and writes `{secret}` in its place. `{secret}` works in any header, parameter, argument or the URL. To set or replace a token later, paste it in Settings next to **Token**, or pipe it in:
+
+```sh
+kiekje upload token mine < token.txt
+```
+
+The keyring is the Secret Service on the session bus, which GNOME Keyring and KWallet provide. Without one, an imported token stays in the uploader file and Kiekje makes that file readable by you only. `kiekje doctor` shows the chosen provider and whether its token is stored.

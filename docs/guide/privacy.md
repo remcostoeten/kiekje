@@ -10,9 +10,9 @@ description: What Kiekje sends over the network, which is nothing unless you ask
 | Feature | Setting | What is sent | To |
 | --- | --- | --- | --- |
 | Update check | `[general] check_for_updates`, or Check now on the About page | One request for the list of Kiekje releases, with a `kiekje/<version>` user agent and nothing about you or your captures. At most once a day | `api.github.com` |
-| Temporary upload | `[upload] enabled`, then Upload and copy link in the gallery | The one file you picked, uploaded as `capture.<extension>` so the file name stays on your machine | `litterbox.catbox.moe` |
+| Upload | `[upload] enabled`, then Upload and copy link in the gallery | The one file you picked, uploaded as `capture.<extension>` so the file name stays on your machine, plus the headers and fields of the uploader you chose | `litterbox.catbox.moe`, or the host in the `.sxcu` uploader you imported |
 
-An uploaded file is public to anyone with the link until it expires after 1, 12, 24 or 72 hours. Kiekje can't delete it earlier.
+An uploaded file is public to anyone with the link. Litterbox deletes it after 1, 12, 24 or 72 hours and Kiekje can't delete it earlier. A host of your own keeps it as long as that host does.
 
 Text capture runs Tesseract inside Kiekje on your computer. The region and the text it reads never leave it.
 
