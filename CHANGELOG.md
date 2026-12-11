@@ -8,9 +8,12 @@ All notable changes to Kiekje. The full notes for each release, including what w
 
 - A capture that falls back to another backend because the preferred one failed sends one notification per cause in each daemon run, and `kiekje doctor` shows it until capture recovers.
 - Drag a capture from the gallery into another app, as a file and, for PNG and JPEG, as an image. Ctrl+drag does the same from a pin, and a plain drag still moves the pin. Unverified on Hyprland and GNOME.
+- Upload to any host as a ShareX `.sxcu` custom uploader, next to Litterbox. Import one with `kiekje upload import` or Import .sxcu in Settings, General, and pick it under Upload to. A token in the file moves to the keyring over the Secret Service. `kiekje upload list` and `kiekje upload token` manage uploaders, and `kiekje doctor` shows the chosen provider and whether its token is stored.
+- Recordings can be uploaded from the gallery too, and the gallery footer shows the upload progress.
 
 ### Changed
 
+- Uploads stream the file from disk on one shared HTTP connection pool instead of reading it into memory first.
 - A config key this version does not know no longer resets every setting. It is ignored, kept when the file is saved, and named in the log and in `kiekje doctor`. A file that can't be used sends one notification.
 
 ### Fixed
@@ -18,6 +21,7 @@ All notable changes to Kiekje. The full notes for each release, including what w
 - Recording a screen or window wider than 2560 pixels without a region, which always failed with a GStreamer negotiation error.
 - Recording as a GIF from the overlay, the editor or the dock, which saved the WebM but never made the GIF.
 - Changing a drawing key could overwrite another setting saved at the same moment.
+- serde_json is updated past RUSTSEC-2026-0649, RUSTSEC-2026-0650 and RUSTSEC-2026-0659.
 
 ## [0.1.0-alpha.14] - 2026-11-29
 
