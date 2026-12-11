@@ -122,20 +122,6 @@ impl Provider {
             .map_err(|error| UploadError::Uploader(name.to_owned(), error))
     }
 
-    /// Returns the name the config uses for this provider.
-    ///
-    /// # Examples
-    ///
-    /// ```ignore
-    /// config.upload.provider = provider.name().to_owned();
-    /// ```
-    pub fn name(&self) -> &str {
-        match self {
-            Self::Litterbox => LITTERBOX,
-            Self::Custom(uploader) => &uploader.name,
-        }
-    }
-
     /// Returns the host name shown to the user, such as `litterbox.catbox.moe`.
     ///
     /// # Examples

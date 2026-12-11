@@ -11,6 +11,7 @@ use crate::ocr;
 use crate::pin;
 use crate::shortcuts::ShortcutAction;
 use crate::ui::{gallery, settings};
+use crate::upload;
 
 pub(super) fn window_capture(session: &Session) -> Availability {
     session
@@ -91,7 +92,14 @@ pub(super) fn open_settings(app: &gtk::Application, session: &Rc<Session>) {
     let app = app.clone();
     let session = session.clone();
     glib::spawn_future_local(async move {
-        let config = gio::spawn_blocking(config::load).await.unwrap_or_default();
+        let (config, uploaders) = gio::spawn_blocking(|| {
+            (
+                config::load(),
+                upload::custom::names(&config::uploaders_dir()),
+            )
+        })
+        .await
+        .unwrap_or_default();
         if session.panels.settings.borrow().is_some() {
             return;
         }
@@ -116,6 +124,7 @@ pub(super) fn open_settings(app: &gtk::Application, session: &Rc<Session>) {
             overlay: config.overlay,
             general: config.general,
             upload: config.upload,
+            uploaders,
             recording: config.recording,
             dock: config.dock,
             drawing_keys: config.drawing.keys,
