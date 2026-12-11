@@ -1,8 +1,6 @@
-use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use serde::Deserialize;
 use serde_json::Value;
 
 use super::body::{self, FilePart, Progress};
@@ -17,42 +15,21 @@ pub struct Uploader {
     pub name: String,
     method: Method,
     url: String,
-    parameters: BTreeMap<String, String>,
-    headers: BTreeMap<String, String>,
+    parameters: Fields,
+    headers: Fields,
     body: BodyKind,
-    arguments: BTreeMap<String, String>,
+    arguments: Fields,
     file_field: String,
     link: String,
     deletion: Option<String>,
 }
 
+type Fields = Vec<(String, String)>;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum BodyKind {
     Multipart,
     Binary,
-}
-
-#[derive(Deserialize)]
-#[serde(rename_all = "PascalCase")]
-struct File {
-    #[serde(default)]
-    request_method: Option<String>,
-    #[serde(rename = "RequestURL")]
-    request_url: String,
-    #[serde(default)]
-    parameters: BTreeMap<String, Value>,
-    #[serde(default)]
-    headers: BTreeMap<String, Value>,
-    #[serde(default)]
-    body: Option<String>,
-    #[serde(default)]
-    arguments: BTreeMap<String, Value>,
-    #[serde(default)]
-    file_form_name: Option<String>,
-    #[serde(rename = "URL", default)]
-    url: Option<String>,
-    #[serde(rename = "DeletionURL", default)]
-    deletion_url: Option<String>,
 }
 
 #[derive(Debug, thiserror::Error, PartialEq, Eq)]
@@ -199,7 +176,7 @@ pub fn import<E: std::fmt::Display>(
         };
     }
     let path = path(dir, name);
-    let written = serde_json::to_string_pretty(&json)
+    let written = serde_json::to_string(&json)
         .map_err(|error| error.to_string())
         .and_then(|text| {
             crate::storage::write_atomic(&path, text.as_bytes()).map_err(|error| error.to_string())
@@ -270,12 +247,11 @@ impl Uploader {
     /// ```
     pub fn parse(name: &str, text: &str) -> Result<Self, UploaderError> {
         let text = text.trim_start_matches('\u{feff}');
-        let file: File = serde_json::from_str(text)
+        let json: Value = serde_json::from_str(text)
             .map_err(|error| UploaderError::Unreadable(format!("not a .sxcu file: {error}")))?;
-        let method = match file
-            .request_method
-            .as_deref()
-            .unwrap_or("POST")
+        let text_of = |key: &str| json.get(key).and_then(Value::as_str).map(str::to_owned);
+        let method = match text_of("RequestMethod")
+            .unwrap_or_else(|| "POST".to_owned())
             .to_ascii_uppercase()
             .as_str()
         {
@@ -284,34 +260,36 @@ impl Uploader {
             "PATCH" => Method::Patch,
             other => return Err(UploaderError::Method(other.to_owned())),
         };
-        let body = match file.body.as_deref().unwrap_or("MultipartFormData") {
+        let body = match text_of("Body").as_deref().unwrap_or("MultipartFormData") {
             "MultipartFormData" => BodyKind::Multipart,
             "Binary" => BodyKind::Binary,
             other => return Err(UploaderError::Body(other.to_owned())),
         };
-        if !(file.request_url.starts_with("https://") || file.request_url.starts_with("http://")) {
+        let url = text_of("RequestURL").unwrap_or_default();
+        if !(url.starts_with("https://") || url.starts_with("http://")) {
             return Err(UploaderError::Url);
         }
-        let file_field = file.file_form_name.unwrap_or_default();
+        let file_field = text_of("FileFormName").unwrap_or_default();
         if body == BodyKind::Multipart && file_field.is_empty() {
             return Err(UploaderError::FileField);
         }
-        let link = file.url.unwrap_or_else(|| "{response}".to_owned());
+        let link = text_of("URL").unwrap_or_else(|| "{response}".to_owned());
         check_syntax(&link)?;
-        if let Some(deletion) = &file.deletion_url {
+        let deletion = text_of("DeletionURL").filter(|url| !url.is_empty());
+        if let Some(deletion) = &deletion {
             check_syntax(deletion)?;
         }
         Ok(Self {
             name: name.to_owned(),
             method,
-            url: file.request_url,
-            parameters: strings(file.parameters),
-            headers: strings(file.headers),
+            url,
+            parameters: fields(json.get("Parameters")),
+            headers: fields(json.get("Headers")),
             body,
-            arguments: strings(file.arguments),
+            arguments: fields(json.get("Arguments")),
             file_field,
             link,
-            deletion: file.deletion_url.filter(|url| !url.is_empty()),
+            deletion,
         })
     }
 
@@ -342,10 +320,10 @@ impl Uploader {
         self.url.contains(SECRET)
             || self
                 .headers
-                .values()
-                .chain(self.parameters.values())
-                .chain(self.arguments.values())
-                .any(|value| value.contains(SECRET))
+                .iter()
+                .chain(&self.parameters)
+                .chain(&self.arguments)
+                .any(|(_, value)| value.contains(SECRET))
     }
 
     pub(super) fn deletes(&self) -> bool {
@@ -419,16 +397,24 @@ impl Uploader {
     }
 }
 
-fn strings(map: BTreeMap<String, Value>) -> BTreeMap<String, String> {
-    map.into_iter()
-        .map(|(name, value)| {
-            let value = match value {
-                Value::String(text) => text,
-                other => other.to_string(),
-            };
-            (name, value)
+fn fields(object: Option<&Value>) -> Fields {
+    object
+        .and_then(Value::as_object)
+        .map(|object| {
+            object
+                .iter()
+                .filter_map(|(name, value)| {
+                    let value = match value {
+                        Value::String(text) => text.clone(),
+                        Value::Number(number) => number.to_string(),
+                        Value::Bool(flag) => flag.to_string(),
+                        _ => return None,
+                    };
+                    Some((name.clone(), value))
+                })
+                .collect()
         })
-        .collect()
+        .unwrap_or_default()
 }
 
 fn fill(value: &str, path: &Path, secret: Option<&str>) -> String {
