@@ -17,6 +17,7 @@ const COMMANDS: &[&str] = &[
     "record",
     "doctor",
     "windows",
+    "upload",
     "install-desktop-file",
     "help",
     "version",
@@ -137,6 +138,24 @@ const SETUP: &[Entry] = &[
         name: "windows",
         argument: "",
         description: "List open windows with the ids --id takes",
+        note: "",
+    },
+    Entry {
+        name: "upload",
+        argument: "list",
+        description: "List upload providers, the chosen one marked",
+        note: "",
+    },
+    Entry {
+        name: "upload",
+        argument: "import <file>",
+        description: "Add a ShareX .sxcu uploader",
+        note: "",
+    },
+    Entry {
+        name: "upload",
+        argument: "token <name>",
+        description: "Store an uploader token from stdin",
         note: "",
     },
     Entry {

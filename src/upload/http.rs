@@ -53,11 +53,16 @@ pub fn send(
         Method::Put => agent.put(url),
         Method::Patch => agent.patch(url),
     };
+    let typed = headers
+        .iter()
+        .any(|(name, _)| name.eq_ignore_ascii_case("content-type"));
     for (name, value) in headers {
         request = request.header(name, value);
     }
+    if !typed {
+        request = request.header("Content-Type", &body.content_type);
+    }
     let mut response = request
-        .header("Content-Type", &body.content_type)
         .header("Content-Length", body.len.to_string())
         .send(SendBody::from_reader(body))?;
     Ok(response

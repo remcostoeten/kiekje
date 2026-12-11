@@ -71,6 +71,22 @@ pub enum UploaderError {
     FileField,
     #[error("{0} uses a syntax Kiekje does not read; use {{json:path}} or {{response}}")]
     Syntax(String),
+    #[error("could not write {0}: {1}")]
+    Write(String, String),
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Imported {
+    pub name: String,
+    pub path: PathBuf,
+    pub token: TokenPlace,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum TokenPlace {
+    None,
+    Keyring(String),
+    File(String),
 }
 
 /// Returns whether `name` can name an uploader file: lowercase letters, digits, `-` and `_`.
@@ -119,6 +135,111 @@ pub fn names(dir: &Path) -> Vec<String> {
         .collect();
     names.sort();
     names
+}
+
+/// Turns a file stem such as `My Host` into an uploader name such as `my-host`.
+///
+/// # Examples
+///
+/// ```ignore
+/// assert_eq!(custom::name_from("Zipline (home)"), "zipline-home");
+/// ```
+pub fn name_from(stem: &str) -> String {
+    let mut name = String::new();
+    for c in stem.chars().flat_map(char::to_lowercase) {
+        if c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_' {
+            name.push(c);
+        } else if !name.ends_with('-') {
+            name.push('-');
+        }
+    }
+    name.trim_matches('-').chars().take(64).collect()
+}
+
+/// Checks a `.sxcu` file, moves a literal token in its headers into the keyring through
+/// `store`, and writes it to `dir` as `<name>.sxcu`, replacing an older one.
+///
+/// When `store` fails the token stays in the file, which is then readable by the owner only.
+///
+/// # Examples
+///
+/// ```ignore
+/// let imported = custom::import(&text, "mine", &config::uploaders_dir(), secret::store)?;
+/// ```
+pub fn import<E: std::fmt::Display>(
+    text: &str,
+    name: &str,
+    dir: &Path,
+    store: impl FnOnce(&str, &str) -> Result<(), E>,
+) -> Result<Imported, UploaderError> {
+    if !valid_name(name) || name == super::LITTERBOX {
+        return Err(UploaderError::Name(name.to_owned()));
+    }
+    let text = text.trim_start_matches('\u{feff}');
+    Uploader::parse(name, text)?;
+    let mut json: Value = serde_json::from_str(text)
+        .map_err(|error| UploaderError::Unreadable(format!("not a .sxcu file: {error}")))?;
+    let mut token = TokenPlace::None;
+    let header = json
+        .get("Headers")
+        .and_then(Value::as_object)
+        .and_then(token_header);
+    if let Some((key, value)) = header {
+        token = match store(name, &value) {
+            Ok(()) => {
+                if let Some(headers) = json.get_mut("Headers").and_then(Value::as_object_mut) {
+                    headers.insert(key.clone(), Value::String(SECRET.to_owned()));
+                }
+                TokenPlace::Keyring(key)
+            }
+            Err(error) => {
+                warn!("the token for {name} stays in its file: {error}");
+                TokenPlace::File(key)
+            }
+        };
+    }
+    let path = path(dir, name);
+    let written = serde_json::to_string_pretty(&json)
+        .map_err(|error| error.to_string())
+        .and_then(|text| {
+            crate::storage::write_atomic(&path, text.as_bytes()).map_err(|error| error.to_string())
+        });
+    written.map_err(|error| UploaderError::Write(path.display().to_string(), error))?;
+    if matches!(token, TokenPlace::File(_)) {
+        owner_only(&path)
+            .map_err(|error| UploaderError::Write(path.display().to_string(), error.to_string()))?;
+    }
+    Ok(Imported {
+        name: name.to_owned(),
+        path,
+        token,
+    })
+}
+
+fn token_header(headers: &serde_json::Map<String, Value>) -> Option<(String, String)> {
+    let mut found = headers.iter().filter_map(|(key, value)| {
+        let value = value.as_str()?;
+        let lower = key.to_ascii_lowercase();
+        let secretive = lower == "authorization"
+            || ["token", "key", "secret", "password"]
+                .iter()
+                .any(|word| lower.contains(word));
+        (secretive && !value.is_empty() && !value.contains(SECRET))
+            .then(|| (key.clone(), value.to_owned()))
+    });
+    let first = found.next()?;
+    found.next().is_none().then_some(first)
+}
+
+#[cfg(unix)]
+fn owner_only(path: &Path) -> std::io::Result<()> {
+    use std::os::unix::fs::PermissionsExt;
+    fs::set_permissions(path, fs::Permissions::from_mode(0o600))
+}
+
+#[cfg(not(unix))]
+fn owner_only(_path: &Path) -> std::io::Result<()> {
+    Ok(())
 }
 
 impl Uploader {
@@ -488,6 +609,60 @@ mod tests {
         );
         assert_eq!(read("{json:missing}", reply), None);
         assert_eq!(read("{response}", "Something went wrong"), None);
+    }
+
+    #[test]
+    fn imports_a_file_and_moves_its_token_to_the_keyring() {
+        let dir = test_server::file("x", b"").with_file_name("uploaders-keyring");
+        let text = ZIPLINE.replace("{secret}", "abc123");
+        let mut stored = None;
+        let imported = import(&text, "zipline", &dir, |name: &str, token: &str| {
+            stored = Some((name.to_owned(), token.to_owned()));
+            Ok::<(), String>(())
+        })
+        .unwrap();
+        assert_eq!(stored, Some(("zipline".into(), "abc123".into())));
+        assert_eq!(imported.token, TokenPlace::Keyring("Authorization".into()));
+        let written = fs::read_to_string(&imported.path).unwrap();
+        assert!(!written.contains("abc123"));
+        assert!(Uploader::load(&dir, "zipline").unwrap().needs_secret());
+        assert_eq!(names(&dir), ["zipline"]);
+    }
+
+    #[test]
+    fn keeps_the_token_in_an_owner_only_file_without_a_keyring() {
+        let dir = test_server::file("x", b"").with_file_name("uploaders-file");
+        let text = ZIPLINE.replace("{secret}", "abc123");
+        let imported =
+            import(&text, "zipline", &dir, |_: &str, _: &str| Err("no keyring")).unwrap();
+        assert_eq!(imported.token, TokenPlace::File("Authorization".into()));
+        assert!(
+            fs::read_to_string(&imported.path)
+                .unwrap()
+                .contains("abc123")
+        );
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = fs::metadata(&imported.path).unwrap().permissions().mode();
+            assert_eq!(mode & 0o777, 0o600);
+        }
+    }
+
+    #[test]
+    fn refuses_to_import_as_litterbox_or_a_bad_name() {
+        let dir = std::env::temp_dir();
+        let ok = |_: &str, _: &str| Ok::<(), String>(());
+        assert!(matches!(
+            import(ZIPLINE, "litterbox", &dir, ok),
+            Err(UploaderError::Name(_))
+        ));
+        assert!(matches!(
+            import(ZIPLINE, "a/b", &dir, ok),
+            Err(UploaderError::Name(_))
+        ));
+        assert_eq!(name_from("Zipline (home)"), "zipline-home");
+        assert_eq!(name_from("  my_host.sxcu "), "my_host-sxcu");
     }
 
     #[test]

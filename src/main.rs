@@ -133,6 +133,18 @@ fn main() -> glib::ExitCode {
                 glib::ExitCode::FAILURE
             }
         },
+        Some("upload") => match upload::command::run(&arguments[1..]) {
+            Ok(lines) => {
+                for line in lines {
+                    println!("{line}");
+                }
+                glib::ExitCode::SUCCESS
+            }
+            Err(error) => {
+                eprintln!("kiekje: {error}");
+                glib::ExitCode::FAILURE
+            }
+        },
         Some("install-desktop-file") => match desktop_file::install() {
             Ok(path) => {
                 println!("kiekje: wrote {}", path.display());

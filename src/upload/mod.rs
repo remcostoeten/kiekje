@@ -1,7 +1,9 @@
 mod body;
+pub mod command;
 pub mod custom;
 mod http;
 mod litterbox;
+pub mod secret;
 #[cfg(test)]
 mod test_server;
 
@@ -97,6 +99,8 @@ pub enum UploadError {
     Uploader(String, UploaderError),
     #[error("the {0} uploader needs a token; set one in Settings, General, Sharing")]
     NoSecret(String),
+    #[error("could not read the token for {0}: {1}")]
+    Secret(String, Box<secret::SecretError>),
 }
 
 impl Provider {
@@ -199,10 +203,23 @@ impl Provider {
         match self {
             Self::Litterbox => litterbox::send(path, expiry, progress),
             Self::Custom(uploader) => {
-                if uploader.needs_secret() {
-                    return Err(UploadError::NoSecret(uploader.name.clone()));
-                }
-                uploader.send(path, None, progress)
+                let secret = if uploader.needs_secret() {
+                    match secret::read(&uploader.name) {
+                        Ok(secret) => Some(secret),
+                        Err(secret::SecretError::Missing) => {
+                            return Err(UploadError::NoSecret(uploader.name.clone()));
+                        }
+                        Err(error) => {
+                            return Err(UploadError::Secret(
+                                uploader.name.clone(),
+                                Box::new(error),
+                            ));
+                        }
+                    }
+                } else {
+                    None
+                };
+                uploader.send(path, secret.as_deref(), progress)
             }
         }
     }
