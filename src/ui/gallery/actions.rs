@@ -285,7 +285,7 @@ impl Gallery {
                 FileAction::Locate => missing == Some(true),
                 FileAction::ForgetMissing => self.query.borrow().missing && any_missing,
                 FileAction::Edit | FileAction::Pin | FileAction::CopyImage => present && !animated,
-                FileAction::Upload => present && !video,
+                FileAction::Upload => present,
                 FileAction::Gif => present && video,
                 _ => present,
             };
@@ -440,11 +440,12 @@ impl Gallery {
                 );
                 return;
             }
-            gallery.say(&format!("Uploading {name} to {}", upload::HOST), false);
+            gallery.working(&format!("Uploading {name} to {}", upload::HOST));
             let expiry = settings.expiry;
             let sent = gio::spawn_blocking(move || upload::send(&path, expiry)).await;
             match sent {
                 Ok(Ok(link)) => {
+                    info!("uploaded {name} to {link}");
                     gallery.clipboard().set_text(&link);
                     gallery.say(
                         &format!(
@@ -454,7 +455,10 @@ impl Gallery {
                         false,
                     );
                 }
-                Ok(Err(error)) => gallery.say(&format!("Not uploaded: {error}"), true),
+                Ok(Err(error)) => {
+                    warn!("{name} was not uploaded: {error}");
+                    gallery.say(&format!("Not uploaded: {error}"), true);
+                }
                 Err(_) => gallery.say("The upload worker stopped", true),
             }
         });
