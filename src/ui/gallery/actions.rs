@@ -1,3 +1,4 @@
+use std::cell::Cell;
 use std::path::PathBuf;
 use std::rc::Rc;
 
@@ -441,9 +442,35 @@ impl Gallery {
                 return;
             }
             let provider = upload::Provider::Litterbox;
-            gallery.working(&format!("Uploading {name} to {}", provider.host()));
+            let host = provider.host();
+            gallery.working(&format!("Uploading {name} to {host}"));
+            let (percents, progress) = async_channel::bounded::<u64>(1);
+            let watcher = gallery.clone();
+            let label = format!("Uploading {name} to {host}");
+            let finished = Rc::new(Cell::new(false));
+            let done = finished.clone();
+            glib::spawn_future_local(async move {
+                while let Ok(percent) = progress.recv().await {
+                    if done.get() {
+                        break;
+                    }
+                    watcher.working(&format!("{label}: {percent}%"));
+                }
+            });
             let expiry = settings.expiry;
-            let sent = gio::spawn_blocking(move || provider.send(&path, expiry)).await;
+            let sent = gio::spawn_blocking(move || {
+                let mut shown = 0;
+                provider.send(&path, expiry, &mut |sent, total| {
+                    let percent = sent.saturating_mul(100) / total.max(1);
+                    if percent != shown {
+                        shown = percent;
+                        // A full channel only skips one percent step; the next one follows.
+                        let _ = percents.try_send(percent);
+                    }
+                })
+            })
+            .await;
+            finished.set(true);
             match sent {
                 Ok(Ok(uploaded)) => {
                     info!("uploaded {name} to {}", uploaded.link);

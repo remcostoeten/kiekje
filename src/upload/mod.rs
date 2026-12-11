@@ -1,3 +1,5 @@
+mod body;
+mod http;
 mod litterbox;
 
 use std::fs;
@@ -7,6 +9,8 @@ use std::time::{Duration, SystemTime};
 
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
+
+pub use body::Progress;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize, Serialize)]
 pub enum Expiry {
@@ -117,16 +121,22 @@ impl Provider {
 
     /// Uploads a file and returns its public link.
     ///
-    /// The file goes up under a neutral name so its own name stays private. `expiry` applies
-    /// when the provider deletes uploads by itself. Blocks on the disk and the network, so call
+    /// The file streams from disk under a neutral name, so its own name stays private, and
+    /// `progress` hears the bytes sent so far and the total. `expiry` applies when the provider
+    /// deletes uploads by itself. Blocks on the disk and the network, so call
     /// it off the GTK main thread.
     ///
     /// # Examples
     ///
     /// ```ignore
-    /// let sent = gio::spawn_blocking(move || Provider::Litterbox.send(&path, Expiry::Day)).await;
+    /// let sent = gio::spawn_blocking(move || provider.send(&path, Expiry::Day, &mut |_, _| {})).await;
     /// ```
-    pub fn send(&self, path: &Path, expiry: Expiry) -> Result<Uploaded, UploadError> {
+    pub fn send(
+        &self,
+        path: &Path,
+        expiry: Expiry,
+        progress: Progress,
+    ) -> Result<Uploaded, UploadError> {
         let size = fs::metadata(path)?.len();
         let limit = self.capabilities().max_bytes;
         if size > limit {
@@ -137,7 +147,7 @@ impl Provider {
             });
         }
         match self {
-            Self::Litterbox => litterbox::send(path, expiry),
+            Self::Litterbox => litterbox::send(path, expiry, progress),
         }
     }
 }
