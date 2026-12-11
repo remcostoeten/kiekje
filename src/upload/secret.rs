@@ -139,6 +139,22 @@ pub fn read(name: &str) -> Result<String, SecretError> {
     String::from_utf8(value).map_err(|_| SecretError::NotText)
 }
 
+/// Returns whether a token is stored for the uploader called `name`, without unlocking the
+/// keyring.
+///
+/// # Examples
+///
+/// ```ignore
+/// if !secret::exists("mine")? { println!("no token"); }
+/// ```
+pub fn exists(name: &str) -> Result<bool, SecretError> {
+    let connection = Connection::session().map_err(SecretError::Unavailable)?;
+    let (unlocked, locked): (Vec<OwnedObjectPath>, Vec<OwnedObjectPath>) = service(&connection)?
+        .call("SearchItems", &(attributes(name),))
+        .map_err(SecretError::Unavailable)?;
+    Ok(!unlocked.is_empty() || !locked.is_empty())
+}
+
 /// Stores `token` as the upload token for the uploader called `name`, replacing an older one.
 ///
 /// Blocks on D-Bus and may wait for the user to unlock the keyring, so call it off the GTK

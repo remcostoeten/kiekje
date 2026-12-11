@@ -24,6 +24,7 @@ use crate::storage::{
 };
 use crate::style::{Style, pad};
 use crate::ui::fonts::{self, FontError};
+use crate::upload::{self, Provider, secret};
 use clipboard::ClipboardManager;
 
 const BINARY: &str = env!("CARGO_PKG_NAME");
@@ -103,6 +104,27 @@ struct Report {
     recording: Result<record::Encoders, record::GstError>,
     mp4: Result<record::Encoders, record::GstError>,
     text: Result<TextSupport, ocr::OcrError>,
+    upload: UploadState,
+}
+
+enum UploadState {
+    Off,
+    Ready {
+        provider: String,
+        host: String,
+        token: TokenState,
+    },
+    Broken {
+        provider: String,
+        reason: String,
+    },
+}
+
+enum TokenState {
+    NotNeeded,
+    Stored,
+    Missing,
+    Unreadable(String),
 }
 
 struct TextSupport {
@@ -180,6 +202,10 @@ fn collect() -> Report {
         Ok(Some(config)) => config.text.languages.clone(),
         Ok(None) | Err(_) => config::Text::default().languages,
     };
+    let upload_settings = match &config {
+        Ok(Some(config)) => config.upload.clone(),
+        Ok(None) | Err(_) => config::Upload::default(),
+    };
     Report {
         session_type: variable("XDG_SESSION_TYPE"),
         desktop: variable("XDG_CURRENT_DESKTOP"),
@@ -203,6 +229,90 @@ fn collect() -> Report {
             ..audio
         }),
         text: text_support(chosen),
+        upload: upload_state(upload_settings),
+    }
+}
+
+fn upload_state(settings: config::Upload) -> UploadState {
+    if !settings.enabled {
+        return UploadState::Off;
+    }
+    let provider = settings.provider;
+    match Provider::resolve(&provider, &config::uploaders_dir()) {
+        Err(error) => UploadState::Broken {
+            provider,
+            reason: error.to_string(),
+        },
+        Ok(resolved) => {
+            let token = match &resolved {
+                Provider::Custom(uploader) if uploader.needs_secret() => {
+                    match secret::exists(&uploader.name) {
+                        Ok(true) => TokenState::Stored,
+                        Ok(false) => TokenState::Missing,
+                        Err(error) => TokenState::Unreadable(error.to_string()),
+                    }
+                }
+                Provider::Custom(_) | Provider::Litterbox => TokenState::NotNeeded,
+            };
+            UploadState::Ready {
+                host: resolved.host(),
+                provider,
+                token,
+            }
+        }
+    }
+}
+
+fn upload_line(report: &Report, style: &Style) -> String {
+    match &report.upload {
+        UploadState::Off => style.dim("off"),
+        UploadState::Broken { provider, .. } => style.warn(&format!("{provider}, unusable")),
+        UploadState::Ready {
+            provider,
+            host,
+            token,
+        } => match token {
+            TokenState::NotNeeded => style.good(&format!("{provider}, {host}")),
+            TokenState::Stored => style.good(&format!("{provider}, {host}, token in the keyring")),
+            TokenState::Missing => style.warn(&format!("{provider}, {host}, no token")),
+            TokenState::Unreadable(_) => {
+                style.warn(&format!("{provider}, {host}, keyring unavailable"))
+            }
+        },
+    }
+}
+
+fn upload_problems(report: &Report) -> Option<Problem> {
+    match &report.upload {
+        UploadState::Broken { provider, reason } => Some(Problem {
+            severity: Severity::Warning,
+            message: format!("Uploads can't go to {provider}: {reason}"),
+            fix: Some(format!(
+                "fix or import {} again, or pick another provider in Settings, General",
+                storage::tilde(&upload::custom::path(&config::uploaders_dir(), provider))
+            )),
+        }),
+        UploadState::Ready {
+            provider,
+            token: TokenState::Missing,
+            ..
+        } => Some(Problem {
+            severity: Severity::Warning,
+            message: format!("The {provider} uploader needs a token and none is stored"),
+            fix: Some(format!(
+                "run kiekje upload token {provider}, or paste it in Settings, General"
+            )),
+        }),
+        UploadState::Ready {
+            provider,
+            token: TokenState::Unreadable(reason),
+            ..
+        } => Some(Problem {
+            severity: Severity::Warning,
+            message: format!("The token for {provider} can't be read: {reason}"),
+            fix: Some("start a Secret Service such as GNOME Keyring or KWallet".into()),
+        }),
+        UploadState::Off | UploadState::Ready { .. } => None,
     }
 }
 
@@ -320,6 +430,7 @@ fn names<'a>(languages: impl IntoIterator<Item = &'a Language>) -> String {
 
 fn problems(report: &Report) -> Vec<Problem> {
     let mut found = Vec::new();
+    found.extend(upload_problems(report));
     match &report.text {
         Ok(support) if !support.missing().is_empty() => found.push(Problem {
             severity: Severity::Warning,
@@ -601,6 +712,7 @@ fn render(report: &Report, style: &Style) -> String {
     text.push_str(&field(style, "recording", &recording(report, style)));
     text.push_str(&field(style, "mp4 recording", &mp4(report, style)));
     text.push_str(&field(style, "text capture", &text_capture(report, style)));
+    text.push_str(&field(style, "upload", &upload_line(report, style)));
     if report.kwin_present {
         let access = match report.kwin_access {
             Some(KwinAccess::Ready) => style.good("desktop file installed"),
@@ -780,7 +892,28 @@ mod tests {
                 installed: vec![Language::english()],
                 chosen: vec![Language::english()],
             }),
+            upload: UploadState::Off,
         }
+    }
+
+    #[test]
+    fn reports_the_upload_provider_and_a_missing_token() {
+        assert!(render(&report(), &PLAIN).contains("upload            off"));
+        let mut missing = report();
+        missing.upload = UploadState::Ready {
+            provider: "mine".into(),
+            host: "i.example.dev".into(),
+            token: TokenState::Missing,
+        };
+        let text = render(&missing, &PLAIN);
+        assert!(text.contains("upload            mine, i.example.dev, no token"));
+        assert!(text.contains("run kiekje upload token mine"));
+        let mut broken = report();
+        broken.upload = UploadState::Broken {
+            provider: "gone".into(),
+            reason: "could not read it".into(),
+        };
+        assert!(render(&broken, &PLAIN).contains("Uploads can't go to gone"));
     }
 
     #[test]
