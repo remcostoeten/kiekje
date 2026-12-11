@@ -441,7 +441,23 @@ impl Gallery {
                 );
                 return;
             }
-            let provider = upload::Provider::Litterbox;
+            let name_of_provider = settings.provider.clone();
+            let resolved = gio::spawn_blocking(move || {
+                upload::Provider::resolve(&name_of_provider, &config::uploaders_dir())
+            })
+            .await;
+            let provider = match resolved {
+                Ok(Ok(provider)) => provider,
+                Ok(Err(error)) => {
+                    warn!("{name} was not uploaded: {error}");
+                    gallery.say(&format!("Not uploaded: {error}"), true);
+                    return;
+                }
+                Err(_) => {
+                    gallery.say("The upload worker stopped", true);
+                    return;
+                }
+            };
             let host = provider.host();
             gallery.working(&format!("Uploading {name} to {host}"));
             let (percents, progress) = async_channel::bounded::<u64>(1);

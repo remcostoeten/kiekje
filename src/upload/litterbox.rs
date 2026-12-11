@@ -23,10 +23,11 @@ pub(super) fn send(
         },
         progress,
     )?;
-    let reply = http::send(Method::Post, ENDPOINT, &[], Some(&mut form))?;
+    let reply = http::send(Method::Post, ENDPOINT, &[], &mut form)?;
     Ok(Uploaded {
         link: link(&reply)?,
         expires: SystemTime::now().checked_add(expiry.duration()),
+        deletion: None,
     })
 }
 

@@ -15,11 +15,9 @@ static AGENT: OnceLock<ureq::Agent> = OnceLock::new();
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Method {
-    Get,
     Post,
     Put,
     Patch,
-    Delete,
 }
 
 fn agent() -> &'static ureq::Agent {
@@ -41,18 +39,16 @@ fn agent() -> &'static ureq::Agent {
 /// # Examples
 ///
 /// ```ignore
-/// let reply = http::send(Method::Post, url, &[], Some(&mut body))?;
+/// let reply = http::send(Method::Post, url, &[], &mut body)?;
 /// ```
 pub fn send(
     method: Method,
     url: &str,
     headers: &[(String, String)],
-    body: Option<&mut Body>,
+    body: &mut Body,
 ) -> Result<String, UploadError> {
     let agent = agent();
     let mut request = match method {
-        Method::Get => agent.get(url).force_send_body(),
-        Method::Delete => agent.delete(url).force_send_body(),
         Method::Post => agent.post(url),
         Method::Put => agent.put(url),
         Method::Patch => agent.patch(url),
@@ -60,13 +56,10 @@ pub fn send(
     for (name, value) in headers {
         request = request.header(name, value);
     }
-    let mut response = match body {
-        Some(body) => request
-            .header("Content-Type", &body.content_type)
-            .header("Content-Length", body.len.to_string())
-            .send(SendBody::from_reader(body))?,
-        None => request.send_empty()?,
-    };
+    let mut response = request
+        .header("Content-Type", &body.content_type)
+        .header("Content-Length", body.len.to_string())
+        .send(SendBody::from_reader(body))?;
     Ok(response
         .body_mut()
         .with_config()

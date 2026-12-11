@@ -4,10 +4,10 @@ use std::io::{self, Cursor, Read};
 use std::path::Path;
 
 pub type Progress<'a> = &'a mut dyn FnMut(u64, u64);
+type Parts = io::Chain<io::Chain<Cursor<Vec<u8>>, io::Take<File>>, Cursor<Vec<u8>>>;
 
-/// A request body read straight from disk, with its length known before it is sent.
 pub struct Body<'a> {
-    parts: io::Chain<io::Chain<Cursor<Vec<u8>>, io::Take<File>>, Cursor<Vec<u8>>>,
+    parts: Parts,
     sent: u64,
     pub len: u64,
     pub content_type: String,
@@ -23,7 +23,6 @@ impl Read for Body<'_> {
     }
 }
 
-/// The file part of a multipart form: the form field, the neutral file name and the file itself.
 pub struct FilePart<'a> {
     pub field: &'a str,
     pub path: &'a Path,
@@ -189,7 +188,8 @@ mod tests {
     #[test]
     fn streams_a_raw_body_typed_by_extension() {
         let path = file("clip.webm", b"VIDEO");
-        let mut body = raw(&path, &mut |_, _| {}).unwrap();
+        let mut progress = |_, _| {};
+        let mut body = raw(&path, &mut progress).unwrap();
         assert_eq!(body.content_type, "video/webm");
         assert_eq!(body.len, 5);
         let mut bytes = Vec::new();

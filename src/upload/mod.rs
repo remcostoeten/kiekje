@@ -1,6 +1,9 @@
 mod body;
+pub mod custom;
 mod http;
 mod litterbox;
+#[cfg(test)]
+mod test_server;
 
 use std::fs;
 use std::io;
@@ -11,6 +14,7 @@ use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
 pub use body::Progress;
+pub use custom::{Uploader, UploaderError};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize, Serialize)]
 pub enum Expiry {
@@ -57,24 +61,26 @@ impl Expiry {
     }
 }
 
-/// Where uploads go. Each provider says what it can do through [`Provider::capabilities`].
+pub const LITTERBOX: &str = "litterbox";
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Provider {
     Litterbox,
+    Custom(Uploader),
 }
 
-/// What a provider supports, so the UI can enable, disable and explain upload actions.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Capabilities {
     pub expiries: &'static [Expiry],
-    pub max_bytes: u64,
+    pub max_bytes: Option<u64>,
+    pub deletes: bool,
 }
 
-/// A finished upload: the public link and, when the host deletes it, the moment it expires.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Uploaded {
     pub link: String,
     pub expires: Option<SystemTime>,
+    pub deletion: Option<String>,
 }
 
 #[derive(Debug, Error)]
@@ -87,9 +93,45 @@ pub enum UploadError {
     Request(#[from] ureq::Error),
     #[error("the host did not return a link")]
     NoLink,
+    #[error("the {0} uploader: {1}")]
+    Uploader(String, UploaderError),
+    #[error("the {0} uploader needs a token; set one in Settings, General, Sharing")]
+    NoSecret(String),
 }
 
 impl Provider {
+    /// Finds the provider called `name`: `litterbox`, or a `.sxcu` uploader in `dir`.
+    ///
+    /// Reads from disk, so call it off the GTK main thread.
+    ///
+    /// # Examples
+    ///
+    /// ```ignore
+    /// let provider = Provider::resolve(&config.upload.provider, &config::uploaders_dir())?;
+    /// ```
+    pub fn resolve(name: &str, dir: &Path) -> Result<Self, UploadError> {
+        if name == LITTERBOX {
+            return Ok(Self::Litterbox);
+        }
+        Uploader::load(dir, name)
+            .map(Self::Custom)
+            .map_err(|error| UploadError::Uploader(name.to_owned(), error))
+    }
+
+    /// Returns the name the config uses for this provider.
+    ///
+    /// # Examples
+    ///
+    /// ```ignore
+    /// config.upload.provider = provider.name().to_owned();
+    /// ```
+    pub fn name(&self) -> &str {
+        match self {
+            Self::Litterbox => LITTERBOX,
+            Self::Custom(uploader) => &uploader.name,
+        }
+    }
+
     /// Returns the host name shown to the user, such as `litterbox.catbox.moe`.
     ///
     /// # Examples
@@ -100,6 +142,7 @@ impl Provider {
     pub fn host(&self) -> String {
         match self {
             Self::Litterbox => litterbox::HOST.to_owned(),
+            Self::Custom(uploader) => uploader.host(),
         }
     }
 
@@ -114,7 +157,13 @@ impl Provider {
         match self {
             Self::Litterbox => Capabilities {
                 expiries: &Expiry::ALL,
-                max_bytes: litterbox::MAX_BYTES,
+                max_bytes: Some(litterbox::MAX_BYTES),
+                deletes: false,
+            },
+            Self::Custom(uploader) => Capabilities {
+                expiries: &[],
+                max_bytes: None,
+                deletes: uploader.deletes(),
             },
         }
     }
@@ -138,8 +187,9 @@ impl Provider {
         progress: Progress,
     ) -> Result<Uploaded, UploadError> {
         let size = fs::metadata(path)?.len();
-        let limit = self.capabilities().max_bytes;
-        if size > limit {
+        if let Some(limit) = self.capabilities().max_bytes
+            && size > limit
+        {
             return Err(UploadError::TooLarge {
                 size,
                 limit,
@@ -148,6 +198,12 @@ impl Provider {
         }
         match self {
             Self::Litterbox => litterbox::send(path, expiry, progress),
+            Self::Custom(uploader) => {
+                if uploader.needs_secret() {
+                    return Err(UploadError::NoSecret(uploader.name.clone()));
+                }
+                uploader.send(path, None, progress)
+            }
         }
     }
 }
