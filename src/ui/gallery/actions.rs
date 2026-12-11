@@ -440,20 +440,23 @@ impl Gallery {
                 );
                 return;
             }
-            gallery.working(&format!("Uploading {name} to {}", upload::HOST));
+            let provider = upload::Provider::Litterbox;
+            gallery.working(&format!("Uploading {name} to {}", provider.host()));
             let expiry = settings.expiry;
-            let sent = gio::spawn_blocking(move || upload::send(&path, expiry)).await;
+            let sent = gio::spawn_blocking(move || provider.send(&path, expiry)).await;
             match sent {
-                Ok(Ok(link)) => {
-                    info!("uploaded {name} to {link}");
-                    gallery.clipboard().set_text(&link);
-                    gallery.say(
-                        &format!(
+                Ok(Ok(uploaded)) => {
+                    info!("uploaded {name} to {}", uploaded.link);
+                    gallery.clipboard().set_text(&uploaded.link);
+                    let message = if uploaded.expires.is_some() {
+                        format!(
                             "Copied the link to {name}; it expires after {}",
                             expiry.label()
-                        ),
-                        false,
-                    );
+                        )
+                    } else {
+                        format!("Copied the link to {name}")
+                    };
+                    gallery.say(&message, false);
                 }
                 Ok(Err(error)) => {
                     warn!("{name} was not uploaded: {error}");

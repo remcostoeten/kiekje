@@ -15,7 +15,7 @@ use crate::storage::{
 };
 use crate::ui::set_theme;
 use crate::ui::widgets::{group, note, problem, row, switch};
-use crate::upload::{self, Expiry};
+use crate::upload::{Expiry, Provider};
 
 pub(super) type Change = Box<dyn FnOnce(&mut Config) + Send>;
 pub(super) type Changes = async_channel::Sender<(Page, Change)>;
@@ -223,7 +223,7 @@ pub(super) fn append(pages: &Pages, model: &Model) -> Weak<General> {
         "Upload to a temporary link",
         Some(&format!(
             "Upload and copy link in the gallery, Ctrl+U, sends the file to {}. Anyone with the link can open it until it expires.",
-            upload::HOST
+            Provider::Litterbox.host()
         )),
         Some(&upload),
     ));
