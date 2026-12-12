@@ -10,8 +10,124 @@
   </developer>
   <url type="homepage">https://github.com/remcostoeten/kiekje</url>
   <url type="bugtracker">https://github.com/remcostoeten/kiekje/issues</url>
+  <url type="help">https://remcostoeten.github.io/kiekje/</url>
+  <url type="vcs-browser">https://github.com/remcostoeten/kiekje</url>
   <launchable type="desktop-id">dev.remcostoeten.Kiekje.desktop</launchable>
   <description>
     <p>A Linux screenshot tray app that captures a frozen frame, lets you select or annotate it, and keeps captures in a gallery.</p>
+    <ul>
+      <li>Freezes the screen at the moment of the trigger, so you select on a still image</li>
+      <li>Annotates the selection in place or in an editor window: shapes, arrows, pen, text, numbered steps, stamps and pixelate</li>
+      <li>Copies the result, saves it and lists it in a gallery with search and filters</li>
+    </ul>
+    <p>This build uses the desktop portals for screenshots, screen recording and global shortcuts, so a capture takes longer than with the native packages, which talk to KWin, Hyprland or wlroots directly. It has no network access, so the opt-in update check and the opt-in temporary upload do not work, and it has no Tesseract, so text capture is off.</p>
+    <p>Kiekje is pre-release software.</p>
   </description>
+  <branding>
+    <color type="primary" scheme_preference="light">#ff8a52</color>
+    <color type="primary" scheme_preference="dark">#8f2e01</color>
+  </branding>
+  <content_rating type="oars-1.1">
+    <content_attribute id="social-info">intense</content_attribute>
+  </content_rating>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/remcostoeten/kiekje/v0.1.0-alpha.14/landing/public/shots/editor.webp</image>
+      <caption>The editor with a box, an arrow, text, two numbered steps and a pixelated line on a capture</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/remcostoeten/kiekje/v0.1.0-alpha.14/landing/public/shots/gallery.webp</image>
+      <caption>The gallery with a grid of captures, search and filters</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/remcostoeten/kiekje/v0.1.0-alpha.14/landing/public/shots/settings.webp</image>
+      <caption>The Capture page in the settings, with a drawn preview of the overlay</caption>
+    </screenshot>
+  </screenshots>
+  <releases>
+    <release version="0.1.0-alpha.15" date="2026-12-11" type="development">
+      <url type="details">https://github.com/remcostoeten/kiekje/releases/tag/v0.1.0-alpha.15</url>
+      <description>
+        <p>Recordings can be MP4 and paused, captures can be dragged into other apps, and recording screens wider than 2560 pixels works again. Native packages can upload to any host added as a ShareX uploader.</p>
+      </description>
+    </release>
+    <release version="0.1.0-alpha.14" date="2026-11-29" type="development">
+      <url type="details">https://github.com/remcostoeten/kiekje/releases/tag/v0.1.0-alpha.14</url>
+      <description>
+        <p>Works around a crash in GTK's icon cache when the overlay opens, and updates the bundled SQLite and rustix past two security advisories. Native packages capture through KWin again on KDE Plasma 6.8.</p>
+      </description>
+    </release>
+    <release version="0.1.0-alpha.13" date="2026-11-08" type="development">
+      <url type="details">https://github.com/remcostoeten/kiekje/releases/tag/v0.1.0-alpha.13</url>
+      <description>
+        <p>Adds an edge dock: capture and record buttons that slide out of a chosen screen corner. It is off by default and needs a desktop with layer shell.</p>
+      </description>
+    </release>
+    <release version="0.1.0-alpha.12" date="2026-11-06" type="development">
+      <url type="details">https://github.com/remcostoeten/kiekje/releases/tag/v0.1.0-alpha.12</url>
+      <description>
+        <p>Adds text capture, which reads a region with Tesseract where that is installed. The keys 1 to 4 pick the overlay's mode.</p>
+      </description>
+    </release>
+    <release version="0.1.0-alpha.11" date="2026-11-05" type="development">
+      <url type="details">https://github.com/remcostoeten/kiekje/releases/tag/v0.1.0-alpha.11</url>
+      <description>
+        <p>Recordings capture system audio and optionally the microphone. The settings window is redesigned, and captures can be written to a file without the overlay.</p>
+      </description>
+    </release>
+    <release version="0.1.0-alpha.10" date="2026-11-01" type="development">
+      <url type="details">https://github.com/remcostoeten/kiekje/releases/tag/v0.1.0-alpha.10</url>
+      <description>
+        <p>Records a region straight from the overlay after a three second countdown. The inline editor now opens after every selection by default.</p>
+      </description>
+    </release>
+    <release version="0.1.0-alpha.9" date="2026-10-28" type="development">
+      <url type="details">https://github.com/remcostoeten/kiekje/releases/tag/v0.1.0-alpha.9</url>
+      <description>
+        <p>Redesigns every window and adds a light theme. Recordings appear in the gallery and can be exported as a GIF.</p>
+      </description>
+    </release>
+    <release version="0.1.0-alpha.8" date="2026-10-23" type="development">
+      <url type="details">https://github.com/remcostoeten/kiekje/releases/tag/v0.1.0-alpha.8</url>
+      <description>
+        <p>The emoji picker searches every emoji in English and Dutch. Text and stamps can be turned, and several shapes can be selected at once.</p>
+      </description>
+    </release>
+    <release version="0.1.0-alpha.7" date="2026-10-22" type="development">
+      <url type="details">https://github.com/remcostoeten/kiekje/releases/tag/v0.1.0-alpha.7</url>
+      <description>
+        <p>Adds check, cross and emoji stamps to the editor.</p>
+      </description>
+    </release>
+    <release version="0.1.0-alpha.6" date="2026-10-16" type="development">
+      <url type="details">https://github.com/remcostoeten/kiekje/releases/tag/v0.1.0-alpha.6</url>
+      <description>
+        <p>Adds screen recording, opt-in temporary upload links, window capture and gallery filters.</p>
+      </description>
+    </release>
+    <release version="0.1.0-alpha.5" date="2026-10-11" type="development">
+      <url type="details">https://github.com/remcostoeten/kiekje/releases/tag/v0.1.0-alpha.5</url>
+      <description>
+        <p>Full styling on GTK 4.14, straight lines with Shift, JPEG saving, renaming in the gallery and a capture sound that Kiekje plays itself.</p>
+      </description>
+    </release>
+    <release version="0.1.0-alpha.4" date="2026-10-11" type="development">
+      <url type="details">https://github.com/remcostoeten/kiekje/releases/tag/v0.1.0-alpha.4</url>
+      <description>
+        <p>The annotation tools are icons in one palette, with colours, size and opacity on the line below.</p>
+      </description>
+    </release>
+    <release version="0.1.0-alpha.3" date="2026-10-10" type="development">
+      <url type="details">https://github.com/remcostoeten/kiekje/releases/tag/v0.1.0-alpha.3</url>
+      <description>
+        <p>Fixes crashes and data loss: pinned captures, undo while typing text, settings saved at the same time and stalled KWin captures.</p>
+      </description>
+    </release>
+    <release version="0.1.0-alpha.2" date="2026-10-10" type="development">
+      <url type="details">https://github.com/remcostoeten/kiekje/releases/tag/v0.1.0-alpha.2</url>
+      <description>
+        <p>Thinner lines by default, size and opacity sliders, a right-click menu on the canvas and rebindable drawing keys.</p>
+      </description>
+    </release>
+  </releases>
 </component>
