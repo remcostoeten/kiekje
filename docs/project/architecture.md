@@ -88,4 +88,4 @@ The UI reads the flags, disables what a backend can't do and says why. Backends 
 
 ## Testing
 
-Unit tests sit inline under `#[cfg(test)]`, named by behavior. Coordinate mapping, filename templates, shortcut validation and config migration have tests and keep them whenever they change. Backend and overlay behavior is exercised by `lab/kiekje-lab`, which drives VMs and headless sessions and writes each run to `lab-results/`. What was run on which desktop is recorded in the [lab results](/project/lab-results) and in each pull request, with anything untested labelled unverified.
+Unit tests sit inline under `#[cfg(test)]`, named by behavior. Coordinate mapping, filename templates, shortcut validation and config migration have tests and keep them whenever they change. Backend and overlay behavior is exercised by `lab/kiekje-lab`, which drives VMs and headless sessions and writes each run to `lab/results/`. What was run on which desktop is recorded in the [lab results](/project/lab-results) and in each pull request, with anything untested labelled unverified.

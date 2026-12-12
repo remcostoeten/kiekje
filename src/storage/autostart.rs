@@ -206,7 +206,7 @@ mod tests {
 
     #[test]
     fn manage_script_writes_the_same_entry() {
-        let script = include_str!("../../manage.sh");
+        let script = include_str!("../../tools/manage.sh");
         let start = "cat >\"$AUTOSTART_FILE\" <<EOF\n";
         let body = script
             .split_once(start)

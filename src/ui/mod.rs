@@ -7,7 +7,6 @@ pub mod settings;
 pub mod widgets;
 
 #[cfg(test)]
-#[path = "../../build/css.rs"]
 mod build_css;
 
 use std::cell::{Cell, RefCell};

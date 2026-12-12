@@ -71,9 +71,9 @@
       "sources": [
         {
           "type": "dir",
-          "path": "."
+          "path": "../.."
         },
-        "packaging/flatpak/cargo-sources.json"
+        "cargo-sources.json"
       ]
     }
   ]

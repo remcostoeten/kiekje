@@ -36,6 +36,7 @@ glib-build-tools = "0.22"
 
 [[example]]
 name = "lab_probe"
+path = "lab/lab_probe.rs"
 test = true
 
 [profile.dev]
