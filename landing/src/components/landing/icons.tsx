@@ -1,4 +1,4 @@
-type Glyph = "copy" | "check" | "arrow" | "external";
+type Glyph = "copy" | "check" | "arrow" | "down" | "external";
 
 type Props = {
   name: Glyph | "github";
@@ -9,6 +9,7 @@ const PATHS: Record<Glyph, string> = {
   copy: "M7 7V5.5A1.5 1.5 0 0 1 8.5 4h6A1.5 1.5 0 0 1 16 5.5v6a1.5 1.5 0 0 1-1.5 1.5H13M5.5 7h6A1.5 1.5 0 0 1 13 8.5v6a1.5 1.5 0 0 1-1.5 1.5h-6A1.5 1.5 0 0 1 4 14.5v-6A1.5 1.5 0 0 1 5.5 7z",
   check: "M4.5 10.5 8 14l7.5-8",
   arrow: "M4 10h12m0 0-4.5-4.5M16 10l-4.5 4.5",
+  down: "M10 4v12m0 0-4.5-4.5M10 16l4.5-4.5",
   external:
     "M8 4H5.5A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16h9a1.5 1.5 0 0 0 1.5-1.5V12M11 4h5v5M16 4l-7 7",
 };

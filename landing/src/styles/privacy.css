@@ -1,4 +1,7 @@
 .kk-map {
+  --kk-draw: 420ms;
+  --kk-arrive: 280ms;
+  --kk-gate: 1.15;
   display: grid;
   gap: 40px;
 }
@@ -60,6 +63,18 @@
 }
 .kk-map-node {
   fill: var(--muted);
+  animation: kk-map-land 4400ms ease calc(var(--kk-order, 0) * -1100ms) infinite paused;
+}
+@keyframes kk-map-land {
+  0%,
+  40%,
+  70%,
+  100% {
+    fill: var(--muted);
+  }
+  45% {
+    fill: var(--accent);
+  }
 }
 .kk-map-packet {
   stroke: var(--accent);
@@ -67,7 +82,7 @@
   stroke-dashoffset: 5;
   animation: kk-map-packet 4400ms var(--ease-in-out) infinite paused;
 }
-.kk-map[data-live="true"] .kk-map-packet {
+.kk-map[data-live="true"] :is(.kk-map-packet, .kk-map-node) {
   animation-play-state: running;
 }
 @keyframes kk-map-packet {
@@ -89,7 +104,11 @@
 }
 .kk-map-gate {
   fill: var(--muted);
-  transition: fill 200ms ease;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    fill 160ms ease,
+    transform 160ms var(--ease);
 }
 .kk-map-reach {
   stroke: var(--accent);
@@ -97,7 +116,7 @@
   stroke-dashoffset: 101;
   opacity: 0;
   transition:
-    stroke-dashoffset 280ms var(--ease),
+    stroke-dashoffset 200ms var(--ease),
     opacity 120ms ease;
 }
 .kk-map-in,
@@ -115,13 +134,77 @@
   opacity: 0.28;
 }
 .kk-map-scene[data-focus="update"] .kk-map-out[data-art="update"] .kk-map-reach,
-.kk-map-scene[data-focus="upload"] .kk-map-out[data-art="upload"] .kk-map-reach {
+.kk-map-scene[data-focus="upload"] .kk-map-out[data-art="upload"] .kk-map-reach,
+.kk-map-scene[data-focus="text"] .kk-map-in[data-place="text"] .kk-map-reach {
   stroke-dashoffset: 0;
   opacity: 1;
+  transition:
+    stroke-dashoffset var(--kk-draw) var(--ease-in-out),
+    opacity 80ms ease;
 }
 .kk-map-scene[data-focus="update"] .kk-map-out[data-art="update"] .kk-map-gate,
 .kk-map-scene[data-focus="upload"] .kk-map-out[data-art="upload"] .kk-map-gate {
   fill: var(--accent);
+  transform: scale(var(--kk-gate));
+  transition:
+    fill 120ms ease var(--kk-arrive),
+    transform 200ms var(--ease) var(--kk-arrive);
+}
+.kk-map-scene[data-focus="text"] .kk-map-in[data-place="text"] .kk-map-node {
+  animation: kk-map-arrive 120ms ease var(--kk-arrive) both;
+}
+@keyframes kk-map-arrive {
+  from {
+    fill: var(--muted);
+  }
+  to {
+    fill: var(--accent);
+  }
+}
+.kk-map-scene [data-order="1"] {
+  --kk-order: 1;
+}
+.kk-map-scene [data-order="2"] {
+  --kk-order: 2;
+}
+.kk-map-scene [data-order="3"] {
+  --kk-order: 3;
+}
+.kk-map-in {
+  --kk-start: calc(var(--kk-order, 0) * 70ms);
+  --kk-label: 480ms;
+}
+.kk-map-out {
+  --kk-start: calc(280ms + var(--kk-order, 0) * 90ms);
+  --kk-label: 600ms;
+}
+.kk-map[data-entrance="waiting"] .kk-map-route {
+  stroke-dasharray: 100 110;
+  stroke-dashoffset: 101;
+}
+.kk-map[data-entrance="waiting"]
+  :is(.kk-map-node, .kk-map-name, .kk-map-detail, .kk-map-beyond, .kk-map-packet, .kk-map-gate) {
+  opacity: 0;
+}
+.kk-map[data-entrance="drawn"] .kk-map-route {
+  stroke-dasharray: 100 110;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 700ms var(--ease-in-out) var(--kk-start);
+}
+.kk-map[data-entrance="drawn"] :is(.kk-map-node, .kk-map-name, .kk-map-detail, .kk-map-beyond) {
+  transition: opacity 240ms var(--ease) calc(var(--kk-start) + var(--kk-label));
+}
+.kk-map[data-entrance="drawn"] .kk-map-packet {
+  transition: opacity 200ms ease 600ms;
+}
+.kk-map[data-entrance="drawn"] .kk-map-gate {
+  animation: kk-map-gate-in 200ms var(--ease) calc(var(--kk-start) + 540ms) backwards;
+}
+@keyframes kk-map-gate-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
 }
 .kk-map-facts {
   display: grid;
@@ -146,7 +229,12 @@
   font: 400 14px / 1.6 var(--sans);
   text-align: left;
   cursor: pointer;
-  transition: background-color 150ms ease;
+  transition:
+    background-color 150ms ease,
+    transform 160ms var(--ease);
+}
+.kk-map-facts button:active {
+  transform: scale(0.98);
 }
 .kk-map-facts strong {
   color: var(--heading);
@@ -192,10 +280,16 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kk-map-packet {
+  .kk-map {
+    --kk-draw: 0ms;
+    --kk-arrive: 0ms;
+    --kk-gate: 1;
+  }
+  .kk-map-packet,
+  .kk-map-node {
     animation: none;
   }
   .kk-map-reach {
-    transition: none;
+    transition: opacity 120ms ease;
   }
 }

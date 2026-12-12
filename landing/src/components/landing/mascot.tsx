@@ -34,7 +34,7 @@ export function Mascot() {
 
   return (
     <span className="kk-mascot" data-live={live}>
-      <img src="/icon.png" width="76" height="76" alt="" />
+      <img src="/mascot.webp" width="256" height="256" alt="" />
       <canvas ref={canvas} aria-hidden="true" />
       <svg viewBox="0 0 96 96" aria-hidden="true">
         {CORNERS.map((corner) => (

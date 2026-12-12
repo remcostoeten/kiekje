@@ -144,6 +144,7 @@ const BREATH_SECONDS = 3.4;
 const WOBBLE_SECONDS = 9;
 const BLINK_SECONDS = 0.18;
 const POINTER_IDLE_SECONDS = 3;
+const STILL_FADE_SECONDS = 0.4;
 const MIN_PIXEL_RATIO = 2;
 const MAX_PIXEL_RATIO = 3;
 
@@ -338,6 +339,7 @@ export function startMascot(canvas: HTMLCanvasElement, signal: AbortSignal): boo
   let pointerAt = -Infinity;
 
   function target(): [number, number] {
+    if (clock < STILL_FADE_SECONDS) return [0, 0];
     if (clock - pointerAt < POINTER_IDLE_SECONDS) {
       return gazeToward(pointerX, pointerY, canvas.getBoundingClientRect());
     }

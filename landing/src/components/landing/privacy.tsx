@@ -83,6 +83,8 @@ const TALL: Scene = {
   ],
 };
 
+type Entrance = "static" | "waiting" | "drawn";
+
 function insideRoute(scene: Scene, place: Place) {
   const { x, y } = scene.app;
   if (scene.kind === "tall") return `M${x} ${y + 30}V${place.y - 12}q0 12 12 12H${place.x - 14}`;
@@ -128,8 +130,8 @@ function Drawing({ scene, focus }: { scene: Scene; focus: PrivacyArt | null }) {
       <text className="kk-map-place" x={scene.kind === "wide" ? 28 : 100} y={40}>
         Your machine
       </text>
-      {scene.outside.map((place) => (
-        <g key={place.id} className="kk-map-out" data-art={place.art}>
+      {scene.outside.map((place, index) => (
+        <g key={place.id} className="kk-map-out" data-art={place.art} data-order={index}>
           <path className="kk-map-route" d={outsideRoute(scene, place.gate)} pathLength={100} />
           <path className="kk-map-reach" d={outsideRoute(scene, place.gate)} pathLength={100} />
           <path className="kk-map-beyond" d={beyondRoute(scene, place)} />
@@ -150,8 +152,11 @@ function Drawing({ scene, focus }: { scene: Scene; focus: PrivacyArt | null }) {
         </g>
       ))}
       {scene.inside.map((place, index) => (
-        <g key={place.id} className="kk-map-in" data-place={place.id}>
+        <g key={place.id} className="kk-map-in" data-place={place.id} data-order={index}>
           <path className="kk-map-route" d={insideRoute(scene, place)} pathLength={100} />
+          {place.id === "text" && (
+            <path className="kk-map-reach" d={insideRoute(scene, place)} pathLength={100} />
+          )}
           <path
             className="kk-map-packet"
             d={insideRoute(scene, place)}
@@ -175,6 +180,7 @@ function Drawing({ scene, focus }: { scene: Scene; focus: PrivacyArt | null }) {
 export function Privacy() {
   const scene = useRef<HTMLDivElement>(null);
   const [live, setLive] = useState(false);
+  const [entrance, setEntrance] = useState<Entrance>("static");
   const [pinned, setPinned] = useState<PrivacyArt | null>(null);
   const [hovered, setHovered] = useState<PrivacyArt | null>(null);
   const focus = hovered ?? pinned;
@@ -187,9 +193,27 @@ export function Privacy() {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    const node = scene.current;
+    if (!node || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const { top, bottom } = node.getBoundingClientRect();
+    if (top < window.innerHeight && bottom > 0) return;
+    setEntrance("waiting");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        setEntrance("drawn");
+      },
+      { rootMargin: "-15% 0px -30% 0px" },
+    );
+    node.querySelectorAll(".kk-map-scene").forEach((drawing) => observer.observe(drawing));
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <section id="privacy" className="kk-section" aria-labelledby="privacy-title">
-      <div ref={scene} className="kk-container kk-map" data-live={live}>
+      <div ref={scene} className="kk-container kk-map" data-live={live} data-entrance={entrance}>
         <header>
           <h2 id="privacy-title">Your captures stay on your machine</h2>
           <a className="kk-link" href={LINKS.privacy}>

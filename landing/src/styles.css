@@ -162,7 +162,7 @@ kbd {
   }
 
   .kk-btn-primary:hover svg {
-    transform: translateX(3px);
+    transform: translateY(3px);
   }
 
   .kk-btn-ghost:hover {
@@ -244,6 +244,7 @@ kbd {
   font-size: 28px;
   font-weight: 600;
   letter-spacing: -0.02em;
+  transition: background-color 150ms ease;
 }
 
 .kk-brand .kk-mascot {
@@ -352,10 +353,6 @@ kbd {
   height: 100%;
 }
 
-.kk-mascot img {
-  border-radius: 22%;
-}
-
 .kk-mascot svg {
   fill: none;
   stroke: var(--heading);
@@ -363,16 +360,15 @@ kbd {
   stroke-linecap: round;
 }
 
-.kk-mascot::before,
-.kk-mascot img,
-.kk-mascot canvas,
-.kk-mascot svg {
-  transition: opacity 320ms var(--ease);
+.kk-mascot img {
+  transition: opacity 200ms linear 200ms;
 }
 
-.kk-mascot[data-live="false"]::before,
+.kk-mascot canvas {
+  transition: opacity 200ms linear;
+}
+
 .kk-mascot[data-live="false"] canvas,
-.kk-mascot[data-live="false"] svg,
 .kk-mascot[data-live="true"] img {
   opacity: 0;
 }
