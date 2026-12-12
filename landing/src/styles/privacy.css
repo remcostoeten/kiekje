@@ -146,7 +146,12 @@
   font: 400 14px / 1.6 var(--sans);
   text-align: left;
   cursor: pointer;
-  transition: background-color 150ms ease;
+  transition:
+    background-color 150ms ease,
+    transform 160ms var(--ease);
+}
+.kk-map-facts button:active {
+  transform: scale(0.98);
 }
 .kk-map-facts strong {
   color: var(--heading);

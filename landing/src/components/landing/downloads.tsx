@@ -23,7 +23,7 @@ export function Downloads({ release, arch, onArch }: Props) {
       <p className="kk-get-or" id="install-downloads">
         Or download the file for your system
       </p>
-      <ul className="kk-get-downloads" aria-labelledby="install-downloads">
+      <ul key={arch} className="kk-get-downloads" aria-labelledby="install-downloads">
         {DOWNLOADS.map((download) => {
           const link = findDownload(release, download, arch);
           if (!link) return null;

@@ -24,6 +24,7 @@ export function Hero({ release }: Props) {
   const bar = useRef<HTMLDivElement>(null);
   const time = useRef<HTMLSpanElement>(null);
   const play = useRef<HTMLButtonElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -45,7 +46,7 @@ export function Hero({ release }: Props) {
         !bar.current
       )
         return null;
-      if (!time.current || !play.current) return null;
+      if (!time.current || !play.current || !toggle.current) return null;
       if (!desktop.current || !shade.current || !fade.current) return null;
       const stop = startShowcase(canvas.current, {
         stage: stage.current,
@@ -56,6 +57,7 @@ export function Hero({ release }: Props) {
         bar: bar.current,
         time: time.current,
         play: play.current,
+        toggle: toggle.current,
       });
       setReady(true);
       return stop;
@@ -98,6 +100,18 @@ export function Hero({ release }: Props) {
           </svg>
           Play
         </button>
+        <button
+          ref={toggle}
+          type="button"
+          className="kk-toggle"
+          style={{ display: "none" }}
+          aria-label="Pause the demo"
+        >
+          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+            <path className="kk-toggle-pause" d="M3 2h3v10H3zM8 2h3v10H8z" fill="currentColor" />
+            <path className="kk-toggle-play" d="M3 1.5v11l9.5-5.5z" fill="currentColor" />
+          </svg>
+        </button>
       </div>
 
       <div className="kk-hero">
@@ -127,7 +141,7 @@ export function Hero({ release }: Props) {
         <div className="kk-actions">
           <a className="kk-btn kk-btn-primary" href="#install">
             Install
-            <Icon name="arrow" size={16} />
+            <Icon name="down" size={16} />
           </a>
           <a
             className="kk-btn kk-btn-ghost"

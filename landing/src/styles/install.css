@@ -26,24 +26,22 @@
   width: 480px;
   height: 320px;
   translate: -50% 0;
-  background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--accent) 16%, transparent),
-    transparent
-  );
+  background: radial-gradient(closest-side, var(--accent-strong), transparent);
+  opacity: 0.66;
   pointer-events: none;
 }
 .kk-get:has(.kk-copy[data-copied="true"])::after {
   animation: kk-get-flash 900ms var(--ease);
 }
 @keyframes kk-get-flash {
-  from {
-    opacity: 0.35;
-    scale: 0.9;
-  }
   22% {
     opacity: 1;
     scale: 1.35;
+  }
+}
+@keyframes kk-get-glow {
+  22% {
+    opacity: 1;
   }
 }
 .kk-get-inner {
@@ -56,7 +54,9 @@
   width: 76px;
   height: 76px;
   margin-bottom: 18px;
-  animation: kk-float 5600ms ease-in-out infinite;
+  animation:
+    kk-bob 2800ms ease-in-out infinite alternate,
+    kk-sway 2800ms ease-in-out -1400ms infinite alternate;
   animation-play-state: paused;
 }
 .kk-get[data-live="true"] .kk-get-icon {
@@ -76,19 +76,17 @@
 .kk-get:has(.kk-copy[data-copied="true"]) .kk-get-icon .kk-mascot {
   animation: kk-get-snap 520ms var(--ease);
 }
-@keyframes kk-float {
-  0%,
-  100% {
-    transform: translateY(0) rotate(0deg);
+@keyframes kk-bob {
+  to {
+    translate: 0 -6px;
   }
-  25% {
-    transform: translateY(-4px) rotate(-1.4deg);
+}
+@keyframes kk-sway {
+  from {
+    rotate: 1.4deg;
   }
-  50% {
-    transform: translateY(-6px) rotate(0deg);
-  }
-  75% {
-    transform: translateY(-3px) rotate(1.4deg);
+  to {
+    rotate: -1.4deg;
   }
 }
 @keyframes kk-get-snap {
@@ -195,7 +193,8 @@
 }
 .kk-get-name span,
 .kk-get-chip pre,
-.kk-get-note {
+.kk-get-note,
+.kk-get-downloads {
   animation: kk-get-swap 240ms var(--ease);
 }
 @keyframes kk-get-swap {
@@ -261,8 +260,6 @@
   color: #9a958a;
 }
 .kk-get-chip .kk-copy {
-  justify-content: center;
-  min-width: 84px;
   height: 32px;
   border-radius: 7px;
   font-size: 13px;
@@ -338,7 +335,11 @@
   cursor: pointer;
   transition:
     background-color 150ms ease,
-    color 150ms ease;
+    color 150ms ease,
+    transform 160ms var(--ease);
+}
+.kk-get-arch:active {
+  transform: scale(0.97);
 }
 .kk-get-arch:focus-visible {
   background: var(--wash-strong);
@@ -431,12 +432,17 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .kk-get-icon,
+  .kk-get:has(.kk-copy[data-copied="true"]) .kk-get-icon .kk-mascot {
+    animation: none;
+  }
   .kk-get-name span,
   .kk-get-chip pre,
   .kk-get-note,
-  .kk-get:has(.kk-copy[data-copied="true"])::after,
-  .kk-get:has(.kk-copy[data-copied="true"]) .kk-get-icon .kk-mascot {
-    animation: none;
+  .kk-get-downloads {
+    animation-name: kk-fade;
+  }
+  .kk-get:has(.kk-copy[data-copied="true"])::after {
+    animation-name: kk-get-glow;
   }
   .kk-get-marks[data-placed] .kk-get-pill {
     transition: none;

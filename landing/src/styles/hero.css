@@ -95,7 +95,7 @@
 }
 .kk-play {
   position: absolute;
-  left: 50%;
+  left: 82.5%;
   top: 50%;
   z-index: 2;
   transform: translate(-50%, -50%);
@@ -108,9 +108,51 @@
   color: var(--fg);
   font: 500 13px var(--sans);
   cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    scale 160ms var(--ease);
+}
+.kk-play:active {
+  scale: 0.97;
 }
 .kk-play:focus-visible {
   background: var(--raised-hi);
+}
+.kk-toggle {
+  position: absolute;
+  right: 10px;
+  bottom: 34px;
+  z-index: 2;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--stroke-hi);
+  border-radius: var(--radius);
+  background: rgb(17 17 17 / 0.8);
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    transform 160ms var(--ease);
+}
+.kk-toggle:active {
+  transform: scale(0.97);
+}
+.kk-toggle:focus-visible {
+  background: var(--raised-hi);
+  color: var(--heading);
+}
+.kk-toggle[data-playing="true"] .kk-toggle-play,
+.kk-toggle[data-playing="false"] .kk-toggle-pause {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .kk-toggle:hover {
+    background: var(--raised-hi);
+    color: var(--heading);
+  }
 }
 
 .kk-hero {
@@ -166,7 +208,11 @@
   font-size: 13px;
   transition:
     background-color 150ms ease,
-    color 150ms ease;
+    color 150ms ease,
+    scale 160ms var(--ease);
+}
+.kk-release:active {
+  scale: 0.97;
 }
 .kk-release > span:nth-child(2) {
   color: var(--heading);
@@ -426,6 +472,17 @@
     clip-path: inset(0);
   }
 }
+@media (prefers-reduced-motion: reduce) {
+  .kk-mark-word,
+  .kk-mark-box,
+  .kk-mark-handle,
+  .kk-mark-size {
+    animation: none;
+  }
+  .kk-mark-drag {
+    display: none;
+  }
+}
 .kk-noun {
   margin: 24px 0 0;
   color: var(--muted);
@@ -512,7 +569,9 @@
   display: inline-flex;
   flex: none;
   align-items: center;
+  justify-content: center;
   gap: 6px;
+  min-width: 84px;
   height: 30px;
   padding: 0 10px;
   border: 0;
@@ -587,6 +646,9 @@
   }
   .kk-scrim {
     display: none;
+  }
+  .kk-play {
+    left: 50%;
   }
   .kk-mark-frame {
     font-size: clamp(72px, 24vw, 120px);

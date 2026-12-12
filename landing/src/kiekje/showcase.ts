@@ -1525,6 +1525,7 @@ export function startShowcase(
     bar: HTMLElement;
     time: HTMLElement;
     play: HTMLElement;
+    toggle: HTMLElement;
   },
 ) {
   const ctx = canvas.getContext("2d")!;
@@ -1903,7 +1904,15 @@ export function startShowcase(
     avg = 0,
     lastTimeLabel = -1;
   const ring: number[] = [];
-  ui.play.style.display = reduced ? "flex" : "none";
+
+  function syncControls() {
+    const waiting = reduced && !once;
+    ui.play.style.display = waiting ? "flex" : "none";
+    ui.toggle.style.display = waiting ? "none" : "grid";
+    ui.toggle.dataset["playing"] = String(playing);
+    ui.toggle.setAttribute("aria-label", playing ? "Pause the demo" : "Play the demo");
+  }
+  syncControls();
 
   function draw() {
     render(ctx, t, false);
@@ -1942,7 +1951,7 @@ export function startShowcase(
         once = false;
         playing = false;
         t = FINAL_STILL;
-        ui.play.style.display = "flex";
+        syncControls();
       }
       if (t >= LOOP) {
         t -= LOOP;
@@ -1959,16 +1968,13 @@ export function startShowcase(
     if (!visible || e.ctrlKey || e.metaKey || e.altKey) return;
     const onPage = e.target === document.body || e.target === ui.stage;
     if (!onPage) return;
-    if (e.code === "Space") {
-      e.preventDefault();
-      playing = !playing;
-      last = 0;
-    } else if (e.key === "r" || e.key === "R") {
+    if (e.key === "r" || e.key === "R") {
       t = 0;
       longFrames = 0;
       frames = 0;
+      once = reduced;
       playing = true;
-      ui.play.style.display = "none";
+      syncControls();
       draw();
     } else if (dev && (e.key === "f" || e.key === "F")) {
       showDev = !showDev;
@@ -2003,7 +2009,13 @@ export function startShowcase(
     once = true;
     playing = true;
     last = 0;
-    ui.play.style.display = "none";
+    syncControls();
+    ui.toggle.focus({ preventScroll: true });
+  }
+  function onToggle() {
+    playing = !playing;
+    last = 0;
+    syncControls();
   }
   window.addEventListener("keydown", onKey);
   ui.stage.addEventListener("click", onClick);
@@ -2011,6 +2023,7 @@ export function startShowcase(
   ui.scrub.addEventListener("pointermove", onMove);
   ui.scrub.addEventListener("pointerup", onUp);
   ui.play.addEventListener("click", onPlay);
+  ui.toggle.addEventListener("click", onToggle);
 
   return () => {
     cancelAnimationFrame(raf);
@@ -2022,6 +2035,7 @@ export function startShowcase(
     ui.scrub.removeEventListener("pointermove", onMove);
     ui.scrub.removeEventListener("pointerup", onUp);
     ui.play.removeEventListener("click", onPlay);
+    ui.toggle.removeEventListener("click", onToggle);
   };
 }
 

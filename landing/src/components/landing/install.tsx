@@ -43,9 +43,9 @@ export function Install({ release }: Props) {
   const [active, setActive] = useState(INSTALL_METHODS[0]?.id ?? "");
   const section = useRef<HTMLElement>(null);
   const live = useInView(section);
-  const { box, action, rest, capture } = useCommandMorph(active);
-  const { list, pill } = useSlidingMark(active);
   const [arch, setArch] = useState<Arch>("x86");
+  const { box, action, rest, capture } = useCommandMorph(`${active} ${arch}`);
+  const { list, pill } = useSlidingMark(active);
   const tabs = useRef<Array<HTMLButtonElement | null>>([]);
   const method = INSTALL_METHODS.find((item) => item.id === active) ?? INSTALL_METHODS[0];
   const commands = method ? fillTemplate(method.commands, release.version, arch) : "";
@@ -54,6 +54,11 @@ export function Install({ release }: Props) {
     if (id === active) return;
     capture();
     setActive(id);
+  }
+
+  function switchArch(next: Arch) {
+    capture();
+    setArch(next);
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
@@ -146,7 +151,7 @@ export function Install({ release }: Props) {
         )}
 
         <div ref={rest} className="kk-get-rest">
-          <Downloads release={release} arch={arch} onArch={setArch} />
+          <Downloads release={release} arch={arch} onArch={switchArch} />
           <p className="kk-get-lead">
             Open Kiekje from your app menu and drag over the part you want. After that, press Print.
             <br />
