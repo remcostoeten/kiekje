@@ -123,6 +123,40 @@ pub struct Upload {
     pub enabled: bool,
     pub provider: String,
     pub expiry: Expiry,
+    pub after_capture: bool,
+    pub after_recording: bool,
+}
+
+impl Upload {
+    /// Whether a capture is uploaded as soon as it is saved or kept unsaved.
+    ///
+    /// Never without `enabled`, so turning uploads off stops every automatic upload too.
+    ///
+    /// # Examples
+    ///
+    /// ```ignore
+    /// if config.upload.uploads_captures() {
+    ///     upload_finished(&session, path, Finished::Capture);
+    /// }
+    /// ```
+    pub fn uploads_captures(&self) -> bool {
+        self.enabled && self.after_capture
+    }
+
+    /// Whether a finished recording or GIF is uploaded as soon as it is saved.
+    ///
+    /// Never without `enabled`, so turning uploads off stops every automatic upload too.
+    ///
+    /// # Examples
+    ///
+    /// ```ignore
+    /// if config.upload.uploads_recordings() {
+    ///     upload_finished(&session, path, Finished::Recording);
+    /// }
+    /// ```
+    pub fn uploads_recordings(&self) -> bool {
+        self.enabled && self.after_recording
+    }
 }
 
 impl Default for Upload {
@@ -131,6 +165,8 @@ impl Default for Upload {
             enabled: false,
             provider: upload::LITTERBOX.to_owned(),
             expiry: Expiry::default(),
+            after_capture: false,
+            after_recording: false,
         }
     }
 }
@@ -1200,6 +1236,55 @@ mod tests {
         assert_eq!(on.upload.provider, "mine");
         let newer = parse("[upload]\nhost = \"x\"", Path::new("config.toml")).unwrap();
         assert_eq!(newer.unknown_keys(), ["upload.host"]);
+    }
+
+    #[test]
+    fn uploads_nothing_on_its_own_unless_turned_on() {
+        let defaults = Config::default().upload;
+        assert!(!defaults.after_capture);
+        assert!(!defaults.after_recording);
+        let older = parse(
+            "version = 1\n[upload]\nenabled = true\nexpiry = \"12h\"",
+            Path::new("config.toml"),
+        )
+        .unwrap();
+        assert!(older.unknown_keys().is_empty());
+        assert!(!older.upload.uploads_captures());
+        assert!(!older.upload.uploads_recordings());
+        let on = parse(
+            "[upload]\nenabled = true\nafter_capture = true\nafter_recording = true",
+            Path::new("config.toml"),
+        )
+        .unwrap();
+        assert!(on.upload.uploads_captures());
+        assert!(on.upload.uploads_recordings());
+        let only_recordings = parse(
+            "[upload]\nenabled = true\nafter_recording = true",
+            Path::new("config.toml"),
+        )
+        .unwrap();
+        assert!(!only_recordings.upload.uploads_captures());
+        assert!(only_recordings.upload.uploads_recordings());
+    }
+
+    #[test]
+    fn never_uploads_on_its_own_while_uploads_are_off() {
+        let off = parse(
+            "[upload]\nenabled = false\nafter_capture = true\nafter_recording = true",
+            Path::new("config.toml"),
+        )
+        .unwrap();
+        assert!(off.upload.after_capture);
+        assert!(off.upload.after_recording);
+        assert!(!off.upload.uploads_captures());
+        assert!(!off.upload.uploads_recordings());
+        assert!(
+            parse(
+                "[upload]\nafter_capture = \"yes\"",
+                Path::new("config.toml")
+            )
+            .is_err()
+        );
     }
 
     #[test]

@@ -32,6 +32,7 @@ mod notice;
 mod panels;
 mod recording;
 mod save;
+mod share;
 mod shortcuts;
 mod startup;
 mod text;

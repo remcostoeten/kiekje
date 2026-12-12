@@ -10,7 +10,7 @@ description: What Kiekje sends over the network, which is nothing unless you ask
 | Feature | Setting | What is sent | To |
 | --- | --- | --- | --- |
 | Update check | `[general] check_for_updates`, or Check now on the About page | One request for the list of Kiekje releases, with a `kiekje/<version>` user agent and nothing about you or your captures. At most once a day | `api.github.com` |
-| Upload | `[upload] enabled`, then Upload and copy link in the gallery | The one file you picked, uploaded as `capture.<extension>` so the file name stays on your machine, plus the headers and fields of the uploader you chose | `litterbox.catbox.moe`, or the host in the `.sxcu` uploader you imported |
+| Upload | `[upload] enabled`, then Upload and copy link in the gallery, or `[upload] after_capture` and `after_recording` for every new capture, recording and GIF | The one file you picked, or each new one, uploaded as `capture.<extension>` so the file name stays on your machine, plus the headers and fields of the uploader you chose | `litterbox.catbox.moe`, or the host in the `.sxcu` uploader you imported |
 
 An uploaded file is public to anyone with the link. Litterbox deletes it after 1, 12, 24 or 72 hours and Kiekje can't delete it earlier. A host of your own keeps it as long as that host does.
 

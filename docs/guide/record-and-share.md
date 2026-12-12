@@ -87,7 +87,18 @@ provider = "litterbox"   # or the name of an uploader you imported
 expiry = "24h"           # Litterbox only: "1h", "12h", "24h" or "72h"
 ```
 
-What leaves your machine is the one file you picked, uploaded as `capture.<extension>`, so the file name stays local. The file streams from disk, so a large recording does not have to fit in memory. Anyone with the link can open the file. The [privacy page](/guide/privacy) lists every request Kiekje can make.
+**Upload each capture** and **Upload each recording**, under the same switch, send a file without a click. A capture goes up as soon as it is saved; with saving off (`[saving] enabled = false`) the unsaved copy goes up. A recording goes up when it is saved, and every GIF export goes up when it is done; a recording made as a GIF sends only the GIF. When the upload is done, the link replaces the image on the clipboard and a Link copied notification shows it, with Open for the link. A failed upload shows one notification and keeps the file. Both are off by default and do nothing while uploads are off.
+
+```toml
+[upload]
+enabled = true
+after_capture = true
+after_recording = true
+```
+
+Uploading right after a capture or recording is unverified on a real desktop and against a live host.
+
+What leaves your machine is the one file you picked, or with the switches above every new capture or recording, uploaded as `capture.<extension>`, so the file name stays local. The file streams from disk, so a large recording does not have to fit in memory. Anyone with the link can open the file. The [privacy page](/guide/privacy) lists every request Kiekje can make.
 
 ### Litterbox
 

@@ -64,6 +64,10 @@ pub(super) struct General {
     token: gtk::PasswordEntry,
     token_row: gtk::ListBoxRow,
     sharing_note: gtk::Label,
+    upload_captures: gtk::Switch,
+    upload_captures_row: gtk::ListBoxRow,
+    upload_recordings: gtk::Switch,
+    upload_recordings_row: gtk::ListBoxRow,
     saving_problem: gtk::Label,
     general_problem: gtk::Label,
 }
@@ -274,6 +278,18 @@ pub(super) fn append(pages: &Pages, model: &Model) -> Weak<General> {
         Some("Kept in your keyring and sent where the uploader file says {secret}."),
         Some(&token_controls),
     ));
+    let upload_captures = switch(model.upload.after_capture);
+    let upload_captures_row = sharing.add(row(
+        "Upload each capture",
+        Some("Uploads a capture as soon as it is saved and copies the link in place of the image."),
+        Some(&upload_captures),
+    ));
+    let upload_recordings = switch(model.upload.after_recording);
+    let upload_recordings_row = sharing.add(row(
+        "Upload each recording",
+        Some("Uploads a finished recording or GIF and copies the link."),
+        Some(&upload_recordings),
+    ));
     let sharing_note = note("");
     sharing_note.set_visible(false);
     sharing.footer(&sharing_note);
@@ -314,6 +330,10 @@ pub(super) fn append(pages: &Pages, model: &Model) -> Weak<General> {
         token,
         token_row,
         sharing_note,
+        upload_captures,
+        upload_captures_row,
+        upload_recordings,
+        upload_recordings_row,
         saving_problem,
         general_problem,
     });
@@ -539,6 +559,34 @@ fn connect(general: &Rc<General>, choose: &gtk::Button, changes: &Changes) {
             Box::new(move |config| config.upload.expiry = expiry),
         );
     });
+    let weak = Rc::downgrade(general);
+    let sender = changes.clone();
+    general.upload_captures.connect_active_notify(move |check| {
+        let on = check.is_active();
+        if weak.upgrade().is_none_or(|general| general.quiet.get()) {
+            return;
+        }
+        send(
+            &sender,
+            Page::General,
+            Box::new(move |config| config.upload.after_capture = on),
+        );
+    });
+    let weak = Rc::downgrade(general);
+    let sender = changes.clone();
+    general
+        .upload_recordings
+        .connect_active_notify(move |check| {
+            let on = check.is_active();
+            if weak.upgrade().is_none_or(|general| general.quiet.get()) {
+                return;
+            }
+            send(
+                &sender,
+                Page::General,
+                Box::new(move |config| config.upload.after_recording = on),
+            );
+        });
     let weak = Rc::downgrade(general);
     let sender = changes.clone();
     general.format.connect_selected_notify(move |dropdown| {
@@ -776,6 +824,9 @@ impl General {
         ));
         self.show_sharing(config.upload.enabled, &config.upload.provider);
         self.expiry.set_selected(expiry_index(config.upload.expiry));
+        self.upload_captures.set_active(config.upload.after_capture);
+        self.upload_recordings
+            .set_active(config.upload.after_recording);
         self.quiet.set(false);
     }
 
@@ -793,6 +844,8 @@ impl General {
         self.expiry_row.set_visible(litterbox);
         self.token_row.set_sensitive(enabled);
         self.token_row.set_visible(!litterbox);
+        self.upload_captures_row.set_sensitive(enabled);
+        self.upload_recordings_row.set_sensitive(enabled);
     }
 
     fn tell(&self, message: &str) {

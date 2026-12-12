@@ -1,3 +1,4 @@
+use std::path::PathBuf;
 use std::sync::Arc;
 use std::thread;
 
@@ -13,6 +14,21 @@ use crate::library::{self, NewCapture};
 use crate::notify::Notice;
 use crate::output::{self, Image};
 use crate::storage::{self, ImageFormat, Naming};
+
+pub(super) struct Stored {
+    pub(super) notice: Notice,
+    pub(super) file: Option<PathBuf>,
+}
+
+impl From<Notice> for Stored {
+    fn from(notice: Notice) -> Self {
+        let file = match &notice {
+            Notice::Saved { path, .. } => Some(path.clone()),
+            _ => None,
+        };
+        Self { notice, file }
+    }
+}
 
 pub(crate) fn store_at(
     image: Image,
@@ -88,7 +104,7 @@ pub(super) fn store(
     clipboard: Option<&Clipboard>,
     copied: bool,
     config: Option<config::Config>,
-) -> Notice {
+) -> Stored {
     let (width, height) = (image.width, image.height);
     let config = config.unwrap_or_else(config::load);
     let unsaved = filing.placement == Placement::Configured && !config.saving.enabled;
@@ -131,7 +147,7 @@ pub(super) fn store(
         Some(clipboard) if request.save && format == ImageFormat::Png => {
             let png = match encoded(ImageFormat::Png) {
                 Ok(bytes) => Arc::new(bytes),
-                Err(notice) => return notice,
+                Err(notice) => return notice.into(),
             };
             copied |= offer(clipboard, &png);
             Some(png)
@@ -152,30 +168,31 @@ pub(super) fn store(
             });
             match both {
                 Ok(bytes) => Some(Arc::new(bytes)),
-                Err(notice) => return notice,
+                Err(notice) => return notice.into(),
             }
         }
         Some(clipboard) => {
             match encoded_for_clipboard() {
                 Ok(bytes) => copied |= offer(clipboard, &Arc::new(bytes)),
-                Err(notice) => return notice,
+                Err(notice) => return notice.into(),
             }
             None
         }
         None if request.save => match encoded(format) {
             Ok(bytes) => Some(Arc::new(bytes)),
-            Err(notice) => return notice,
+            Err(notice) => return notice.into(),
         },
         None => None,
     };
     let Some(bytes) = file else {
-        return if copied {
+        let notice = if copied {
             Notice::Copied { width, height }
         } else {
             Notice::ClipboardFailed {
                 reason: "could not put the image on the clipboard".into(),
             }
         };
+        return notice.into();
     };
     let base = storage.filename.render(&Naming {
         mode: request.mode,
@@ -211,7 +228,7 @@ struct Target {
     annotated: bool,
 }
 
-fn write_file(bytes: &[u8], target: Target, copied: bool) -> Notice {
+fn write_file(bytes: &[u8], target: Target, copied: bool) -> Stored {
     let Target {
         folder,
         base,
@@ -224,26 +241,33 @@ fn write_file(bytes: &[u8], target: Target, copied: bool) -> Notice {
     } = target;
     let saved = storage::save(bytes, &folder, &base, format);
     if unsaved {
-        match saved {
+        let file = match saved {
             Ok(path) => {
                 info!("kept {} as unsaved", path.display());
-                if !record(&path, mode, (width, height), bytes.len(), true, annotated)
-                    && let Err(error) = std::fs::remove_file(&path)
-                {
-                    error!("could not remove the untracked {}: {error}", path.display());
+                if record(&path, mode, (width, height), bytes.len(), true, annotated) {
+                    Some(path)
+                } else {
+                    if let Err(error) = std::fs::remove_file(&path) {
+                        error!("could not remove the untracked {}: {error}", path.display());
+                    }
+                    None
                 }
             }
-            Err(error) => warn!("the unsaved capture was not kept: {error}"),
-        }
-        return if copied {
+            Err(error) => {
+                warn!("the unsaved capture was not kept: {error}");
+                None
+            }
+        };
+        let notice = if copied {
             Notice::Copied { width, height }
         } else {
             Notice::ClipboardFailed {
                 reason: "could not put the image on the clipboard, and saving is off".into(),
             }
         };
+        return Stored { notice, file };
     }
-    match saved {
+    let notice = match saved {
         Ok(path) => {
             info!("saved {}", path.display());
             record(&path, mode, (width, height), bytes.len(), false, annotated);
@@ -261,5 +285,6 @@ fn write_file(bytes: &[u8], target: Target, copied: bool) -> Notice {
                 copied,
             }
         }
-    }
+    };
+    notice.into()
 }

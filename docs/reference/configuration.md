@@ -68,6 +68,8 @@ turn_right = "."
 enabled = false
 provider = "litterbox"
 expiry = "24h"
+after_capture = false
+after_recording = false
 
 [recording]
 system_audio = true
@@ -192,6 +194,8 @@ One key per drawing action, pressed without modifiers. A letter, a digit or punc
 | `enabled` | `false` | Turn on Upload and copy link in the gallery |
 | `provider` | `"litterbox"` | Where uploads go: `"litterbox"`, or the name of an uploader in `~/.config/kiekje/uploaders`. See [upload links](/guide/record-and-share#upload-links) |
 | `expiry` | `"24h"` | How long a Litterbox link lives: `"1h"`, `"12h"`, `"24h"` or `"72h"` |
+| `after_capture` | `false` | Upload each capture as soon as it is saved, or kept unsaved with `[saving] enabled = false`, and copy the link in place of the image. Only with `enabled` on |
+| `after_recording` | `false` | Upload each finished recording and each GIF export, and copy the link. A recording made as a GIF uploads the GIF only. Only with `enabled` on |
 
 ## `[recording]`
 
