@@ -1,4 +1,4 @@
-use super::document::{Area, Point, Shape, Stroke};
+use super::document::{Area, Point, Restyle, Shape, Stroke};
 use super::render;
 
 const ROTATE_REACH: f64 = 24.0;
@@ -636,6 +636,23 @@ impl Shape {
         }
         shape
     }
+
+    /// Returns a copy that takes only the `change` part of `style` and keeps the rest of its own.
+    ///
+    /// Markers only take a colour change. Pixelated areas come back unchanged.
+    ///
+    /// # Examples
+    ///
+    /// ```ignore
+    /// let wider = shape.restyled_part(editor.stroke(), Restyle::Size);
+    /// ```
+    pub fn restyled_part(&self, style: Stroke, change: Restyle) -> Self {
+        match self.stroke() {
+            Some(own) => self.restyled(own.with(style, change)),
+            None if change == Restyle::Color => self.restyled(style),
+            None => self.clone(),
+        }
+    }
 }
 
 fn segment_distance(point: Point, start: Point, end: Point) -> f64 {
@@ -903,6 +920,44 @@ mod tests {
             ..STROKE
         };
         assert!(stamp_size(thick) > stamp_size(thin));
+    }
+
+    #[test]
+    fn restyles_one_part_and_keeps_the_others() {
+        let style = Stroke {
+            color: Color::Red,
+            width: 9.0,
+            opacity: 0.5,
+        };
+        assert_eq!(
+            rectangle().restyled_part(style, Restyle::Size),
+            Shape::Rectangle {
+                area: area(10.0, 10.0, 100.0, 50.0),
+                stroke: Stroke {
+                    width: 9.0,
+                    ..STROKE
+                }
+            }
+        );
+        assert_eq!(
+            rectangle().restyled_part(style, Restyle::Color).stroke(),
+            Some(Stroke {
+                color: Color::Red,
+                ..STROKE
+            })
+        );
+        let marker = Shape::Highlight {
+            area: area(0.0, 0.0, 1.0, 1.0),
+            color: Color::Yellow,
+        };
+        assert_eq!(marker.restyled_part(style, Restyle::Size), marker);
+        assert_eq!(
+            marker.restyled_part(style, Restyle::Color),
+            Shape::Highlight {
+                area: area(0.0, 0.0, 1.0, 1.0),
+                color: Color::Red
+            }
+        );
     }
 
     #[test]

@@ -35,8 +35,8 @@ use crate::storage::Naming;
 use crate::{storage, ui};
 use canvas::View;
 use document::{
-    Area, DEFAULT_EMOJI, Document, Edit, MAX_SIZE_PX, MIN_OPACITY, MIN_SIZE_PX, Point, Shape,
-    Stroke,
+    Area, DEFAULT_EMOJI, Document, Edit, MAX_SIZE_PX, MIN_OPACITY, MIN_SIZE_PX, Point, Restyle,
+    Shape, Stroke,
 };
 use pixels::{LoadError, Picture};
 use render::Layers;
@@ -412,11 +412,14 @@ impl Editor {
         text::attach(&editor);
         menu::attach(&editor);
         wheel::attach(&editor);
-        for adjustment in [&editor.size, &editor.opacity] {
+        for (adjustment, change) in [
+            (&editor.size, Restyle::Size),
+            (&editor.opacity, Restyle::Opacity),
+        ] {
             let target = Rc::downgrade(&editor);
             adjustment.connect_value_changed(move |_| {
                 if let Some(editor) = target.upgrade() {
-                    editor.restyle();
+                    editor.restyle(change);
                     editor.remember();
                 }
             });

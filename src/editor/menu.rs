@@ -3,9 +3,8 @@ use std::rc::Rc;
 use gtk::prelude::*;
 use gtk::{gdk, glib};
 
-use super::Editor;
-use super::document::Tool;
-use super::keys::{DrawAction, DrawKey};
+use super::document::{Shape, Tool};
+use super::{Editor, toolbar};
 
 pub(super) enum Menu {
     Popover(gtk::Popover),
@@ -14,7 +13,6 @@ pub(super) enum Menu {
 
 #[derive(Clone, Copy)]
 enum Item {
-    Draw(DrawAction),
     Undo,
     Redo,
     Delete,
@@ -81,9 +79,7 @@ impl Editor {
                 layer.put(&list, origin.x + x.min(room_x), origin.y + y.min(room_y));
                 self.menu
                     .replace(Some(Menu::Placed(layer.clone(), list.clone())));
-                if let Some(first) = list.first_child() {
-                    first.grab_focus();
-                }
+                focus_start(&list);
             }
             None => {
                 let popover = gtk::Popover::builder()
@@ -107,6 +103,8 @@ impl Editor {
                     glib::idle_add_local_once(move || owned.unparent());
                 });
                 popover.popup();
+                let shown = list.clone();
+                glib::idle_add_local_once(move || focus_start(&shown));
                 self.menu.replace(Some(Menu::Popover(popover)));
             }
         }
@@ -143,28 +141,7 @@ impl Editor {
         if self.is_inline() {
             list.add_css_class("panel");
         }
-        for tool in Tool::ALL {
-            let (label, key) = match tool {
-                Tool::Crop if self.is_inline() => ("Region", "S".to_owned()),
-                _ => (
-                    tool.label(),
-                    key_text(self.keys.get(DrawAction::Tool(tool))),
-                ),
-            };
-            let entry = self.menu_entry(label, &key, Item::Draw(DrawAction::Tool(tool)));
-            if tool == self.tool.get() {
-                entry.add_css_class("current");
-            }
-            list.append(&entry);
-        }
-        list.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
-        for action in [DrawAction::Smaller, DrawAction::Larger] {
-            list.append(&self.menu_entry(
-                action.label(),
-                &key_text(self.keys.get(action)),
-                Item::Draw(action),
-            ));
-        }
+        list.append(&toolbar::menu_styles(self, self.styles_text()));
         list.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
         let document = self.document.borrow();
         let undo = self.menu_entry("Undo", "Ctrl+Z", Item::Undo);
@@ -207,7 +184,6 @@ impl Editor {
             if let Some(editor) = target.upgrade() {
                 editor.close_menu();
                 match item {
-                    Item::Draw(action) => editor.run(action),
                     Item::Undo => editor.undo(),
                     Item::Redo => editor.redo(),
                     Item::Delete => {
@@ -218,11 +194,42 @@ impl Editor {
         });
         button
     }
+
+    fn styles_text(&self) -> bool {
+        let selection = self.selection();
+        if selection.is_empty() {
+            return self.tool.get() == Tool::Text;
+        }
+        let document = self.document.borrow();
+        selection
+            .iter()
+            .all(|index| matches!(document.shapes().get(*index), Some(Shape::Text { .. })))
+    }
 }
 
-fn key_text(key: DrawKey) -> String {
-    match key {
-        DrawKey::Key(_) => key.label(),
-        DrawKey::Off => String::new(),
+fn focus_start(list: &gtk::Box) {
+    let active = list
+        .first_child()
+        .and_then(|section| section.first_child())
+        .and_then(|colors| {
+            let mut child = colors.first_child();
+            while let Some(current) = child {
+                if current
+                    .downcast_ref::<gtk::ToggleButton>()
+                    .is_some_and(gtk::ToggleButton::is_active)
+                {
+                    return Some(current);
+                }
+                child = current.next_sibling();
+            }
+            None
+        });
+    match active {
+        Some(swatch) => {
+            swatch.grab_focus();
+        }
+        None => {
+            list.child_focus(gtk::DirectionType::TabForward);
+        }
     }
 }

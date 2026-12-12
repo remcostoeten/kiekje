@@ -75,7 +75,7 @@ Linux Mint 22 shares Ubuntu 24.04's GTK 4.14 and behaves the same, but is not in
 | Tools | Select, box, ellipse, arrow, line, pen, marker, numbered steps, text, check, cross, emoji, pixelate, crop | Lab tested on sway. Emoji search, turning a shape and multi-selection were tried on Plasma 6 for 0.1.0-alpha.8, stamp drawing in a headless render |
 | Styling | 7 colours, size 1 to 24 px, opacity 10 to 100%, remembered between editors | Lab tested on sway |
 | Edit shapes | Move, resize, nudge, restyle and delete placed shapes | Lab tested on sway |
-| Right-click menu | Every tool, line size, undo, redo and delete | Lab tested on sway |
+| Right-click menu | Colour palette, stroke width or font size, undo, redo and delete | Lab tested on sway; the style menu is lab tested on Xvfb |
 | Rebindable keys | Every tool and thinner or thicker lines | Lab tested on sway |
 | Undo and redo | Every change is one undoable step | Unit tested |
 | Non-destructive | Saving an edit writes a new `-edited` file; the original stays | Lab tested on sway |

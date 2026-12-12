@@ -4,7 +4,7 @@ use gtk::prelude::*;
 use super::Editor;
 use super::TURN_STEP_DEGREES;
 use super::canvas::View;
-use super::document::{Area, Color, Edit, Point, Shape, Tool};
+use super::document::{Area, Color, Edit, Point, Restyle, Shape, Tool};
 use super::shapes::Handle;
 
 const REACH: f64 = 8.0;
@@ -381,7 +381,7 @@ impl Editor {
     }
 
     /// Every selected shape index, lowest first.
-    fn selection(&self) -> Vec<usize> {
+    pub(super) fn selection(&self) -> Vec<usize> {
         let mut all: Vec<usize> = self.also_selected.borrow().clone();
         all.extend(self.selected.get());
         all.sort_unstable();
@@ -570,7 +570,7 @@ impl Editor {
         self.replace_selected(|shape| shape.moved(dx, dy))
     }
 
-    pub(super) fn restyle(&self) {
+    pub(super) fn restyle(&self, change: Restyle) {
         if self.adopting.get() {
             return;
         }
@@ -579,13 +579,13 @@ impl Editor {
         };
         let stroke = self.stroke();
         if !self.also_selected.borrow().is_empty() {
-            self.replace_selected(|shape| shape.restyled(stroke));
+            self.replace_selected(|shape| shape.restyled_part(stroke, change));
             return;
         }
         let Some(before) = self.document.borrow().shapes().get(index).cloned() else {
             return;
         };
-        let after = before.restyled(stroke);
+        let after = before.restyled_part(stroke, change);
         if after == before {
             return;
         }
@@ -596,7 +596,7 @@ impl Editor {
             .filter(|moving| moving.index == index)
         {
             moving.original = after.clone();
-            moving.preview = moving.preview.restyled(stroke);
+            moving.preview = moving.preview.restyled_part(stroke, change);
         }
         self.document.borrow_mut().restyle(index, after);
         self.edited();
