@@ -32,8 +32,20 @@ Releases are pre-release alphas from GitHub Releases. The release workflow runs 
    ```
 
    Without the file, the tag's annotation becomes the body.
-3. Set the version in `docs/branding/social-preview/social-preview.html` and run `python3 docs/branding/social-preview/render.py`. After the release, upload the new `social-preview.png` under the repository's Settings, Social preview; GitHub has no API for it.
-4. Merge, then tag and push:
+3. Add a `<release>` entry at the top of `<releases>` in `packaging/flatpak/dev.remcostoeten.Kiekje.metainfo.xml`. Use the version and date of the release notes, `type="development"` for an alpha, a link to the GitHub release and one or two sentences on what changed for the user:
+
+   ```xml
+   <release version="0.1.0-alpha.7" date="2026-10-22" type="development">
+     <url type="details">https://github.com/remcostoeten/kiekje/releases/tag/v0.1.0-alpha.7</url>
+     <description>
+       <p>Adds check, cross and emoji stamps to the editor.</p>
+     </description>
+   </release>
+   ```
+
+   When a release changes the windows in the screenshots, replace the images and point their URLs at a tag or commit that contains them. Then run `appstreamcli validate packaging/flatpak/dev.remcostoeten.Kiekje.metainfo.xml`.
+4. Set the version in `docs/branding/social-preview/social-preview.html` and run `python3 docs/branding/social-preview/render.py`. After the release, upload the new `social-preview.png` under the repository's Settings, Social preview; GitHub has no API for it.
+5. Merge, then tag and push:
 
    ```bash
    git tag -a v0.1.0-alpha.7 -m "kiekje 0.1.0-alpha.7"
