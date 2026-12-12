@@ -5,6 +5,7 @@ use std::path::PathBuf;
 pub use fdo::FdoNotifier;
 
 use crate::capture::{BackendKind, Skipped};
+use crate::storage::last_miss::MissReason;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Notice {
@@ -31,6 +32,9 @@ pub enum Notice {
     },
     ClipboardFailed {
         reason: String,
+    },
+    GalleryMissed {
+        reason: MissReason,
     },
     UpdateAvailable {
         version: String,
@@ -151,6 +155,7 @@ impl Notice {
             | Self::CaptureFailed { .. }
             | Self::CaptureFellBack { .. }
             | Self::ClipboardFailed { .. }
+            | Self::GalleryMissed { .. }
             | Self::MonitorLost
             | Self::RecordingStarted
             | Self::RecordingFailed { .. }
@@ -246,6 +251,18 @@ impl Notice {
                 image: None,
                 actions: Vec::new(),
                 urgency: Urgency::Critical,
+            },
+            Self::GalleryMissed { reason } => Content {
+                summary: "Capture not in the gallery",
+                body: escape(&format!(
+                    "The capture worked, but the gallery does not list it. {}\nTo fix it, {}.",
+                    reason.explanation(),
+                    reason.fix()
+                )),
+                icon: "dialog-warning",
+                image: None,
+                actions: Vec::new(),
+                urgency: Urgency::Normal,
             },
             Self::UpdateAvailable { version, url } => Content {
                 summary: "Kiekje update available",
@@ -570,6 +587,21 @@ mod tests {
             content.body,
             "The capture worked through wlr-screencopy. ext-image-copy-capture failed: Wayland error: &lt;x&gt;."
         );
+    }
+
+    #[test]
+    fn says_a_capture_missed_the_gallery_why_and_how_to_import_it() {
+        let notice = Notice::GalleryMissed {
+            reason: MissReason::Newer,
+        };
+        let content = notice.content();
+        assert_eq!(content.summary, "Capture not in the gallery");
+        assert_eq!(
+            content.body,
+            "The capture worked, but the gallery does not list it. A newer Kiekje wrote the library, so this build can't add to it.\nTo fix it, install the Kiekje build that wrote the library or a newer one, then run kiekje import."
+        );
+        assert_eq!(content.urgency, Urgency::Normal);
+        assert_eq!(notice.target(), None);
     }
 
     #[test]

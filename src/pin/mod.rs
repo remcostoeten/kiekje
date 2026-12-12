@@ -12,7 +12,7 @@ use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
 use crate::capture::monitors::{gdk_monitors, monitor_info};
 use crate::capture::{CaptureMode, LogicalRect, PixelFormat};
 use crate::config;
-use crate::library::{self, Library, NewCapture};
+use crate::library::{self, NewCapture};
 use crate::output::{self, Image};
 use crate::overlay;
 use crate::storage::{self, ImageFormat, Naming};
@@ -756,8 +756,7 @@ fn write(texture: &gdk::Texture, path: &Path) -> std::io::Result<PathBuf> {
         unsaved: false,
         annotated: false,
     };
-    if let Err(error) = Library::open(&library::path()).and_then(|library| library.insert(&capture))
-    {
+    if let Err(error) = library::file(&saved, |library| library.insert(&capture)) {
         warn!("the pin is saved but not in the library: {error}");
     }
     Ok(saved)

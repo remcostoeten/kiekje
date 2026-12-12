@@ -21,6 +21,7 @@ use crate::shortcuts::hyprland;
 use crate::storage::{
     self,
     last_fallback::{self, LastFallback},
+    last_miss::{self, LastMiss},
 };
 use crate::style::{Style, pad};
 use crate::ui::fonts::{self, FontError};
@@ -95,6 +96,7 @@ struct Report {
     kwin_present: bool,
     kwin_access: Option<KwinAccess>,
     last_fallback: Option<LastFallback>,
+    last_miss: Option<LastMiss>,
     window_snap: Option<WindowSourceKind>,
     config_path: PathBuf,
     config: Result<Option<Config>, config::ConfigError>,
@@ -217,6 +219,7 @@ fn collect() -> Report {
         kwin_present: environment.has_kwin(),
         kwin_access: environment.has_kwin().then(kwin_access),
         last_fallback: last_fallback::load(),
+        last_miss: last_miss::load(),
         window_snap: windows::choose(windows::hyprland::socket_path().is_some(), &environment),
         config,
         config_path,
@@ -518,6 +521,7 @@ fn problems(report: &Report) -> Vec<Problem> {
         Some(KwinAccess::Ready) | None => {}
     }
     found.extend(fallback_problems(report));
+    found.extend(miss_problem(report));
     match report.hyprland {
         Some(HyprlandBinds::NotWritten) => found.push(Problem {
             severity: Severity::Warning,
@@ -615,6 +619,22 @@ fn fallback_problems(report: &Report) -> Vec<Problem> {
             fix: failed.kind.fix().map(str::to_owned),
         })
         .collect()
+}
+
+fn miss_problem(report: &Report) -> Option<Problem> {
+    let miss = report.last_miss.as_ref()?;
+    let when = gtk::glib::DateTime::from_unix_local(miss.unix_seconds)
+        .and_then(|time| time.format("%Y-%m-%d %H:%M"))
+        .map_or_else(|_| "lately".to_owned(), |time| format!("on {time}"));
+    let missed = match miss.missed {
+        0 | 1 => format!("A capture saved {when} is not in the gallery"),
+        count => format!("{count} captures are not in the gallery, the last saved {when}"),
+    };
+    Some(Problem {
+        severity: Severity::Warning,
+        message: format!("{missed} ({}): {}", storage::tilde(&miss.path), miss.detail),
+        fix: Some(miss.reason.fix().to_owned()),
+    })
 }
 
 fn tray_fix(report: &Report) -> &'static str {
@@ -870,6 +890,7 @@ mod tests {
             kwin_present: true,
             kwin_access: Some(KwinAccess::Ready),
             last_fallback: None,
+            last_miss: None,
             window_snap: Some(WindowSourceKind::Kwin),
             config_path: PathBuf::from("/etc/kiekje/config.toml"),
             config: Ok(None),
@@ -1047,6 +1068,44 @@ mod tests {
         )];
         gnome.last_fallback = Some(refused_by_kwin());
         assert!(render(&gnome, &PLAIN).contains("No problems found."));
+    }
+
+    #[test]
+    fn shows_how_many_captures_missed_the_gallery_and_how_to_import_them() {
+        let mut missed = report();
+        missed.last_miss = Some(LastMiss {
+            unix_seconds: 1_796_000_000,
+            reason: last_miss::MissReason::Newer,
+            detail: "the library was written by a newer build (schema 9, this build reads up to 4)"
+                .into(),
+            path: PathBuf::from("/shots/kiekje-region.png"),
+            missed: 109,
+        });
+        let text = render(&missed, &PLAIN);
+        let time = gtk::glib::DateTime::from_unix_local(1_796_000_000)
+            .and_then(|time| time.format("%Y-%m-%d %H:%M"))
+            .unwrap();
+        assert!(text.contains(&format!(
+            "! 109 captures are not in the gallery, the last saved on {time} (/shots/kiekje-region.png): the library was written by a newer build (schema 9, this build reads up to 4)\n    install the Kiekje build that wrote the library or a newer one, then run kiekje import\n"
+        )));
+    }
+
+    #[test]
+    fn names_a_single_capture_that_missed_the_gallery() {
+        let mut missed = report();
+        missed.last_miss = Some(LastMiss {
+            unix_seconds: 1_796_000_000,
+            reason: last_miss::MissReason::WriteFailed,
+            detail: "library database: disk I/O error".into(),
+            path: PathBuf::from("/shots/a.png"),
+            missed: 1,
+        });
+        let text = render(&missed, &PLAIN);
+        assert!(text.contains("! A capture saved on "));
+        assert!(
+            text.contains("is not in the gallery (/shots/a.png): library database: disk I/O error")
+        );
+        assert!(text.contains("run kiekje import to add the missed files"));
     }
 
     #[test]

@@ -9,7 +9,7 @@ description: Every kiekje command, capture mode and flag.
 kiekje <command> [...flags]
 ```
 
-One instance runs at a time. Every command below talks to the running daemon over D-Bus and starts one when none is running, except `doctor`, `windows`, `upload` and `capture --output`, which run in the calling process. `kiekje help` prints the overview, `kiekje capture --help` the capture modes and flags.
+One instance runs at a time. Every command below talks to the running daemon over D-Bus and starts one when none is running, except `doctor`, `import`, `windows`, `upload` and `capture --output`, which run in the calling process. `kiekje help` prints the overview, `kiekje capture --help` the capture modes and flags.
 
 ## Capture
 
@@ -75,6 +75,7 @@ kiekje capture fullscreen --output detail.png --crop 0,0,800,600   # the top-lef
 | Command | What it does |
 | --- | --- |
 | `kiekje doctor` | Report what this session supports and how to fix the rest |
+| `kiekje import` | Add the images and recordings in the capture folder and `~/Videos/Kiekje` that the gallery does not list, and print how many were added. Adds nothing when a newer build wrote the library |
 | `kiekje windows` | List the open windows on this desktop, topmost first: id, size and position, application and title, separated by tabs. Plasma only |
 | `kiekje upload list` | List the upload providers, the chosen one marked with `*`, each with its host |
 | `kiekje upload import <file> [name]` | Add a ShareX `.sxcu` uploader and move its token to the keyring. See [upload links](/guide/record-and-share#upload-links) |

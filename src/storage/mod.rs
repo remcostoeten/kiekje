@@ -1,6 +1,7 @@
 pub mod autostart;
 pub mod format;
 pub mod last_fallback;
+pub mod last_miss;
 pub mod last_region;
 pub mod template;
 

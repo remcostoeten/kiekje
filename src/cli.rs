@@ -30,6 +30,8 @@ pub enum CliError {
     PinArguments,
     #[error("record takes nothing, pause or resume, not `{0}`")]
     RecordArguments(String),
+    #[error("import takes nothing, not `{0}`")]
+    ImportArguments(String),
     #[error("could not resolve `{path}`: {source}")]
     Resolve { path: String, source: io::Error },
     #[error("`{0}` is not a file")]
@@ -249,6 +251,20 @@ pub fn parse_record(arguments: &[String]) -> Result<RecordCommand, CliError> {
         [action] if action == "pause" => Ok(RecordCommand::Pause),
         [action] if action == "resume" => Ok(RecordCommand::Resume),
         _ => Err(CliError::RecordArguments(arguments.join(" "))),
+    }
+}
+
+/// Checks that nothing follows `kiekje import`.
+///
+/// # Examples
+///
+/// ```ignore
+/// parse_import(&[])?;
+/// ```
+pub fn parse_import(arguments: &[String]) -> Result<(), CliError> {
+    match arguments {
+        [] => Ok(()),
+        _ => Err(CliError::ImportArguments(arguments.join(" "))),
     }
 }
 
@@ -501,6 +517,15 @@ mod tests {
         assert!(matches!(
             record(&["pause", "resume"]),
             Err(CliError::RecordArguments(value)) if value == "pause resume"
+        ));
+    }
+
+    #[test]
+    fn takes_no_arguments_for_an_import() {
+        assert!(parse_import(&[]).is_ok());
+        assert!(matches!(
+            parse_import(&["--all".into()]),
+            Err(CliError::ImportArguments(value)) if value == "--all"
         ));
     }
 

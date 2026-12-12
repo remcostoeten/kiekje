@@ -37,7 +37,8 @@ use gtk::glib;
 use app::Command;
 use backends::windows;
 use cli::{
-    CaptureCommand, check_available, is_help_request, parse_capture, parse_pin, parse_record,
+    CaptureCommand, check_available, is_help_request, parse_capture, parse_import, parse_pin,
+    parse_record,
 };
 use help::Topic;
 
@@ -111,6 +112,26 @@ fn main() -> glib::ExitCode {
             doctor::run();
             glib::ExitCode::SUCCESS
         }
+        Some("import") if is_help_request(&arguments[1..]) => {
+            help::print(Topic::Overview);
+            glib::ExitCode::SUCCESS
+        }
+        Some("import") => match parse_import(&arguments[1..]) {
+            Ok(()) => match library::import::run() {
+                Ok(imported) => {
+                    println!("kiekje: {}", imported.summary());
+                    glib::ExitCode::SUCCESS
+                }
+                Err(error) => {
+                    eprintln!("kiekje: {error}");
+                    glib::ExitCode::FAILURE
+                }
+            },
+            Err(message) => {
+                help::print_error(&message.to_string(), Topic::Overview);
+                glib::ExitCode::FAILURE
+            }
+        },
         Some("windows") => match headless::windows() {
             Ok(windows) => {
                 for window in windows {

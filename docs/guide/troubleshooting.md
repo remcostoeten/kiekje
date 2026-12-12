@@ -45,6 +45,8 @@ It prints one line per capability, then every problem with its fix. Nothing is d
 
 **`config: invalid`.** Defaults apply until the file is fixed. The message names the token or key the parser rejected. Delete the file to start over; Kiekje writes a fresh default.
 
+**`captures are not in the gallery`.** A capture was saved but the library could not list it. Doctor names the last file, the reason and the fix. When a newer build wrote the library, install that build or a newer one first; an older build refuses to change the library. Then run `kiekje import` or pick **Import from folders** in the gallery to add the missed files. The entry clears once an import has run.
+
 **`fonts: missing, system font used`.** The UI falls back to the system font. Packages install the fonts to `/usr/share/kiekje/fonts`; a source build finds them in the repository.
 
 ## Other problems

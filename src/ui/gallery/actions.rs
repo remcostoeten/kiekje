@@ -14,7 +14,7 @@ use crate::storage;
 use crate::ui::files;
 use crate::upload;
 
-const GROUP: &str = "gallery";
+pub(super) const GROUP: &str = "gallery";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum FileAction {
@@ -121,6 +121,14 @@ pub(super) fn install(window: &gtk::Window, gallery: &Rc<Gallery>) {
         });
         group.add_action(&simple);
     }
+    let import = gio::SimpleAction::new(super::import::ACTION, None);
+    let target = Rc::downgrade(gallery);
+    import.connect_activate(move |action, _| {
+        if let Some(gallery) = target.upgrade() {
+            gallery.import(action);
+        }
+    });
+    group.add_action(&import);
     window.insert_action_group(GROUP, Some(&group));
     let _ = gallery.actions.set(group);
     let selected = Rc::downgrade(gallery);
