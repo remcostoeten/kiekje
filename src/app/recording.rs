@@ -17,6 +17,7 @@ use crate::notify::Notice;
 use crate::overlay;
 use crate::record::{self};
 use crate::shortcuts::ShortcutHost;
+use crate::ui::files;
 use crate::{config, sound};
 
 const RECORDING_COUNTDOWN_SECONDS: u32 = 3;
@@ -174,6 +175,7 @@ fn recording_event(session: &Rc<Session>, event: record::Event) {
             info!("recording saved to {}", path.display());
             end_recording(session);
             add_recording(session, path.clone());
+            open_in_browser(path.clone());
             if session.recorder.gif_after.replace(false) {
                 start_gif_export(session, path.clone());
             }
@@ -183,6 +185,7 @@ fn recording_event(session: &Rc<Session>, event: record::Event) {
             warn!("recording ended early: {error}; kept {}", path.display());
             end_recording(session);
             add_recording(session, path.clone());
+            open_in_browser(path.clone());
             Notice::RecordingPartial {
                 path,
                 reason: error.to_string(),
@@ -345,6 +348,16 @@ fn add_recording(session: &Rc<Session>, path: std::path::PathBuf) {
     });
 }
 
+fn open_in_browser(path: std::path::PathBuf) {
+    glib::spawn_future_local(async move {
+        let Ok(target) = gio::spawn_blocking(|| config::load().recording.open_after).await else {
+            error!("the config worker stopped");
+            return;
+        };
+        files::open_in(path, target).await;
+    });
+}
+
 fn export_and_list(video: &std::path::Path) -> Result<record::Exported, record::RecordError> {
     let gif = record::export_gif(video)?;
     if let Err(error) = list_media(gif.path.clone(), gif.width, gif.height) {
@@ -355,6 +368,7 @@ fn export_and_list(video: &std::path::Path) -> Result<record::Exported, record::
 
 fn announce_gif_saved(session: &Rc<Session>, source_name: &str, gif: record::Exported) {
     info!("GIF saved to {}", gif.path.display());
+    open_in_browser(gif.path.clone());
     let gif_name = file_name(&gif.path);
     with_gallery(session, |gallery| {
         gallery.say(&format!("Saved {gif_name} next to {source_name}"), false);

@@ -73,6 +73,7 @@ expiry = "24h"
 system_audio = true
 microphone = false
 format = "webm"
+open_after = "off"
 
 [text]
 languages = ["eng"]
@@ -199,6 +200,7 @@ One key per drawing action, pressed without modifiers. A letter, a digit or punc
 | `system_audio` | `true` | Record what plays on the default output |
 | `microphone` | `false` | Record the default input. With `system_audio` on, both are mixed into one track |
 | `format` | `"webm"` | `"webm"` records VP8 in WebM. `"mp4"` records H.264 in MP4 with `vah264enc`, `vaapih264enc`, `x264enc` or `openh264enc`, the first one installed, and AAC sound when `fdkaacenc` or `avenc_aac` is installed, Opus otherwise. With `"mp4"` and no H.264 encoder, recording fails with a notification naming the package |
+| `open_after` | `"off"` | Open a finished video or GIF in `"brave"` or the default `"browser"`. Brave falls back to the default browser when no Brave desktop entry exists |
 
 ## `[text]`
 

@@ -4,6 +4,10 @@ All notable changes to Kiekje. The full notes for each release, including what w
 
 ## [Unreleased]
 
+### Added
+
+- Open a finished recording or GIF export in Brave or the default browser, under `[recording] open_after` and Open after recording in Settings, Capture. Off by default.
+
 ## [0.1.0-alpha.15] - 2026-12-11
 
 ### Added

@@ -731,6 +731,7 @@ mod tests {
         system_audio: false,
         microphone: false,
         format: RecordingFormat::WebM,
+        open_after: config::OpenAfter::Off,
     };
 
     #[test]
@@ -787,6 +788,7 @@ mod tests {
             system_audio: true,
             microphone: false,
             format: RecordingFormat::WebM,
+            open_after: config::OpenAfter::Off,
         };
         let description =
             pipeline(7, 42, Path::new("/rec.webm"), None, audio, Encoders::WEBM).unwrap();
@@ -802,6 +804,7 @@ mod tests {
             system_audio: false,
             microphone: true,
             format: RecordingFormat::WebM,
+            open_after: config::OpenAfter::Off,
         };
         let description =
             pipeline(7, 42, Path::new("/rec.webm"), None, audio, Encoders::WEBM).unwrap();
@@ -815,6 +818,7 @@ mod tests {
             system_audio: true,
             microphone: true,
             format: RecordingFormat::WebM,
+            open_after: config::OpenAfter::Off,
         };
         let description =
             pipeline(7, 42, Path::new("/rec.webm"), None, audio, Encoders::WEBM).unwrap();
@@ -862,6 +866,7 @@ mod tests {
                 system_audio,
                 microphone,
                 format: RecordingFormat::WebM,
+                open_after: config::OpenAfter::Off,
             };
             let description =
                 pipeline(7, 42, Path::new("/rec.webm"), None, audio, Encoders::WEBM).unwrap();
@@ -1188,6 +1193,7 @@ mod tests {
             system_audio: true,
             microphone: true,
             format: RecordingFormat::Mp4,
+            open_after: config::OpenAfter::Off,
         };
         for (encoder, other) in [
             (AudioEncoder::FdkAac, "opusenc"),
