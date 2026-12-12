@@ -15,6 +15,8 @@ kiekje record
 
 `kiekje record`, Record screen in the tray menu or the capture menu starts a recording. Your desktop's own ScreenCast picker chooses a screen or a window. A three second countdown follows with one beep per second when `[notifications] sound` is on, and no window, so nothing of it ends up in the video. Escape on KDE, the `[shortcuts] record` key or Stop recording in the tray abandons the recording during the countdown. Run the command again, pick Stop recording, or press the Start or stop a recording shortcut (`[shortcuts] record`, off until you set a key in Settings) to stop and save. The file is WebM (VP8) or MP4 (H.264), as [chosen in Settings](#webm-or-mp4), in `~/Videos/Kiekje`, and a notification offers Open, Show in folder and Export GIF. A finished recording also appears in the gallery with a poster frame as its thumbnail, a Video badge and its own Recording filter. Edit, Pin and Copy image are off for recordings; Upload works for them too.
 
+With **Open after recording** set to Brave or Default browser in Settings, Capture, a finished recording and any GIF export open there on their own. It is off by default.
+
 On KDE Plasma, pressing Escape twice quickly, or holding it for two seconds, cancels the recording and deletes it. Escape is a global key only while a recording runs, so other apps do not get it until the recording ends. Stopping and saving stays on `kiekje record`, the `[shortcuts] record` key and Stop recording in the tray. Other desktops have no Escape cancel yet.
 
 ### Pause and resume

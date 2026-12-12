@@ -141,6 +141,7 @@ pub struct Recording {
     pub system_audio: bool,
     pub microphone: bool,
     pub format: RecordingFormat,
+    pub open_after: OpenAfter,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize, Serialize)]
@@ -165,6 +166,27 @@ impl RecordingFormat {
         match self {
             Self::WebM => "webm",
             Self::Mp4 => "mp4",
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum OpenAfter {
+    #[default]
+    Off,
+    Brave,
+    Browser,
+}
+
+impl OpenAfter {
+    pub const ALL: [Self; 3] = [Self::Off, Self::Brave, Self::Browser];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Off => "Off",
+            Self::Brave => "Brave",
+            Self::Browser => "Default browser",
         }
     }
 }
@@ -354,6 +376,7 @@ impl Default for Recording {
             system_audio: true,
             microphone: false,
             format: RecordingFormat::default(),
+            open_after: OpenAfter::default(),
         }
     }
 }
@@ -1111,6 +1134,27 @@ mod tests {
         let webm = parse("[recording]\nformat = \"webm\"", Path::new("config.toml")).unwrap();
         assert_eq!(webm.recording.format, RecordingFormat::WebM);
         assert!(parse("[recording]\nformat = \"mkv\"", Path::new("config.toml")).is_err());
+    }
+
+    #[test]
+    fn opens_nothing_after_a_recording_unless_asked() {
+        let older = parse("version = 1", Path::new("config.toml")).unwrap();
+        assert_eq!(older.recording.open_after, OpenAfter::Off);
+        for (value, expected) in [("brave", OpenAfter::Brave), ("browser", OpenAfter::Browser)] {
+            let config = parse(
+                &format!("[recording]\nopen_after = \"{value}\""),
+                Path::new("config.toml"),
+            )
+            .unwrap();
+            assert_eq!(config.recording.open_after, expected);
+        }
+        assert!(
+            parse(
+                "[recording]\nopen_after = \"firefox\"",
+                Path::new("config.toml")
+            )
+            .is_err()
+        );
     }
 
     #[test]

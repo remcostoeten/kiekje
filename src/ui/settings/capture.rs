@@ -8,7 +8,7 @@ use super::Model;
 use super::general::{Changes, Page, send};
 use super::preview::{self, Part, Preview, Settings};
 use super::text::{self, Text};
-use crate::config::{AfterSelection, Config, RecordingFormat, SlowPointer};
+use crate::config::{AfterSelection, Config, OpenAfter, RecordingFormat, SlowPointer};
 use crate::record;
 use crate::ui::widgets::{group, keycap, note, problem, row, switch, tagged_row};
 
@@ -34,6 +34,7 @@ pub(super) struct Capture {
     microphone: gtk::Switch,
     formats: Vec<(RecordingFormat, gtk::ToggleButton)>,
     format_note: gtk::Label,
+    opens: Vec<(OpenAfter, gtk::ToggleButton)>,
     problem: gtk::Label,
     text: Rc<Text>,
 }
@@ -116,6 +117,12 @@ pub(super) fn append(page: &gtk::Box, model: &Model, changes: &Changes) -> Rc<Ca
     let format_note = note("");
     format_note.set_visible(false);
     recording_group.footer(&format_note);
+    let (open_segmented, opens) = open_chips(model.recording.open_after);
+    recording_group.add(row(
+        "Open after recording",
+        Some("Opens the finished video or GIF in Brave or the default browser."),
+        Some(&open_segmented),
+    ));
 
     let text = text::append(page, model, changes);
 
@@ -136,6 +143,7 @@ pub(super) fn append(page: &gtk::Box, model: &Model, changes: &Changes) -> Rc<Ca
         microphone,
         formats,
         format_note,
+        opens,
         problem,
         text,
     });
@@ -339,6 +347,35 @@ fn check_mp4(capture: &Rc<Capture>) {
     });
 }
 
+fn open_chips(selected: OpenAfter) -> (gtk::Box, Vec<(OpenAfter, gtk::ToggleButton)>) {
+    let segmented = gtk::Box::builder()
+        .orientation(gtk::Orientation::Horizontal)
+        .spacing(2)
+        .valign(gtk::Align::Center)
+        .css_classes(["segmented"])
+        .build();
+    let mut leader: Option<gtk::ToggleButton> = None;
+    let mut opens = Vec::new();
+    for open in OpenAfter::ALL {
+        let chip = gtk::ToggleButton::builder()
+            .label(open.label())
+            .css_classes(["chip"])
+            .build();
+        match &leader {
+            Some(first) => chip.set_group(Some(first)),
+            None => leader = Some(chip.clone()),
+        }
+        segmented.append(&chip);
+        opens.push((open, chip));
+    }
+    for (open, chip) in &opens {
+        if *open == selected {
+            chip.set_active(true);
+        }
+    }
+    (segmented, opens)
+}
+
 fn fraction(label: &str) -> &str {
     label.split_whitespace().next().unwrap_or(label)
 }
@@ -402,6 +439,27 @@ fn connect(capture: &Rc<Capture>, changes: &Changes) {
                 &sender,
                 Page::Capture,
                 Box::new(move |config| config.recording.format = format),
+            );
+        });
+    }
+    for (open, chip) in &capture.opens {
+        let open = *open;
+        let weak = Rc::downgrade(capture);
+        let sender = changes.clone();
+        chip.connect_toggled(move |chip| {
+            if !chip.is_active() {
+                return;
+            }
+            let Some(capture) = weak.upgrade() else {
+                return;
+            };
+            if capture.quiet.get() {
+                return;
+            }
+            send(
+                &sender,
+                Page::Capture,
+                Box::new(move |config| config.recording.open_after = open),
             );
         });
     }
@@ -591,6 +649,11 @@ impl Capture {
         self.microphone.set_active(config.recording.microphone);
         for (format, chip) in &self.formats {
             if *format == config.recording.format {
+                chip.set_active(true);
+            }
+        }
+        for (open, chip) in &self.opens {
+            if *open == config.recording.open_after {
                 chip.set_active(true);
             }
         }
