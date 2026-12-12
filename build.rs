@@ -1,4 +1,4 @@
-#[path = "build/css.rs"]
+#[path = "src/ui/build_css.rs"]
 mod css;
 
 use std::{
@@ -8,7 +8,7 @@ use std::{
 
 fn main() {
     println!("cargo:rerun-if-changed=resources/style.css");
-    println!("cargo:rerun-if-changed=build/css.rs");
+    println!("cargo:rerun-if-changed=src/ui/build_css.rs");
     let source =
         fs::read_to_string("resources/style.css").expect("resources/style.css is readable");
     let flat = css::flatten(&source).unwrap_or_else(|error| panic!("style.css: {error}"));

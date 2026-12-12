@@ -26,7 +26,7 @@ CI runs fmt, clippy and test. All three must pass before a change is done.
 
 `tools/check.sh` runs the quick checks before you push: `Cargo.lock` is current, `packaging/flatpak/cargo-sources.json` matches it, and rustfmt is clean. After changing a dependency, regenerate the sources with `flatpak-cargo-generator.py Cargo.lock -o packaging/flatpak/cargo-sources.json`. `tools/check.sh --full` adds clippy and the tests with two jobs, and `tools/check.sh --install-hook` runs the quick checks on every `git push`. A separate Audit workflow runs `cargo deny` against `deny.toml` on dependency changes and weekly; it reports but does not block a merge.
 
-`lab/kiekje-lab` drives the same checks on VMs and headless sessions and writes each run to `lab-results/<os>_<desktop>-<version>_<virt>/<timestamp>/`. The [lab results](/project/lab-results#lab-cli) page lists its commands.
+`lab/kiekje-lab` drives the same checks on VMs and headless sessions and writes each run to `lab/results/<os>_<desktop>-<version>_<virt>/<timestamp>/`. The [lab results](/project/lab-results#lab-cli) page lists its commands.
 
 ## Pull requests
 
@@ -56,4 +56,4 @@ pnpm build      # docs/.vitepress/dist
 
 Pages are Markdown under `docs/guide`, `docs/reference`, `docs/project` and `docs/releases`. The sidebar is in `docs/.vitepress/config.ts`. A push to `master` that touches `docs/` deploys the site to GitHub Pages.
 
-Contributions are released under the [MIT license](https://github.com/remcostoeten/kiekje/blob/master/LICENSE). See `SECURITY.md` in the repository to report a vulnerability.
+Contributions are released under the [MIT license](https://github.com/remcostoeten/kiekje/blob/master/LICENSE). See `.github/SECURITY.md` in the repository to report a vulnerability.

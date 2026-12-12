@@ -48,7 +48,7 @@ Releases are pre-release alphas from GitHub Releases. The release workflow runs 
 | `portable` | Builds x86_64 and aarch64 binaries with gtk4-layer-shell linked statically, then a tarball, a `.deb` and an `.rpm` for each, and installs and starts them on Arch, Fedora, openSUSE Tumbleweed, Debian 13, Ubuntu 25.10 and Ubuntu 24.04 |
 | `release` | Writes `SHA256SUMS`, appends the install block to the notes, creates the GitHub release and attaches the two PKGBUILDs |
 | `aur` | Pushes `kiekje` and `kiekje-bin` to the AUR |
-| `flatpak` | Builds `kiekje.flatpak` from `dev.remcostoeten.Kiekje.json` and attaches it |
+| `flatpak` | Builds `kiekje.flatpak` from `packaging/flatpak/dev.remcostoeten.Kiekje.json` and attaches it |
 
 A tag with a `-` in it is marked as a pre-release.
 

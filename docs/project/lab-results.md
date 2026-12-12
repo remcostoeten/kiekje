@@ -105,7 +105,7 @@ When GDK is not on Wayland or the compositor has no `zwlr_layer_shell_v1`, the o
 
 ## GNOME 50 in a VM
 
-Fedora 44, GNOME Shell 50.5, KVM VM `kiekje-gnome` with one 1280x800 virtio display, 4 vCPUs. Results come from `lab/kiekje-lab` and are in `lab-results/fedora-44_gnome-50.5_kvm/`.
+Fedora 44, GNOME Shell 50.5, KVM VM `kiekje-gnome` with one 1280x800 virtio display, 4 vCPUs. Results come from `lab/kiekje-lab` and are in `lab/results/fedora-44_gnome-50.5_kvm/`.
 
 - GNOME advertises no capture protocol and no layer-shell, so auto mode uses the portal and the overlay uses fullscreen windows. `ext_data_control_manager_v1` is missing, so the clipboard falls back to GTK. GlobalShortcuts is v1.
 - Portal fullscreen capture with the permission granted: 196 to 239 ms over 6 samples.
@@ -115,14 +115,14 @@ Fedora 44, GNOME Shell 50.5, KVM VM `kiekje-gnome` with one 1280x800 virtio disp
 
 ## Lab CLI
 
-`lab/kiekje-lab` runs the same tests on any machine and writes each run to `lab-results/<os>_<desktop>-<version>_<virt>/<timestamp>/`: `env.txt`, `doctor.txt`, `daemon.log`, `summary.tsv` and, for interactive runs, `manual.txt` with the answers to the Escape and selection checks. Inside a VM it builds into `~/kiekje-target`, so host and VM builds don't mix.
+`lab/kiekje-lab` runs the same tests on any machine and writes each run to `lab/results/<os>_<desktop>-<version>_<virt>/<timestamp>/`: `env.txt`, `doctor.txt`, `daemon.log`, `summary.tsv` and, for interactive runs, `manual.txt` with the answers to the Escape and selection checks. Inside a VM it builds into `~/kiekje-target`, so host and VM builds don't mix.
 
 Quick start for a new VM from any desktop ISO:
 
 ```
 lab/kiekje-lab doctor-host                          # check KVM, libvirt and tools, prints the pacman fix
 lab/kiekje-lab up my-test ~/vm/isos/some-distro.iso # install the OS by hand, log in, paste one line
-lab/kiekje-lab run-vm my-test --auto                # run the tests, results land in lab-results/
+lab/kiekje-lab run-vm my-test --auto                # run the tests, results land in lab/results/
 lab/kiekje-lab all                                  # reset, sync and test every ready VM in turn
 lab/kiekje-lab reset my-test                        # back to the clean snapshot
 lab/kiekje-lab rm my-test                           # delete the VM and its disk
@@ -137,7 +137,7 @@ lab/kiekje-lab rm my-test                           # delete the VM and its disk
 | `iso <vm> <iso\|url\|--eject>` | Swaps or ejects the CD. |
 | `bootstrap <vm>` | Installs and enables openssh and qemu-guest-agent, adds your public key (`KIEKJE_LAB_KEY`, default `~/.ssh/id_ed25519`) and gives the guest user passwordless sudo. Runs over SSH when port 22 is open, otherwise serves the script on the libvirt bridge and prints a `curl ... \| bash` line to type in the guest. |
 | `provision <vm>` | Reads `ID` and `ID_LIKE`, maps them to the arch, fedora, debian or suse family and installs the build dependencies, the AT-SPI Python bindings and the portal backend for the detected desktop. Rust comes from rustup in the user's home. Idempotent. |
-| `sync <vm> [--virtiofs]` | rsync over SSH into `~/kiekje-next`, without `target/` and `lab-results/`. `--virtiofs` adds a read-only share instead, restarts the VM once and mounts it at the same path. |
+| `sync <vm> [--virtiofs]` | rsync over SSH into `~/kiekje-next`, without `target/` and `lab/results/`. `--virtiofs` adds a read-only share instead, restarts the VM once and mounts it at the same path. |
 | `install <vm>` | Release build in the VM, installs `~/.local/bin/kiekje`, writes the desktop file with the matching `Exec` and `X-KDE-DBUS-Restricted-Interfaces`, then prints `doctor`. |
 | `snapshot <vm> [label]`, `reset <vm> [label]` | libvirt internal snapshots, default label `clean`. `reset` asks first for any other label. When a live snapshot is refused, `snapshot` shuts the VM down, takes it and boots again. |
 | `ssh <vm> [cmd]`, `rm <vm>` | Shell or command in the VM; delete the VM, its snapshots and its disk after typing its name. The ISO stays. |
@@ -148,7 +148,7 @@ lab/kiekje-lab rm my-test                           # delete the VM and its disk
 | `all [vm...]` | For every VM with a finished `up` and a `clean` snapshot, or the ones named: revert to `clean`, set the guest clock through the agent, sync, `run-vm --auto`, then power the VM off. Prints `results` at the end and exits non-zero when a VM failed. A VM without the AT-SPI bindings gets them installed once, reboots and gets a fresh `clean` snapshot. `--wait-for-memory` waits up to `KIEKJE_LAB_MEMORY_WAIT` seconds (default 7200) for the VM's memory to come free instead of refusing to start. |
 | `verify [vm...]` | Issue 41 in one command: `manage.sh clean --dry-run` on this host against a shared folder with a fake library, expecting only the recorded capture in it, a debug build checked with `lab/xvfb-audit` (see "Audit fixes on Xvfb"), then `all --wait-for-memory` on test-kde, test-hypr and test-fedora, or the VMs named. X11, GNOME with two monitors, pasting on GNOME and real hardware stay manual. |
 
-Per-VM state (user, distro, desktop, sync mode, last finished step) lives in `~/.local/share/kiekje-lab/<vm>.env`, next to the lab's own `known_hosts` and the qcow2 copy of the OVMF variable store. Internal snapshots of a UEFI VM need qcow2 NVRAM, and libvirt can't convert the raw Arch template itself. For VMs made by `new`, `run-vm` writes results to `~/kiekje-results` in the guest and copies them back into `lab-results/` with the same layout. VMs without a state file, like `kiekje-gnome`, keep the old behavior.
+Per-VM state (user, distro, desktop, sync mode, last finished step) lives in `~/.local/share/kiekje-lab/<vm>.env`, next to the lab's own `known_hosts` and the qcow2 copy of the OVMF variable store. Internal snapshots of a UEFI VM need qcow2 NVRAM, and libvirt can't convert the raw Arch template itself. For VMs made by `new`, `run-vm` writes results to `~/kiekje-results` in the guest and copies them back into `lab/results/` with the same layout. VMs without a state file, like `kiekje-gnome`, keep the old behavior.
 
 `all` takes `--layout` too. `KIEKJE_LAB_CAPTURES=10` changes the number of fullscreen captures per backend (default 5). `--no-interactive` skips the region checks. Only the OS install and the first bootstrap still need a person; everything after the `clean` snapshot runs unattended with `all`.
 
@@ -169,7 +169,7 @@ Unverified: the graphical OS install from the Fedora Workstation Live, Ubuntu De
 
 ### Pixel and clipboard checks
 
-Every `run` builds `examples/lab_probe.rs` next to the app. `lab_probe show` opens a fullscreen window on every monitor whose pixels encode their own position on the desktop: red is x, green is y, both 0 to 255 across the bounding box of all monitors, and blue is a constant 128. With the pattern on screen the run makes a saved fullscreen capture, and in `--driven` mode the 25% to 75% drag is saved too. `lab_probe check` then samples a 16x16 grid of the PNG and decodes where each sample came from. It gets the daemon's `frame` lines, so it knows each monitor's logical rectangle and native size, and judges either the stitched desktop or a crop of one monitor. Samples that fall between monitors are skipped. It writes these lines to `checks.txt`:
+Every `run` builds `lab/lab_probe.rs` next to the app. `lab_probe show` opens a fullscreen window on every monitor whose pixels encode their own position on the desktop: red is x, green is y, both 0 to 255 across the bounding box of all monitors, and blue is a constant 128. With the pattern on screen the run makes a saved fullscreen capture, and in `--driven` mode the 25% to 75% drag is saved too. `lab_probe check` then samples a 16x16 grid of the PNG and decodes where each sample came from. It gets the daemon's `frame` lines, so it knows each monitor's logical rectangle and native size, and judges either the stitched desktop or a crop of one monitor. Samples that fall between monitors are skipped. It writes these lines to `checks.txt`:
 
 - `pixels_fullscreen` and `pixels_region` pass when the PNG has the expected size (exactly the stitched desktop at the highest monitor density for fullscreen, within 2% of the dragged monitor's native frame for the drag) and at least 90% of the samples decode to their expected position, within 1% for fullscreen and 2% for the drag. Swapped channels, mirroring, rotation, a logical-size capture on a scaled monitor and a crop from the wrong place all fail, with the worst sample in the message. The outlier budget covers the cursor.
 - `clipboard_fullscreen` and `clipboard_region` read `image/png` back through `ext-data-control-v1` and pass when it is byte-identical to the saved file. Without that protocol (GNOME) the line says `unverified`.
@@ -326,7 +326,7 @@ Left click on the tray icon, or `kiekje menu`, opens Kiekje's own popover; a sec
 
 On layer-shell compositors the popover is a transparent `Top` layer surface over the whole monitor with exclusive keyboard focus. The panel sits in the corner nearest the tray click, 8 px from the edges, and a click anywhere outside it closes it, as does Escape. Without click coordinates, or when they are `(0, 0)` or outside every monitor, it uses the first monitor's top right. Elsewhere it is an undecorated window. Captures picked from it start 150 ms later so the popover is gone first.
 
-The styling comes from `resources/style.css`, compiled in with GResource. GTK 4.14 rejects `var()` and `color-mix()`, so `build.rs` resolves the `:root` tokens and every `color-mix(in srgb, ...)` to plain colours (`build/css.rs`) and bundles that flattened sheet instead. On Ubuntu 24.04 (GTK 4.14.5) under headless sway, the settings window, gallery, tray popover and annotate window logged 219 stylesheet parse errors before this and none after, and rendered with the full theme (checked 2026-10-11).
+The styling comes from `resources/style.css`, compiled in with GResource. GTK 4.14 rejects `var()` and `color-mix()`, so `build.rs` resolves the `:root` tokens and every `color-mix(in srgb, ...)` to plain colours (`src/ui/build_css.rs`) and bundles that flattened sheet instead. On Ubuntu 24.04 (GTK 4.14.5) under headless sway, the settings window, gallery, tray popover and annotate window logged 219 stylesheet parse errors before this and none after, and rendered with the full theme (checked 2026-10-11).
 
 Checked on 2026-10-04 on headless sway 1.9 with GTK 4.16.12 built from source, in a cloud container, using a fullscreen capture taken while the popover was open:
 

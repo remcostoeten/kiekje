@@ -347,7 +347,7 @@ cargo test                                                                      
 cargo fmt --all && cargo clippy --all-targets --all-features -- -D warnings     # what CI checks
 ```
 
-The documentation site is at [remcostoeten.github.io/kiekje](https://remcostoeten.github.io/kiekje/) and lives in [docs/](docs/). Architecture, capability matrix and phases are in [docs/project/proposal.md](docs/project/proposal.md). Layout, rules and code style are in [AGENTS.md](AGENTS.md). See [CONTRIBUTING.md](CONTRIBUTING.md) for pull requests and [SECURITY.md](SECURITY.md) to report a vulnerability.
+The documentation site is at [remcostoeten.github.io/kiekje](https://remcostoeten.github.io/kiekje/) and lives in [docs/](docs/). Architecture, capability matrix and phases are in [docs/project/proposal.md](docs/project/proposal.md). Layout, rules and code style are in [AGENTS.md](AGENTS.md). See [CONTRIBUTING.md](.github/CONTRIBUTING.md) for pull requests and [SECURITY.md](.github/SECURITY.md) to report a vulnerability.
 
 <br/>
 

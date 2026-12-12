@@ -55,7 +55,10 @@ src/
   doctor/       capability report and fix hints
   config/       load, migrate, atomic save
 resources/      style.css, icons, fonts, gresource manifest
-packaging/      aur/, deb/, rpm/, desktop files
+packaging/      aur/, flatpak/, nfpm config for deb and rpm, desktop files
+lab/            VM and headless test tools, with recorded runs in results/
+landing/        the landing page
+tools/          pre-push checks and manage.sh for installing, updating and cleaning a checkout
 docs/          the VitePress documentation site: guide, reference, project pages, release notes
 ```
 

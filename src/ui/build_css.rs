@@ -333,7 +333,7 @@ mod tests {
 
     #[test]
     fn flattens_the_app_stylesheet_completely() {
-        let css = flatten(include_str!("../resources/style.css")).unwrap();
+        let css = flatten(include_str!("../../resources/style.css")).unwrap();
         assert!(!css.contains("var("));
         assert!(!css.contains("color-mix("));
         assert!(!css.contains(":root"));
