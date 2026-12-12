@@ -12,6 +12,9 @@ const ANNO_T0 = ANNO_S + MODE_D;
 const ANNO_D = 4.3;
 const LOOP = 12.1 + MODE_D + ANNO_D;
 const TAKE = LOOP - 0.3;
+const MIN_VISIBLE = 0.1;
+const SHADE_SCALE = 4;
+const LOUPE = { w: 120, h: 146 };
 const FINAL_STILL = 7.6 + MODE_D + ANNO_D;
 
 const C = {
@@ -98,6 +101,7 @@ const ARROW_A: P = [0, 0];
 const ARROW_B: P = [0, 0];
 const STEP1: P = [0, 0];
 const STEP2: P = [0, 0];
+const STEP_R = 13;
 const CHIP = 30;
 const CHIP_GAP = 2;
 const BAR_PAD = 6;
@@ -474,6 +478,57 @@ function makeSprite(
   g.translate(pad, pad);
   draw(g);
   return { c, lw, lh, pad };
+}
+type Chip = { w: number; h: number; r: number; fill: string; stroke?: string };
+type DrawChip = (g: CanvasRenderingContext2D, chip: Chip, x: number, y: number, w?: number) => void;
+function chipDrawer(k: number): DrawChip {
+  const sprites = new Map<string, Sprite>();
+  return (g, chip, x, y, w = chip.w) => {
+    const key = `${chip.w} ${chip.h} ${chip.r} ${chip.fill} ${chip.stroke ?? ""}`;
+    let sprite = sprites.get(key);
+    if (!sprite) {
+      sprite = makeSprite(chip.w, chip.h, k, 1, (c) => {
+        rr(c, 0, 0, chip.w, chip.h, chip.r);
+        c.fillStyle = chip.fill;
+        c.fill();
+        if (!chip.stroke) return;
+        c.strokeStyle = chip.stroke;
+        c.stroke();
+      });
+      sprites.set(key, sprite);
+    }
+    g.drawImage(sprite.c, x - 1, y - 1, w + 2, chip.h + 2);
+  };
+}
+function outline(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  line: number,
+) {
+  const inner = Math.max(0, h - line * 2);
+  g.fillRect(x, y, w, line);
+  g.fillRect(x, y + h - line, w, line);
+  g.fillRect(x, y + line, line, inner);
+  g.fillRect(x + w - line, y + line, line, inner);
+}
+function dimAround(g: CanvasRenderingContext2D, hole: [number, number, number, number] | null) {
+  const { a: scale, e, f } = g.getTransform();
+  const { width, height } = g.canvas;
+  const [x, y, w, h] = hole ?? [0, 0, 0, 0];
+  const left = clamp(Math.round(x * scale + e), 0, width);
+  const right = clamp(Math.round((x + w) * scale + e), left, width);
+  const top = clamp(Math.round(y * scale + f), 0, height);
+  const bottom = clamp(Math.round((y + h) * scale + f), top, height);
+  g.save();
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.fillRect(0, 0, width, top);
+  g.fillRect(0, bottom, width, height - bottom);
+  g.fillRect(0, top, left, bottom - top);
+  g.fillRect(right, top, width - right, bottom - top);
+  g.restore();
 }
 function blit(ctx: CanvasRenderingContext2D, s: Sprite, x: number, y: number) {
   ctx.drawImage(s.c, x - s.pad, y - s.pad, s.lw + s.pad * 2, s.lh + s.pad * 2);
@@ -1149,7 +1204,16 @@ function drawNotification(g: CanvasRenderingContext2D, base: HTMLCanvasElement, 
   g.translate(14, 14);
   g.scale(64 / side, 64 / side);
   g.translate(-sx, -SEL0[1]);
-  drawAnnotations(g, ARROW_B, 1, 1);
+  drawArrowMark(g, ARROW_B);
+  for (const [p, label] of [
+    [STEP1, "1"],
+    [STEP2, "2"],
+  ] as const) {
+    g.save();
+    g.translate(p[0] - STEP_R, p[1] - STEP_R);
+    drawStepMark(g, label);
+    g.restore();
+  }
   g.restore();
   rr(g, 14.5, 14.5, 63, 63, 5);
   g.strokeStyle = "rgba(255,255,255,0.08)";
@@ -1312,7 +1376,13 @@ function drawToolBar(g: CanvasRenderingContext2D) {
     x += g.measureText(value).width + 18;
   }
 }
-function drawModeBar(g: CanvasRenderingContext2D, t: number, alpha: number, lift: number) {
+function drawModeBar(
+  g: CanvasRenderingContext2D,
+  t: number,
+  alpha: number,
+  lift: number,
+  drawChip: DrawChip,
+) {
   const { x: bx, h } = MODES_BOX;
   const by = MODES_BOX.y - lift;
   g.save();
@@ -1321,20 +1391,15 @@ function drawModeBar(g: CanvasRenderingContext2D, t: number, alpha: number, lift
   const mode = modeAt(t);
   const px = lerp(MODE_X[mode.from] ?? 0, MODE_X[mode.to] ?? 0, mode.u);
   const pw = lerp(MODE_W[mode.from] ?? 0, MODE_W[mode.to] ?? 0, mode.u);
-  rr(g, px, BAR_PAD, pw, 30, 7);
-  g.fillStyle = "rgba(254,81,1,0.24)";
-  g.fill();
+  const pill = { w: MODE_W[mode.to] ?? 0, h: 30, r: 7, fill: "rgba(254,81,1,0.24)" };
+  drawChip(g, pill, px, BAR_PAD, pw);
   const flash = mode.at >= 0 && t < mode.at + 0.14;
   MODES.forEach(([key, label], i) => {
     const x = (MODE_X[i] ?? 0) + 10;
     const cap = MODE_CAPS[i] ?? 20;
     const on = i === mode.to;
-    rr(g, x + 0.5, h / 2 - 9.5, cap - 1, 19, 4);
-    g.fillStyle = on ? (flash ? "#5a2510" : "#3a1d10") : C.raised;
-    g.fill();
-    g.strokeStyle = C.strokeHi;
-    g.lineWidth = 1;
-    g.stroke();
+    const fill = on ? (flash ? "#5a2510" : "#3a1d10") : C.raised;
+    drawChip(g, { w: cap - 1, h: 19, r: 4, fill, stroke: C.strokeHi }, x + 0.5, h / 2 - 9.5);
     g.font = GEIST(11, 500);
     g.fillStyle = on ? C.fg : C.muted;
     g.textBaseline = "middle";
@@ -1366,78 +1431,118 @@ function drawActionBar(g: CanvasRenderingContext2D) {
     g.fillText(label, x + 10, mid + 0.5);
   });
 }
-function drawAnnotations(g: CanvasRenderingContext2D, end: P | null, step1: number, step2: number) {
-  if (end) {
-    const dx = end[0] - ARROW_A[0],
-      dy = end[1] - ARROW_A[1];
-    const len = Math.hypot(dx, dy);
-    if (len > 3) {
-      const ux = dx / len,
-        uy = dy / len;
-      const head = Math.min(22, len * 0.6);
-      g.save();
-      g.lineCap = "round";
-      g.lineJoin = "round";
-      g.strokeStyle = C.accent;
-      g.fillStyle = C.accent;
-      g.lineWidth = 4;
-      g.beginPath();
-      g.moveTo(ARROW_A[0], ARROW_A[1]);
-      g.lineTo(end[0] - ux * head * 0.6, end[1] - uy * head * 0.6);
-      g.stroke();
-      g.beginPath();
-      g.moveTo(end[0], end[1]);
-      g.lineTo(end[0] - ux * head - uy * head * 0.5, end[1] - uy * head + ux * head * 0.5);
-      g.lineTo(end[0] - ux * head + uy * head * 0.5, end[1] - uy * head - ux * head * 0.5);
-      g.closePath();
-      g.fill();
-      g.stroke();
-      g.restore();
-    }
-  }
-  for (const [p, u, n] of [
-    [STEP1, step1, "1"],
-    [STEP2, step2, "2"],
-  ] as [P, number, string][]) {
-    if (u <= 0) continue;
-    const r = 13 * lerp(0.55, 1, u) * (1 + 0.08 * Math.sin(Math.PI * u));
-    g.save();
-    g.globalAlpha *= clamp(u * 2);
-    g.beginPath();
-    g.arc(p[0], p[1], r, 0, Math.PI * 2);
-    g.fillStyle = C.accent;
-    g.fill();
-    g.font = GEIST(14 * (r / 13), 600);
-    g.fillStyle = C.onAccent;
-    g.textAlign = "center";
-    g.textBaseline = "middle";
-    g.fillText(n, p[0], p[1] + 1);
-    g.restore();
+function drawLoupeFrame(g: CanvasRenderingContext2D) {
+  const { w, h } = LOUPE;
+  rr(g, 0, 0, w, h, 10);
+  g.fillStyle = C.surface;
+  g.fill();
+  rr(g, 0.5, 0.5, w - 1, h - 1, 10);
+  g.strokeStyle = C.stroke;
+  g.stroke();
+  g.globalCompositeOperation = "destination-out";
+  g.fillStyle = "#000";
+  rr(g, 6, 6, 108, 108, 6);
+  g.fill();
+  rr(g, 10, 122, 12, 12, 3);
+  g.fill();
+}
+function drawArrowMark(g: CanvasRenderingContext2D, end: P) {
+  const dx = end[0] - ARROW_A[0],
+    dy = end[1] - ARROW_A[1];
+  const len = Math.hypot(dx, dy);
+  if (len <= 3) return;
+  const ux = dx / len,
+    uy = dy / len;
+  const head = Math.min(22, len * 0.6);
+  g.save();
+  g.lineCap = "round";
+  g.lineJoin = "round";
+  g.strokeStyle = C.accent;
+  g.fillStyle = C.accent;
+  g.lineWidth = 4;
+  g.beginPath();
+  g.moveTo(ARROW_A[0], ARROW_A[1]);
+  g.lineTo(end[0] - ux * head * 0.6, end[1] - uy * head * 0.6);
+  g.stroke();
+  g.beginPath();
+  g.moveTo(end[0], end[1]);
+  g.lineTo(end[0] - ux * head - uy * head * 0.5, end[1] - uy * head + ux * head * 0.5);
+  g.lineTo(end[0] - ux * head + uy * head * 0.5, end[1] - uy * head - ux * head * 0.5);
+  g.closePath();
+  g.fill();
+  g.stroke();
+  g.restore();
+}
+function drawStepMark(g: CanvasRenderingContext2D, label: string) {
+  g.beginPath();
+  g.arc(STEP_R, STEP_R, STEP_R, 0, Math.PI * 2);
+  g.fillStyle = C.accent;
+  g.fill();
+  g.font = GEIST(14, 600);
+  g.fillStyle = C.onAccent;
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillText(label, STEP_R, STEP_R + 1);
+}
+type Marks = { arrow: Sprite; x: number; y: number; steps: Sprite[] };
+function buildMarks(k: number): Marks {
+  const x = Math.min(ARROW_A[0], ARROW_B[0]),
+    y = Math.min(ARROW_A[1], ARROW_B[1]);
+  const w = Math.abs(ARROW_B[0] - ARROW_A[0]),
+    h = Math.abs(ARROW_B[1] - ARROW_A[1]);
+  const arrow = makeSprite(w, h, k, 16, (g) => {
+    g.translate(-x, -y);
+    drawArrowMark(g, ARROW_B);
+  });
+  const steps = ["1", "2"].map((label) =>
+    makeSprite(STEP_R * 2, STEP_R * 2, k, 1, (g) => drawStepMark(g, label)),
+  );
+  return { arrow, x, y, steps };
+}
+function drawSteps(g: CanvasRenderingContext2D, marks: Marks, step1: number, step2: number) {
+  for (const [p, u, sprite] of [
+    [STEP1, step1, marks.steps[0]],
+    [STEP2, step2, marks.steps[1]],
+  ] as const) {
+    if (u <= 0 || !sprite) continue;
+    const scale = lerp(0.55, 1, u) * (1 + 0.08 * Math.sin(Math.PI * u));
+    const half = (STEP_R + 1) * scale;
+    const alpha = g.globalAlpha;
+    g.globalAlpha = alpha * clamp(u * 2);
+    g.drawImage(sprite.c, p[0] - half, p[1] - half, half * 2, half * 2);
+    g.globalAlpha = alpha;
   }
 }
 
-// ---------- engine ----------
 export function startShowcase(
   canvas: HTMLCanvasElement,
   ui: {
     stage: HTMLElement;
+    desktop: HTMLCanvasElement;
+    shade: HTMLElement;
+    fade: HTMLCanvasElement;
     scrub: HTMLElement;
     bar: HTMLElement;
     time: HTMLElement;
     play: HTMLElement;
   },
 ) {
-  const ctx = canvas.getContext("2d", { alpha: false })!;
+  const ctx = canvas.getContext("2d")!;
   let k = 1,
     rk = 1,
     ox = 0,
     oy = 0,
     dpr = 1,
+    stageW = 1,
+    stageH = 1,
     vwL = W,
     vhL = H;
-  let base!: HTMLCanvasElement, snap!: HTMLCanvasElement;
-  let toolBar!: Sprite, actionBar!: Sprite, modePanel!: Sprite;
+  const base = ui.desktop,
+    snap = ui.fade;
+  let loupe!: Sprite, toolBar!: Sprite, actionBar!: Sprite, modePanel!: Sprite;
   let pop!: Sprite, note!: Sprite, arrow!: Sprite, cross!: Sprite, hintA!: Hint, hintB!: Hint;
+  let marks!: Marks;
+  let drawChip!: DrawChip;
   let sample!: Uint8ClampedArray;
   const loupeHex = new Map<number, string>();
 
@@ -1459,6 +1564,8 @@ export function startShowcase(
     dpr = Math.min(2, window.devicePixelRatio || 1);
     const vw = Math.max(1, ui.stage.clientWidth),
       vh = Math.max(1, ui.stage.clientHeight);
+    stageW = vw;
+    stageH = vh;
     setStageWidth(Math.round(clamp((vw / vh) * H, 1580, 2800)));
     buildSample();
     canvas.width = Math.round(vw * dpr);
@@ -1472,12 +1579,17 @@ export function startShowcase(
     buildCamera(vwL, vhL);
     // render textures with headroom for the camera push-ins, capped for memory
     rk = Math.min(k * ZMAX, 6000 / W);
-    base = document.createElement("canvas");
     base.width = Math.round(W * rk);
     base.height = Math.round(H * rk);
+    base.style.width = `${base.width / dpr}px`;
+    base.style.height = `${base.height / dpr}px`;
     const bg = base.getContext("2d")!;
-    bg.scale(rk, rk);
+    bg.setTransform(rk, 0, 0, rk, 0, 0);
     drawDesktop(bg);
+    const reach = (Math.max(canvas.width, canvas.height) * 0.75) / dpr / SHADE_SCALE;
+    ui.shade.style.width = `${(vw * 2) / SHADE_SCALE}px`;
+    ui.shade.style.height = `${(vh * 2) / SHADE_SCALE}px`;
+    ui.shade.style.background = `radial-gradient(circle ${reach}px, transparent 25%, #000)`;
     pop = makeSprite(POP.w, POP.h, rk, 40, drawPopover);
     note = makeSprite(NOTE.w, NOTE.h, rk, 40, (g) => drawNotification(g, base, rk));
     arrow = makeSprite(18, 24, rk, 4, drawArrow);
@@ -1486,28 +1598,32 @@ export function startShowcase(
     modePanel = makeSprite(MODES_BOX.w, MODES_BOX.h, rk, 40, (g) =>
       barPanel(g, MODES_BOX.w, MODES_BOX.h),
     );
+    marks = buildMarks(rk);
+    drawChip = chipDrawer(rk);
+    loupe = makeSprite(LOUPE.w, LOUPE.h, rk, 4, drawLoupeFrame);
     cross = makeSprite(1, 1, rk, 14, drawCross);
     hintA = buildHint(HINT_A, rk);
     hintB = buildHint(HINT_B, rk);
-    snap = document.createElement("canvas");
     snap.width = canvas.width;
     snap.height = canvas.height;
-    render(snap.getContext("2d", { alpha: false })!, 0);
+    render(snap.getContext("2d", { alpha: false })!, 0, true);
   }
 
-  function render(g: CanvasRenderingContext2D, t: number) {
+  function render(g: CanvasRenderingContext2D, t: number, flat: boolean) {
     const s = story(t);
     const cam = cameraAt(t, vwL, vhL);
     // camera: scale z about the stage, offset so (cx, cy) sits at the viewport centre
     const kz = k * cam.z;
     g.setTransform(1, 0, 0, 1, 0, 0);
-    g.fillStyle = "#0b0a09";
-    g.fillRect(0, 0, g.canvas.width, g.canvas.height);
+    if (flat) {
+      g.fillStyle = "#0b0a09";
+      g.fillRect(0, 0, g.canvas.width, g.canvas.height);
+    } else g.clearRect(0, 0, g.canvas.width, g.canvas.height);
     const vcx = ox + (W / 2) * k,
       vcy = oy + (H / 2) * k;
     g.setTransform(kz, 0, 0, kz, vcx - cam.cx * kz, vcy - cam.cy * kz);
     g.imageSmoothingQuality = "high";
-    g.drawImage(base, 0, 0, W, H);
+    if (flat) g.drawImage(base, 0, 0, W, H);
     // terminal block cursor (live desktop)
     if (blinkOn(s)) {
       g.fillStyle = "#e9e5dc";
@@ -1576,19 +1692,14 @@ export function startShowcase(
     }
     if (ovIn > 0) {
       g.fillStyle = `rgba(0,0,0,${0.55 * ovIn})`;
-      g.beginPath();
-      g.rect(0, 0, W, H);
-      if (sel) g.rect(sel[0] + sel[2], sel[1], -sel[2], sel[3]);
-      g.fill("nonzero");
+      dimAround(g, sel);
     }
     const overlayUp = s >= 2.95 && s < 6.0;
     const editing = t >= ANNO_T0 ? clamp((t - ANNO_T0) / 0.15) : 0;
     if (overlayUp && sel) {
       const [sx, sy, sw, sh] = sel;
-      g.strokeStyle = C.accent;
-      g.lineWidth = 1;
-      g.strokeRect(sx + 0.5, sy + 0.5, sw - 1, sh - 1);
       g.fillStyle = C.accent;
+      outline(g, sx, sy, sw, sh, 1);
       for (const [hx, hy] of [
         [0, 0],
         [0.5, 0],
@@ -1606,9 +1717,7 @@ export function startShowcase(
       const lw = monoW12 * label.length + 16;
       const lx = sx + sw - lw,
         ly = sy + sh + 8;
-      rr(g, lx, ly, lw, 22, 11);
-      g.fillStyle = C.deep;
-      g.fill();
+      drawChip(g, { w: lw, h: 22, r: 11, fill: C.deep }, lx, ly);
       g.fillStyle = C.fg;
       g.textBaseline = "middle";
       g.fillText(label, lx + 8, ly + 11.5);
@@ -1625,7 +1734,7 @@ export function startShowcase(
       g.globalAlpha = shown;
       blit(g, modePanel, MODES_BOX.x, MODES_BOX.y - (1 - shown) * 6);
       g.globalAlpha = 1;
-      drawModeBar(g, t, shown, (1 - shown) * 6);
+      drawModeBar(g, t, shown, (1 - shown) * 6, drawChip);
     }
     // capture outline flash
     if (s >= 6.18 && s < 6.4) {
@@ -1638,24 +1747,14 @@ export function startShowcase(
     // loupe
     if (overlayUp && s >= 3.3 && editing < 1) {
       g.globalAlpha = easeOut(prog(s, 3.3, 0.08)) * (1 - editing);
-      const LW = 120,
-        LH2 = 146;
+      const { w: LW, h: LH2 } = LOUPE;
       let lx = cur[0] + 24,
         ly = cur[1] + 24;
       if (lx + LW > W - 8) lx = cur[0] - 24 - LW;
       if (ly + LH2 > H - 80) ly = cur[1] - 24 - LH2;
-      rr(g, lx, ly, LW, LH2, 10);
-      g.fillStyle = C.surface;
-      g.fill();
-      rr(g, lx + 0.5, ly + 0.5, LW - 1, LH2 - 1, 10);
-      g.strokeStyle = C.stroke;
-      g.stroke();
       const cs = 12,
         gx = lx + 6,
         gy = ly + 6;
-      g.save();
-      rr(g, gx, gy, 108, 108, 6);
-      g.clip();
       const cxp = Math.round(cur[0]),
         cyp = Math.round(cur[1]);
       for (let j = -4; j <= 4; j++)
@@ -1664,19 +1763,17 @@ export function startShowcase(
           g.fillStyle = `rgb(${v >> 16},${(v >> 8) & 255},${v & 255})`;
           g.fillRect(gx + (i + 4) * cs, gy + (j + 4) * cs, cs, cs);
         }
-      g.restore();
-      g.strokeStyle = C.accent;
-      g.lineWidth = 1.5;
-      g.strokeRect(gx + 4 * cs + 0.75, gy + 4 * cs + 0.75, cs - 1.5, cs - 1.5);
       const v = px(cxp, cyp);
+      g.fillStyle = `rgb(${v >> 16},${(v >> 8) & 255},${v & 255})`;
+      g.fillRect(lx + 10, ly + 122, 12, 12);
+      blit(g, loupe, lx, ly);
+      g.fillStyle = C.accent;
+      outline(g, gx + 4 * cs, gy + 4 * cs, cs, cs, 1.5);
       let hex = loupeHex.get(v);
       if (!hex) {
         hex = "#" + v.toString(16).padStart(6, "0");
         loupeHex.set(v, hex);
       }
-      g.fillStyle = `rgb(${v >> 16},${(v >> 8) & 255},${v & 255})`;
-      rr(g, lx + 10, ly + 122, 12, 12, 3);
-      g.fill();
       g.font = GMONO(12);
       g.fillStyle = C.muted;
       g.textBaseline = "middle";
@@ -1686,8 +1783,9 @@ export function startShowcase(
     const annotated = t >= T_DRAW0 && s < 6.18 ? (s < 6.0 ? 1 : 1 - prog(s, 6.0, 0.18)) : 0;
     if (annotated > 0) {
       g.globalAlpha = annotated;
-      const end = t < T_DRAW1 ? cur : ARROW_B;
-      drawAnnotations(g, end, easeOut(prog(t, T_STEP1, 0.18)), easeOut(prog(t, T_STEP2, 0.18)));
+      if (t < T_DRAW1) drawArrowMark(g, cur);
+      else blit(g, marks.arrow, marks.x, marks.y);
+      drawSteps(g, marks, easeOut(prog(t, T_STEP1, 0.18)), easeOut(prog(t, T_STEP2, 0.18)));
       g.globalAlpha = 1;
     }
     const bars = barsIn(t);
@@ -1737,6 +1835,7 @@ export function startShowcase(
     const dip = pressed(t) ? 1 : 0;
     if (crosshair(t)) blit(g, cross, cur[0], cur[1] + dip);
     else blit(g, arrow, cur[0], cur[1] + dip);
+    if (!flat) return;
     // film light: soft falloff away from the action, plus a gentle vignette
     g.setTransform(1, 0, 0, 1, 0, 0);
     const cw = g.canvas.width,
@@ -1749,13 +1848,19 @@ export function startShowcase(
     vg.addColorStop(1, `rgba(0,0,0,${0.35 + 0.25 * cam.focus})`);
     g.fillStyle = vg;
     g.fillRect(0, 0, cw, ch);
-    // loop crossfade back to s = 0
-    if (t > TAKE) {
-      g.setTransform(1, 0, 0, 1, 0, 0);
-      g.globalAlpha = easeInOut(prog(t, TAKE, 0.3));
-      g.drawImage(snap, 0, 0);
-      g.globalAlpha = 1;
-    }
+  }
+
+  function compose() {
+    const cam = cameraAt(t, vwL, vhL);
+    const kz = k * cam.z;
+    const left = (ox + (W / 2) * k - cam.cx * kz) / dpr,
+      top = (oy + (H / 2) * k - cam.cy * kz) / dpr;
+    base.style.transform = `translate(${left}px, ${top}px) scale(${kz / rk})`;
+    const fx = left + (cam.fx * kz) / dpr,
+      fy = top + (cam.fy * kz) / dpr;
+    ui.shade.style.transform = `translate(${fx - stageW}px, ${fy - stageH}px) scale(${SHADE_SCALE})`;
+    ui.shade.style.opacity = `${0.35 + 0.25 * cam.focus}`;
+    snap.style.opacity = t > TAKE ? `${easeInOut(prog(t, TAKE, 0.3))}` : "0";
   }
   let monoW12 = 7.2;
   const mctx = document.createElement("canvas").getContext("2d")!;
@@ -1784,10 +1889,13 @@ export function startShowcase(
     raf = 0,
     showDev = false,
     visible = true;
-  const watcher = new IntersectionObserver(([entry]) => {
-    visible = entry?.isIntersecting ?? true;
-    last = 0;
-  });
+  const watcher = new IntersectionObserver(
+    ([entry]) => {
+      visible = entry ? entry.intersectionRatio >= MIN_VISIBLE : true;
+      last = 0;
+    },
+    { threshold: MIN_VISIBLE },
+  );
   watcher.observe(ui.stage);
   let frames = 0,
     sum = 0,
@@ -1798,7 +1906,8 @@ export function startShowcase(
   ui.play.style.display = reduced ? "flex" : "none";
 
   function draw() {
-    render(ctx, t);
+    render(ctx, t, false);
+    compose();
     if (showDev) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.fillStyle = "rgba(5,5,4,0.85)";

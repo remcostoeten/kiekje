@@ -1,105 +1,227 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import { LINKS, PRIVACY, type Privacy as Fact, type PrivacyArt } from "@/kiekje/content";
-import { arm } from "@/shared/helpers/line-art";
+import { LINKS, PRIVACY, type PrivacyArt } from "@/kiekje/content";
 
 import { Icon } from "./icons";
-import { PrivacyArt as Art } from "./privacy-art";
 
-type Beat = { loop: string; period: number; start: number };
-
-const BEATS: Record<PrivacyArt, Beat> = {
-  telemetry: { loop: "kk-art-packet", period: 4800, start: 760 },
-  update: { loop: "kk-art-request", period: 10000, start: 0 },
-  upload: { loop: "kk-art-plug", period: 4200, start: 1150 },
-  text: { loop: "kk-art-scan", period: 6000, start: 1440 },
+type Place = { id: string; name: string; detail: string; x: number; y: number };
+type Scene = {
+  kind: "wide" | "tall";
+  width: number;
+  height: number;
+  machine: { x: number; y: number; w: number; h: number };
+  app: { x: number; y: number };
+  inside: Place[];
+  outside: (Place & { gate: { x: number; y: number }; art: PrivacyArt })[];
 };
 
-function loopPhase(card: HTMLElement, beat: Beat) {
-  const loop = card
-    .querySelector(`.${beat.loop}`)
-    ?.getAnimations()
-    .find(
-      (animation) => animation instanceof CSSAnimation && animation.animationName === beat.loop,
-    );
-  const time = loop?.currentTime;
-  if (typeof time !== "number") return null;
-  const local = time - Number(loop?.effect?.getTiming().delay ?? 0);
-  return ((local % beat.period) + beat.period) % beat.period;
+const WIDE: Scene = {
+  kind: "wide",
+  width: 1120,
+  height: 470,
+  machine: { x: 1, y: 1, w: 770, h: 468 },
+  app: { x: 130, y: 235 },
+  inside: [
+    { id: "captures", name: "Captures", detail: "~/Pictures/Kiekje", x: 400, y: 80 },
+    { id: "recordings", name: "Recordings", detail: "~/Videos/Kiekje", x: 400, y: 180 },
+    { id: "index", name: "Gallery index", detail: "~/.local/share/kiekje", x: 400, y: 290 },
+    { id: "text", name: "Text extraction", detail: "Tesseract", x: 400, y: 390 },
+  ],
+  outside: [
+    {
+      id: "github",
+      art: "update",
+      name: "Update check, off",
+      detail: "api.github.com",
+      x: 890,
+      y: 130,
+      gate: { x: 771, y: 130 },
+    },
+    {
+      id: "litterbox",
+      art: "upload",
+      name: "Upload, off",
+      detail: "litterbox.catbox.moe",
+      x: 890,
+      y: 340,
+      gate: { x: 771, y: 340 },
+    },
+  ],
+};
+
+const TALL: Scene = {
+  kind: "tall",
+  width: 340,
+  height: 590,
+  machine: { x: 1, y: 1, w: 338, h: 420 },
+  app: { x: 48, y: 60 },
+  inside: [
+    { id: "captures", name: "Captures", detail: "~/Pictures/Kiekje", x: 110, y: 130 },
+    { id: "recordings", name: "Recordings", detail: "~/Videos/Kiekje", x: 110, y: 195 },
+    { id: "index", name: "Gallery index", detail: "~/.local/share/kiekje", x: 110, y: 260 },
+    { id: "text", name: "Text extraction", detail: "Tesseract", x: 110, y: 325 },
+  ],
+  outside: [
+    {
+      id: "github",
+      art: "update",
+      name: "Update check, off",
+      detail: "api.github.com",
+      x: 14,
+      y: 530,
+      gate: { x: 28, y: 421 },
+    },
+    {
+      id: "litterbox",
+      art: "upload",
+      name: "Upload, off",
+      detail: "litterbox.catbox.moe",
+      x: 180,
+      y: 530,
+      gate: { x: 194, y: 421 },
+    },
+  ],
+};
+
+function insideRoute(scene: Scene, place: Place) {
+  const { x, y } = scene.app;
+  if (scene.kind === "tall") return `M${x} ${y + 30}V${place.y - 12}q0 12 12 12H${place.x - 14}`;
+  const middle = x + 130;
+  return `M${x + 40} ${y}C${middle} ${y} ${middle - 10} ${place.y} ${place.x - 14} ${place.y}`;
 }
 
-function keepTime(card: HTMLElement) {
-  const beat = BEATS[card.dataset["art"] as PrivacyArt];
-  const phase = beat ? loopPhase(card, beat) : null;
-  if (!beat || phase === null) return;
-  const delay = phase <= beat.start ? -phase : beat.period - phase;
-  card.style.setProperty("--kk-beat-delay", `${delay.toFixed(1)}ms`);
-  card.dataset["lit"] = "";
+function outsideRoute(scene: Scene, gate: { x: number; y: number }) {
+  const { x, y } = scene.app;
+  if (scene.kind === "tall") {
+    const lane = gate.x < x ? x - 20 : 290;
+    if (gate.x < x) return `M${lane} ${y + 30}V${gate.y - 10}`;
+    return `M${x + 30} ${y}H${lane - 12}q12 0 12 12V372q0 12 -12 12H${gate.x + 12}q-12 0 -12 12V${gate.y - 10}`;
+  }
+  return `M${x + 40} ${y}C${x + 120} ${y} ${x + 110} ${gate.y} ${x + 230} ${gate.y}H${gate.x - 12}`;
 }
 
-function Body({ fact }: { fact: Fact }) {
-  const at = fact.body.indexOf(fact.key);
-  if (at === -1) return <p>{fact.body}</p>;
+function beyondRoute(scene: Scene, place: Scene["outside"][number]) {
+  const { gate } = place;
+  return scene.kind === "tall"
+    ? `M${gate.x} ${gate.y + 12}V${place.y - 24}`
+    : `M${gate.x + 12} ${gate.y}H${place.x - 14}`;
+}
+
+function Drawing({ scene, focus }: { scene: Scene; focus: PrivacyArt | null }) {
+  const { machine, app } = scene;
   return (
-    <p>
-      {fact.body.slice(0, at)}
-      <span className="kk-fact-key">{fact.key}</span>
-      {fact.body.slice(at + fact.key.length)}
-    </p>
+    <svg
+      className="kk-map-scene"
+      data-kind={scene.kind}
+      data-focus={focus ?? "none"}
+      viewBox={`0 0 ${scene.width} ${scene.height}`}
+      aria-hidden="true"
+    >
+      <rect
+        className="kk-map-machine"
+        x={machine.x}
+        y={machine.y}
+        width={machine.w}
+        height={machine.h}
+        rx="16"
+      />
+      <text className="kk-map-place" x={scene.kind === "wide" ? 28 : 100} y={40}>
+        Your machine
+      </text>
+      {scene.outside.map((place) => (
+        <g key={place.id} className="kk-map-out" data-art={place.art}>
+          <path className="kk-map-route" d={outsideRoute(scene, place.gate)} pathLength={100} />
+          <path className="kk-map-reach" d={outsideRoute(scene, place.gate)} pathLength={100} />
+          <path className="kk-map-beyond" d={beyondRoute(scene, place)} />
+          <rect
+            className="kk-map-gate"
+            x={place.gate.x - (scene.kind === "wide" ? 3 : 14)}
+            y={place.gate.y - (scene.kind === "wide" ? 14 : 3)}
+            width={scene.kind === "wide" ? 6 : 28}
+            height={scene.kind === "wide" ? 28 : 6}
+            rx="3"
+          />
+          <text className="kk-map-name" x={place.x} y={place.y - 4}>
+            {place.name}
+          </text>
+          <text className="kk-map-detail" x={place.x} y={place.y + 16}>
+            {place.detail}
+          </text>
+        </g>
+      ))}
+      {scene.inside.map((place, index) => (
+        <g key={place.id} className="kk-map-in" data-place={place.id}>
+          <path className="kk-map-route" d={insideRoute(scene, place)} pathLength={100} />
+          <path
+            className="kk-map-packet"
+            d={insideRoute(scene, place)}
+            pathLength={100}
+            style={{ animationDelay: `${index * -1100}ms` }}
+          />
+          <circle className="kk-map-node" cx={place.x} cy={place.y} r="4" />
+          <text className="kk-map-name" x={place.x + 18} y={place.y - 3}>
+            {place.name}
+          </text>
+          <text className="kk-map-detail" x={place.x + 18} y={place.y + 16}>
+            {place.detail}
+          </text>
+        </g>
+      ))}
+      <image href="/icon.png" x={app.x - 30} y={app.y - 30} width="60" height="60" />
+    </svg>
   );
 }
 
 export function Privacy() {
-  const grid = useRef<HTMLUListElement>(null);
+  const scene = useRef<HTMLDivElement>(null);
+  const [live, setLive] = useState(false);
+  const [pinned, setPinned] = useState<PrivacyArt | null>(null);
+  const [hovered, setHovered] = useState<PrivacyArt | null>(null);
+  const focus = hovered ?? pinned;
 
   useEffect(() => {
-    const node = grid.current;
+    const node = scene.current;
     if (!node) return;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (still) return;
-    arm(node);
-    node.dataset["live"] = "false";
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        const seen = Boolean(entry?.isIntersecting);
-        node.dataset["live"] = String(seen);
-        if (seen) node.dataset["draw"] = "on";
-      },
-      { threshold: 0.15 },
-    );
-    function handOff(event: AnimationEvent) {
-      if (event.animationName !== "kk-fact-hand" || !(event.target instanceof Element)) return;
-      const card = event.target.closest<HTMLElement>(".kk-fact");
-      if (card) keepTime(card);
-    }
+    const observer = new IntersectionObserver(([entry]) => setLive(Boolean(entry?.isIntersecting)));
     observer.observe(node);
-    node.addEventListener("animationend", handOff);
-    return () => {
-      observer.disconnect();
-      node.removeEventListener("animationend", handOff);
-    };
+    return () => observer.disconnect();
   }, []);
 
   return (
     <section id="privacy" className="kk-section" aria-labelledby="privacy-title">
-      <div className="kk-container kk-privacy">
-        <header className="kk-section-head">
+      <div ref={scene} className="kk-container kk-map" data-live={live}>
+        <header>
           <h2 id="privacy-title">Your captures stay on your machine</h2>
-          <p>
-            Captures go to ~/Pictures/Kiekje, recordings to ~/Videos/Kiekje, and the gallery index
-            to ~/.local/share/kiekje. Nothing leaves unless you switch it on.
-          </p>
           <a className="kk-link" href={LINKS.privacy}>
             Privacy details
             <Icon name="arrow" size={14} />
           </a>
         </header>
-        <ul ref={grid} className="kk-facts kk-drawn">
-          {PRIVACY.map((item) => (
-            <li key={item.title} className="kk-fact" data-art={item.art}>
-              <Art name={item.art} />
-              <h3>{item.title}</h3>
-              <Body fact={item} />
+        <p className="kk-sr">
+          Kiekje saves captures, recordings, the gallery index and extracted text inside your
+          machine. The routes to api.github.com and litterbox.catbox.moe stop at its edge, because
+          the update check and upload are off.
+        </p>
+        <Drawing scene={WIDE} focus={focus} />
+        <Drawing scene={TALL} focus={focus} />
+        <ul className="kk-map-facts" onPointerLeave={() => setHovered(null)}>
+          {PRIVACY.map((fact) => (
+            <li key={fact.art}>
+              <button
+                type="button"
+                aria-pressed={pinned === fact.art}
+                onPointerEnter={(event) => {
+                  if (event.pointerType === "mouse") setHovered(fact.art);
+                }}
+                onFocus={(event) => {
+                  if (event.currentTarget.matches(":focus-visible")) setHovered(fact.art);
+                }}
+                onBlur={() => setHovered(null)}
+                onClick={() => setPinned((value) => (value === fact.art ? null : fact.art))}
+              >
+                <strong>{fact.title}</strong>
+                <span>{fact.body}</span>
+              </button>
             </li>
           ))}
         </ul>

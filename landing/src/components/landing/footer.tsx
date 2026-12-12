@@ -5,14 +5,14 @@ export function Footer() {
     <footer className="kk-footer">
       <div className="kk-container kk-footer-inner">
         <div className="kk-footer-brand">
-          <img src="/icon.png" width="32" height="32" alt="" />
-          <div>
-            <p className="kk-footer-name">Kiekje</p>
-            <p className="kk-footer-meta">
-              By Remco Stoeten. <a href={LINKS.license}>MIT license</a>, Geist and Geist Pixel under
-              the OFL.
-            </p>
-          </div>
+          <p className="kk-footer-name">Kiekje</p>
+          <p className="kk-footer-meta">
+            By{" "}
+            <a href="https://remcostoeten.nl" target="blank">
+              Remco Stoeten
+            </a>
+            . <a href={LINKS.license}>MIT license</a>.{" "}
+          </p>
         </div>
         <nav className="kk-footer-cols" aria-label="Footer">
           {FOOTER.map((column) => (

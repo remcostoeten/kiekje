@@ -1,19 +1,20 @@
 import { useRef, useState, type KeyboardEvent } from "react";
 
-import { DOCTOR_SAMPLE, INSTALL_METHODS, LINKS, REPO, type Release } from "@/kiekje/content";
+import { INSTALL_METHODS, LINKS, type Release } from "@/kiekje/content";
+import { fillTemplate, type Arch } from "@/kiekje/release";
+import { tokenizeShell } from "@/shared/helpers/shell";
 import { track } from "@/shared/helpers/track";
 
 import { CopyButton } from "./copy-button";
+import { Downloads } from "./downloads";
 import { Icon } from "./icons";
 import { InstallMark } from "./install-mark";
+import { Mascot } from "./mascot";
+import { useCommandMorph, useInView, useSlidingMark } from "./use-install-motion";
 
 type Props = {
   release: Release;
 };
-
-function fill(template: string, release: Release) {
-  return template.replaceAll("{PACKAGE}", release.version.replaceAll("-", "."));
-}
 
 function nextTab(key: string, index: number, last: number) {
   switch (key) {
@@ -40,10 +41,20 @@ function breakAfterSlashes(text: string) {
 
 export function Install({ release }: Props) {
   const [active, setActive] = useState(INSTALL_METHODS[0]?.id ?? "");
+  const section = useRef<HTMLElement>(null);
+  const live = useInView(section);
+  const { box, action, rest, capture } = useCommandMorph(active);
+  const { list, pill } = useSlidingMark(active);
+  const [arch, setArch] = useState<Arch>("x86");
   const tabs = useRef<Array<HTMLButtonElement | null>>([]);
   const method = INSTALL_METHODS.find((item) => item.id === active) ?? INSTALL_METHODS[0];
-  const commands = method ? fill(method.commands, release) : "";
-  const file = method?.file ? fill(method.file, release) : null;
+  const commands = method ? fillTemplate(method.commands, release.version, arch) : "";
+
+  function select(id: string) {
+    if (id === active) return;
+    capture();
+    setActive(id);
+  }
 
   function onKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
     const index = INSTALL_METHODS.findIndex((item) => item.id === active);
@@ -51,23 +62,31 @@ export function Install({ release }: Props) {
     const target = INSTALL_METHODS[next];
     if (!target) return;
     event.preventDefault();
-    setActive(target.id);
+    select(target.id);
     tabs.current[next]?.focus();
   }
 
   return (
-    <section id="install" className="kk-section kk-get" aria-labelledby="install-title">
+    <section
+      ref={section}
+      id="install"
+      className="kk-section kk-get"
+      data-live={live}
+      aria-labelledby="install-title"
+    >
       <div className="kk-container kk-get-inner">
-        <img className="kk-get-icon" src="/icon.png" width="76" height="76" alt="" />
+        <span className="kk-get-icon">
+          <Mascot />
+        </span>
         <h2 id="install-title" className="kk-get-title">
-          Your desktop next.
+          Take your first kiekje.
         </h2>
         <p className="kk-get-sub">
-          Version {release.version} is a <span className="kk-nowrap">pre-release</span>. It needs
-          GTK 4.14 or newer.
+          Version {release.version} is still early, so expect a few bugs.
         </p>
 
-        <div className="kk-get-marks" role="tablist" aria-label="Install method">
+        <div ref={list} className="kk-get-marks" role="tablist" aria-label="Install method">
+          <span ref={pill} className="kk-get-pill" role="presentation" />
           {INSTALL_METHODS.map((item, index) => (
             <button
               key={item.id}
@@ -83,7 +102,7 @@ export function Install({ release }: Props) {
               title={item.label}
               tabIndex={item.id === active ? 0 : -1}
               className="kk-get-mark"
-              onClick={() => setActive(item.id)}
+              onClick={() => select(item.id)}
               onKeyDown={onKeyDown}
             >
               <InstallMark mark={item.mark} />
@@ -91,107 +110,68 @@ export function Install({ release }: Props) {
           ))}
         </div>
         <p className="kk-get-name" aria-hidden="true">
-          {method?.label}
+          <span key={active}>{method?.label}</span>
         </p>
 
         {method && (
           <div
-            key={method.id}
             className="kk-get-panel"
             role="tabpanel"
             id="install-panel"
             aria-labelledby={`install-tab-${method.id}`}
           >
             <div className="kk-get-chip">
-              <pre>
-                <code>{breakAfterSlashes(commands)}</code>
+              <span ref={box} className="kk-get-box" aria-hidden="true" />
+              <pre key={method.id}>
+                <code>
+                  {tokenizeShell(commands).map((token, index) =>
+                    token.kind === "space" ? (
+                      token.text
+                    ) : (
+                      <span key={index} data-shell={token.kind}>
+                        {breakAfterSlashes(token.text)}
+                      </span>
+                    ),
+                  )}
+                </code>
               </pre>
-              <CopyButton text={commands} method={method.id} />
+              <div ref={action} className="kk-get-action">
+                <CopyButton key={method.id} text={commands} method={method.id} />
+              </div>
             </div>
-            <p className="kk-get-note">{method.note}</p>
-            {file && (
-              <a
-                className="kk-get-file"
-                href={`${REPO}/releases/download/v${release.version}/${file}`}
-                onClick={() => track("release_open", { from: "install", file: method.id })}
-              >
-                <Icon name="download" size={16} />
-                <span>Download {file}</span>
-              </a>
-            )}
+            <p key={method.id} className="kk-get-note">
+              {method.note}
+            </p>
           </div>
         )}
 
-        <figure className="kk-doctor" aria-label="Trimmed output of kiekje doctor on a KDE session">
-          <div className="kk-doctor-head">
-            <span className="kk-doctor-cmd">
-              <Icon name="terminal" size={16} />
-              <code>kiekje doctor</code>
-            </span>
-            <span className="kk-doctor-where">{DOCTOR_SAMPLE.where}</span>
-          </div>
-          <div className="kk-doctor-body">
-            <div>
-              <p className="kk-doctor-group" id="doctor-session">
-                Session
-              </p>
-              <dl className="kk-doctor-kv" aria-labelledby="doctor-session">
-                {DOCTOR_SAMPLE.session.map(([key, value]) => (
-                  <div key={key}>
-                    <dt>{key}</dt>
-                    <dd>{value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-            <div>
-              <p className="kk-doctor-group" id="doctor-backends">
-                Capture backends
-              </p>
-              <ul className="kk-doctor-backends" aria-labelledby="doctor-backends">
-                {DOCTOR_SAMPLE.backends.map((backend) => (
-                  <li key={backend.name} data-first={backend.first || undefined}>
-                    <span className="kk-doctor-backend">
-                      <i aria-hidden="true" />
-                      <code>{backend.name}</code>
-                    </span>
-                    <span className="kk-doctor-role">{backend.role}</span>
-                  </li>
-                ))}
-              </ul>
-              <p className="kk-doctor-fallback">{DOCTOR_SAMPLE.fallback}</p>
-            </div>
-          </div>
-          <div className="kk-doctor-result">
-            <span className="kk-doctor-tick">
-              <Icon name="check" size={18} />
-            </span>
-            {DOCTOR_SAMPLE.result}
-          </div>
-        </figure>
+        <div ref={rest} className="kk-get-rest">
+          <Downloads release={release} arch={arch} onArch={setArch} />
+          <p className="kk-get-lead">
+            Open Kiekje from your app menu and drag over the part you want. After that, press Print.
+            <br />
+            Hyprland, GNOME and Sway need{" "}
+            <a className="kk-inline-link" href={LINKS.start}>
+              one more step
+            </a>
+            .
+          </p>
 
-        <p className="kk-get-lead">
-          Start it with <code>kiekje daemon</code>, then run <code>kiekje doctor</code> on your own
-          session. Plasma needs <code>kiekje install-desktop-file</code> once.{" "}
-          <a className="kk-inline-link" href={LINKS.start}>
-            Getting started
-          </a>
-        </p>
-
-        <nav className="kk-get-links" aria-label="Release links">
-          <a href={release.url} onClick={() => track("release_open", { from: "install" })}>
-            All files for {release.version}
-            <Icon name="external" size={15} />
-          </a>
-          <a href={LINKS.install}>
-            Install guide
-            <Icon name="external" size={15} />
-          </a>
-          <a href={LINKS.notes}>
-            Release notes
-            <Icon name="external" size={15} />
-          </a>
-        </nav>
+          <nav className="kk-get-links" aria-label="Release links">
+            <a href={release.url} onClick={() => track("release_open", { from: "install" })}>
+              All downloads
+              <Icon name="external" size={15} />
+            </a>
+            <a href={LINKS.install}>
+              Install guide
+              <Icon name="external" size={15} />
+            </a>
+            <a href={LINKS.notes}>
+              Release notes
+              <Icon name="external" size={15} />
+            </a>
+          </nav>
+        </div>
       </div>
     </section>
   );
