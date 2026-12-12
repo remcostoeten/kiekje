@@ -1,13 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { Desktops } from "@/components/landing/desktops";
-import { Features } from "@/components/landing/features";
 import { Footer } from "@/components/landing/footer";
 import { Hero } from "@/components/landing/hero";
 import { Install } from "@/components/landing/install";
-import { Keyboard } from "@/components/landing/keyboard";
 import { Privacy } from "@/components/landing/privacy";
-import { Steps } from "@/components/landing/steps";
 import { Topbar } from "@/components/landing/topbar";
 import { useLatestRelease } from "@/kiekje/release";
 
@@ -34,16 +30,12 @@ function Index() {
 
   return (
     <>
-      <a className="kk-skip" href="#how">
+      <a className="kk-skip" href="#privacy">
         Skip to content
       </a>
       <Topbar />
       <main>
         <Hero release={release} />
-        <Steps />
-        <Features />
-        <Keyboard />
-        <Desktops />
         <Privacy />
         <Install release={release} />
       </main>

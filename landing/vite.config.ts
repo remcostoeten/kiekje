@@ -7,6 +7,7 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 import { appVersion } from "./scripts/app-version";
+import { docsDevPlugin } from "./scripts/docs-dev-plugin";
 
 export default defineConfig({
   tanstackStart: {
@@ -15,6 +16,7 @@ export default defineConfig({
     server: { entry: "server" },
   },
   vite: {
+    plugins: [docsDevPlugin()],
     define: { KIEKJE_APP_VERSION: JSON.stringify(appVersion()) },
   },
 });

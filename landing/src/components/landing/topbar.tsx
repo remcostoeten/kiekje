@@ -2,12 +2,13 @@ import { LINKS } from "@/kiekje/content";
 import { track } from "@/shared/helpers/track";
 
 import { Icon } from "./icons";
+import { Mascot } from "./mascot";
 
 export function Topbar() {
   return (
     <header className="kk-topbar">
       <a className="kk-brand" href="/" aria-label="Kiekje home">
-        <img src="/icon.png" width="28" height="28" alt="" />
+        <Mascot />
         <span>Kiekje</span>
       </a>
       <nav className="kk-nav" aria-label="Main">

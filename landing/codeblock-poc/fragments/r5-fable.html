@@ -1,0 +1,755 @@
+<style>
+  .poc-r5f {
+    --r5f-line: var(--stroke-hi);
+    --r5f-hair: var(--stroke);
+    --r5f-wash: color-mix(in srgb, var(--fg) 6%, transparent);
+    --r5f-wash-strong: color-mix(in srgb, var(--fg) 11%, transparent);
+    --r5f-accent-wash: color-mix(in srgb, var(--accent) 14%, transparent);
+    --r5f-accent-strong: color-mix(in srgb, var(--accent) 26%, transparent);
+    --r5f-ok-wash: color-mix(in srgb, var(--ok) 16%, transparent);
+    color: var(--fg);
+    font-family: var(--sans);
+  }
+  .poc-r5f *,
+  .poc-r5f *::before,
+  .poc-r5f *::after {
+    box-sizing: border-box;
+  }
+  .poc-r5f .r5f-wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: clamp(80px, 10vw, 136px) var(--gutter);
+  }
+  .poc-r5f code {
+    font-family: var(--mono);
+    font-size: 0.9em;
+    color: var(--fg);
+  }
+  .poc-r5f svg {
+    display: block;
+    flex: none;
+    fill: currentColor;
+  }
+  .poc-r5f .r5f-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 20px 48px;
+  }
+  .poc-r5f .r5f-head {
+    max-width: 600px;
+  }
+  .poc-r5f .r5f-head h2 {
+    margin: 0;
+    color: var(--heading);
+    font-size: clamp(32px, 3.6vw, 44px);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+  }
+  .poc-r5f .r5f-head p {
+    margin: 16px 0 0;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+  .poc-r5f .r5f-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 0 -10px -5px 0;
+  }
+  .poc-r5f .r5f-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px;
+    border-radius: 7px;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+  .poc-r5f .r5f-link svg {
+    color: var(--faint);
+    transition: color 150ms ease;
+  }
+  .poc-r5f .r5f-link:focus-visible {
+    outline: none;
+    background: var(--r5f-wash-strong);
+    color: var(--heading);
+  }
+  .poc-r5f .r5f-link:focus-visible svg {
+    color: var(--accent-text);
+  }
+  .poc-r5f .r5f-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    margin: clamp(32px, 4vw, 44px) 0 10px -10px;
+  }
+  .poc-r5f .r5f-tabs button {
+    appearance: none;
+    margin: 0;
+    padding: 7px 10px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--muted);
+    font: 500 14px/1.3 var(--sans);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+  .poc-r5f .r5f-tabs button[aria-checked="true"] {
+    background: var(--r5f-accent-wash);
+    color: var(--heading);
+  }
+  .poc-r5f .r5f-tabs button:focus-visible {
+    outline: none;
+    background: var(--r5f-accent-strong);
+    color: var(--heading);
+  }
+  .poc-r5f .r5f-card {
+    border: 1px solid var(--r5f-line);
+    border-radius: 10px;
+    background: var(--bg);
+  }
+  .poc-r5f .r5f-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 14px 14px 18px;
+  }
+  .poc-r5f .r5f-row + .r5f-row {
+    border-top: 1px solid var(--r5f-hair);
+  }
+  .poc-r5f .r5f-cmd {
+    padding-block: 16px;
+  }
+  .poc-r5f .r5f-cmd pre {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    color: var(--heading);
+    font: 400 14.5px/1.75 var(--mono);
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+  }
+  .poc-r5f .r5f-cmd pre code {
+    font-size: inherit;
+    color: inherit;
+  }
+  .poc-r5f .r5f-foot {
+    padding-block: 11px;
+  }
+  .poc-r5f .r5f-note {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    color: var(--muted);
+    font-size: 13.5px;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+  .poc-r5f .r5f-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    flex: none;
+    min-height: 34px;
+    margin: 0;
+    padding: 0 13px;
+    border: 0;
+    border-radius: 7px;
+    font: 500 13.5px/1 var(--sans);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+  .poc-r5f .r5f-copy {
+    min-width: 92px;
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .poc-r5f .r5f-copy:focus-visible {
+    outline: none;
+    background: color-mix(in srgb, var(--accent) 78%, var(--heading));
+  }
+  .poc-r5f .r5f-copy[data-state="copied"] {
+    background: var(--r5f-ok-wash);
+    color: var(--ok);
+  }
+  .poc-r5f .r5f-plain {
+    max-width: 100%;
+    background: var(--raised-hi);
+    color: var(--fg);
+  }
+  .poc-r5f .r5f-plain[hidden] {
+    display: none;
+  }
+  .poc-r5f .r5f-plain code {
+    overflow: hidden;
+    color: inherit;
+    font-size: 12.5px;
+    text-overflow: ellipsis;
+  }
+  .poc-r5f .r5f-plain:focus-visible {
+    outline: none;
+    background: var(--r5f-wash-strong);
+    color: var(--heading);
+  }
+  .poc-r5f .r5f-swap {
+    transition: opacity 160ms var(--ease), transform 160ms var(--ease);
+  }
+  .poc-r5f .r5f-swap[data-out] {
+    opacity: 0;
+    transform: translateY(3px);
+    transition-duration: 70ms;
+  }
+  .poc-r5f .r5f-then {
+    margin-top: clamp(56px, 7vw, 84px);
+  }
+  .poc-r5f .r5f-then h3 {
+    margin: 0;
+    color: var(--heading);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .poc-r5f .r5f-then-text {
+    max-width: 640px;
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+  .poc-r5f .r5f-inline {
+    border-radius: 3px;
+    color: var(--accent-text);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--accent-text) 40%, transparent);
+    text-underline-offset: 3px;
+    transition: color 150ms ease, background-color 150ms ease;
+  }
+  .poc-r5f .r5f-inline:focus-visible {
+    outline: none;
+    background: var(--r5f-accent-wash);
+    color: var(--heading);
+  }
+  .poc-r5f .r5f-report {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 0.8fr);
+    gap: 0 clamp(32px, 4vw, 56px);
+    margin-top: 32px;
+  }
+  .poc-r5f .r5f-col h4 {
+    margin: 0;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--r5f-line);
+    color: var(--heading);
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .poc-r5f .r5f-col ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .poc-r5f .r5f-item {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 37px;
+    padding: 9px 2px;
+    border-bottom: 1px solid var(--r5f-hair);
+    font-size: 13.5px;
+    line-height: 1.4;
+  }
+  .poc-r5f .r5f-item > span:first-child {
+    color: var(--fg);
+    white-space: nowrap;
+  }
+  .poc-r5f .r5f-item > code {
+    min-width: 0;
+    color: var(--muted);
+    font-size: 12.5px;
+    text-align: right;
+  }
+  .poc-r5f .r5f-be {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 16px;
+  }
+  .poc-r5f .r5f-be-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .poc-r5f .r5f-be-name code {
+    overflow: hidden;
+    font-size: 12.5px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .poc-r5f .r5f-dot {
+    width: 7px;
+    height: 7px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--fg);
+  }
+  .poc-r5f .r5f-be[data-avail="false"] .r5f-dot {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--muted);
+  }
+  .poc-r5f .r5f-be[data-avail="false"] .r5f-be-name code {
+    color: var(--muted);
+  }
+  .poc-r5f .r5f-role {
+    color: var(--muted);
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .poc-r5f .r5f-role[data-first] {
+    color: var(--accent-text);
+  }
+  .poc-r5f .r5f-detail {
+    grid-column: 1 / -1;
+    padding-left: 17px;
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  .poc-r5f .r5f-detail span {
+    transition: color 200ms ease;
+  }
+  .poc-r5f[data-mode="flatpak"] .r5f-detail span {
+    color: var(--heading);
+  }
+  .poc-r5f .r5f-foot-note {
+    margin: 0;
+    padding: 10px 2px 0;
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  .poc-r5f .r5f-done {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 32px;
+    margin-top: 32px;
+    padding-top: 18px;
+    border-top: 1px solid var(--r5f-line);
+  }
+  .poc-r5f .r5f-done-text {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: var(--heading);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .poc-r5f .r5f-done-text svg {
+    color: var(--accent);
+  }
+  .poc-r5f .r5f-caption {
+    max-width: 480px;
+    margin: 0;
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.5;
+    text-align: right;
+    text-wrap: pretty;
+  }
+  .poc-r5f .r5f-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .poc-r5f [data-sweep="on"] .r5f-item,
+  .poc-r5f [data-sweep="on"] .r5f-foot-note,
+  .poc-r5f [data-sweep="on"] .r5f-done-text {
+    animation: r5f-settle 520ms var(--ease) both;
+    animation-delay: calc(var(--i, 0) * 34ms);
+  }
+  .poc-r5f [data-sweep="on"] .r5f-done-text svg {
+    animation: r5f-check 380ms var(--ease) both;
+    animation-delay: calc(var(--i, 0) * 34ms + 140ms);
+  }
+  @keyframes r5f-settle {
+    from {
+      opacity: 0.16;
+      transform: translateY(3px);
+    }
+    60% {
+      opacity: 1;
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes r5f-check {
+    from {
+      opacity: 0;
+      transform: scale(0.5);
+    }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .poc-r5f .r5f-tabs button:not([aria-checked="true"]):hover {
+      background: var(--r5f-wash);
+      color: var(--heading);
+    }
+    .poc-r5f .r5f-copy:not([data-state="copied"]):hover {
+      background: var(--accent-hover);
+    }
+    .poc-r5f .r5f-plain:hover {
+      background: color-mix(in srgb, var(--raised-hi) 70%, var(--stroke-hi));
+      color: var(--heading);
+    }
+    .poc-r5f .r5f-link:hover {
+      background: var(--r5f-wash);
+      color: var(--heading);
+    }
+    .poc-r5f .r5f-link:hover svg {
+      color: var(--muted);
+    }
+    .poc-r5f .r5f-inline:hover {
+      color: var(--heading);
+    }
+  }
+  @media (max-width: 1120px) {
+    .poc-r5f .r5f-report {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 36px clamp(32px, 4vw, 56px);
+    }
+  }
+  @media (max-width: 860px) {
+    .poc-r5f .r5f-top {
+      grid-template-columns: minmax(0, 1fr);
+      align-items: start;
+    }
+    .poc-r5f .r5f-links {
+      margin: 4px 0 0 -10px;
+    }
+  }
+  @media (max-width: 640px) {
+    .poc-r5f .r5f-report {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 32px;
+    }
+    .poc-r5f .r5f-cmd {
+      flex-wrap: wrap;
+      gap: 12px 16px;
+      padding-block: 14px;
+    }
+    .poc-r5f .r5f-cmd pre {
+      flex: 1 1 auto;
+      font-size: 13.5px;
+    }
+    .poc-r5f .r5f-copy {
+      margin-left: auto;
+    }
+    .poc-r5f .r5f-foot {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+      padding-block: 12px 14px;
+    }
+    .poc-r5f .r5f-done {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .poc-r5f .r5f-caption {
+      text-align: left;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .poc-r5f .r5f-swap,
+    .poc-r5f .r5f-swap[data-out] {
+      transition: none;
+      transform: none;
+    }
+    .poc-r5f [data-sweep="on"] .r5f-item,
+    .poc-r5f [data-sweep="on"] .r5f-foot-note,
+    .poc-r5f [data-sweep="on"] .r5f-done-text,
+    .poc-r5f [data-sweep="on"] .r5f-done-text svg {
+      animation: none;
+    }
+  }
+</style>
+<section class="poc poc-r5f" aria-labelledby="poc-r5f-title">
+  <div class="r5f-wrap">
+    <div class="r5f-top">
+      <header class="r5f-head">
+        <h2 id="poc-r5f-title">Install</h2>
+        <p>Kiekje 0.1.0-alpha.12 is a pre-release. GTK 4.14 or newer is the only runtime dependency, and every release has x86_64 and aarch64 builds with a SHA256SUMS file.</p>
+      </header>
+      <nav class="r5f-links" aria-label="Release links">
+        <a class="r5f-link" href="https://github.com/remcostoeten/kiekje/releases/tag/v0.1.0-alpha.12"><span>All files for 0.1.0-alpha.12</span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M5 3.25a.75.75 0 0 1 .75-.75h7a.75.75 0 0 1 .75.75v7a.75.75 0 0 1-1.5 0V5.06l-7.47 7.47a.75.75 0 0 1-1.06-1.06L10.94 4H5.75A.75.75 0 0 1 5 3.25Z"/></svg></a>
+        <a class="r5f-link" href="/docs/guide/install">Install guide<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M5 3.25a.75.75 0 0 1 .75-.75h7a.75.75 0 0 1 .75.75v7a.75.75 0 0 1-1.5 0V5.06l-7.47 7.47a.75.75 0 0 1-1.06-1.06L10.94 4H5.75A.75.75 0 0 1 5 3.25Z"/></svg></a>
+        <a class="r5f-link" href="/docs/releases/">Release notes<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M5 3.25a.75.75 0 0 1 .75-.75h7a.75.75 0 0 1 .75.75v7a.75.75 0 0 1-1.5 0V5.06l-7.47 7.47a.75.75 0 0 1-1.06-1.06L10.94 4H5.75A.75.75 0 0 1 5 3.25Z"/></svg></a>
+      </nav>
+    </div>
+
+    <div class="r5f-tabs" role="radiogroup" aria-label="Install with" data-picker></div>
+
+    <div class="r5f-card">
+      <div class="r5f-row r5f-cmd">
+        <pre class="r5f-swap" data-swap><code data-command></code></pre>
+        <button type="button" class="r5f-btn r5f-copy" data-copy>
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" data-copy-icon><path d="M5 1.5h7A2.5 2.5 0 0 1 14.5 4v7a.75.75 0 0 1-1.5 0V4a1 1 0 0 0-1-1H5a.75.75 0 0 1 0-1.5ZM3.5 5h6A1.5 1.5 0 0 1 11 6.5v6A1.5 1.5 0 0 1 9.5 14h-6A1.5 1.5 0 0 1 2 12.5v-6A1.5 1.5 0 0 1 3.5 5Zm0 1.5v6h6v-6Z"/></svg>
+          <span data-copy-label>Copy</span>
+        </button>
+      </div>
+      <div class="r5f-row r5f-foot">
+        <p class="r5f-note r5f-swap" data-swap data-note></p>
+        <a class="r5f-btn r5f-plain r5f-swap" data-swap data-file-link href="#" hidden>
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M8 1.75a.75.75 0 0 1 .75.75v6.69l2.22-2.22a.75.75 0 1 1 1.06 1.06l-3.5 3.5a.75.75 0 0 1-1.06 0l-3.5-3.5a.75.75 0 0 1 1.06-1.06l2.22 2.22V2.5A.75.75 0 0 1 8 1.75ZM2.75 12a.75.75 0 0 1 .75.75v.75h9v-.75a.75.75 0 0 1 1.5 0v1.5a.75.75 0 0 1-.75.75H2.75a.75.75 0 0 1-.75-.75v-1.5a.75.75 0 0 1 .75-.75Z"/></svg>
+          <code data-file-name></code>
+        </a>
+      </div>
+    </div>
+    <p class="r5f-sr" role="status" aria-live="polite" data-status></p>
+
+    <div class="r5f-then">
+      <h3 id="poc-r5f-then">Then ask it what works</h3>
+      <p class="r5f-then-text">Start it with <code>kiekje daemon</code> and run <code>kiekje doctor</code>. Plasma needs <code>kiekje install-desktop-file</code> once, Hyprland the <code>source</code> line that doctor prints. <a class="r5f-inline" href="/docs/guide/getting-started">Getting started</a></p>
+
+      <div class="r5f-report" role="group" aria-labelledby="poc-r5f-then" data-report>
+        <div class="r5f-col">
+          <h4>Session</h4>
+          <ul>
+            <li class="r5f-item"><span>type</span><code>wayland</code></li>
+            <li class="r5f-item"><span>desktop</span><code>KDE</code></li>
+            <li class="r5f-item"><span>overlay</span><code>layer-shell</code></li>
+            <li class="r5f-item"><span>window capture</span><code>kwin-scripting</code></li>
+            <li class="r5f-item"><span>tray</span><code>tray host found</code></li>
+            <li class="r5f-item"><span>clipboard</span><code>Klipper</code></li>
+            <li class="r5f-item"><span>text capture</span><code>Tesseract 5.5.3, eng nld</code></li>
+            <li class="r5f-item"><span>kwin access</span><code>desktop file installed</code></li>
+          </ul>
+        </div>
+        <div class="r5f-col">
+          <h4>Capture backends</h4>
+          <ul>
+            <li class="r5f-item r5f-be" data-avail="true">
+              <span class="r5f-be-name"><i class="r5f-dot"></i><code>kwin-screenshot2</code></span>
+              <span class="r5f-role" data-first>used first</span>
+              <span class="r5f-detail">can include the pointer, full resolution, <span>not in Flatpak</span></span>
+            </li>
+            <li class="r5f-item r5f-be" data-avail="true">
+              <span class="r5f-be-name"><i class="r5f-dot"></i><code>xdg-desktop-portal</code></span>
+              <span class="r5f-role">fallback</span>
+              <span class="r5f-detail">no pointer, may be scaled down, <span>works in Flatpak</span></span>
+            </li>
+            <li class="r5f-item r5f-be" data-avail="false">
+              <span class="r5f-be-name"><i class="r5f-dot"></i><code>ext-image-copy-capture</code></span>
+              <span class="r5f-detail">this compositor does not offer it</span>
+            </li>
+            <li class="r5f-item r5f-be" data-avail="false">
+              <span class="r5f-be-name"><i class="r5f-dot"></i><code>wlr-screencopy</code></span>
+              <span class="r5f-detail">this compositor does not offer it</span>
+            </li>
+          </ul>
+          <p class="r5f-foot-note">If the first one fails, the next one down takes over.</p>
+        </div>
+        <div class="r5f-col">
+          <h4>Portals</h4>
+          <ul>
+            <li class="r5f-item"><span>Screenshot</span><code>v2</code></li>
+            <li class="r5f-item"><span>ScreenCast</span><code>v5</code></li>
+            <li class="r5f-item"><span>GlobalShortcuts</span><code>v2</code></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="r5f-done">
+        <p class="r5f-done-text" data-done><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M13.28 4.22a.75.75 0 0 1 0 1.06l-6.5 6.5a.75.75 0 0 1-1.06 0l-3-3a.75.75 0 1 1 1.06-1.06L6.25 10.2l5.97-5.98a.75.75 0 0 1 1.06 0Z"/></svg>No problems found.</p>
+        <p class="r5f-caption">The doctor on Plasma 6, Wayland, from 0.1.0-alpha.11. Settings shows the same report under Doctor.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  (() => {
+    const root = document.currentScript?.previousElementSibling;
+    if (!root || !root.classList.contains("poc-r5f")) return;
+
+    const VERSION = "0.1.0-alpha.12";
+    const PACKAGE = VERSION.replaceAll("-", ".");
+    const DOWNLOAD = `https://github.com/remcostoeten/kiekje/releases/download/v${VERSION}/`;
+    const METHODS = [
+      { id: "arch", label: "Arch", commands: "yay -S kiekje-bin", note: "Installs the release binary from the AUR. yay -S kiekje builds the same version from source." },
+      { id: "script", label: "Any distro", commands: "curl -fsSL https://raw.githubusercontent.com/remcostoeten/kiekje/master/get.sh | bash", note: "Picks the .deb, .rpm or tarball for your system from the newest release, checks it against SHA256SUMS and installs it with sudo." },
+      { id: "debian", label: "Debian, Ubuntu", commands: "sudo apt install ./kiekje_{PACKAGE}-1_amd64.deb", note: "Download the .deb first. The release also has an arm64 build.", file: "kiekje_{PACKAGE}-1_amd64.deb" },
+      { id: "fedora", label: "Fedora", commands: "sudo dnf install ./kiekje-{PACKAGE}-1.x86_64.rpm", note: "Download the .rpm first. On openSUSE use sudo zypper install --allow-unsigned-rpm with the same file.", file: "kiekje-{PACKAGE}-1.x86_64.rpm" },
+      { id: "flatpak", label: "Flatpak", commands: "flatpak install --user ./kiekje.flatpak", note: "Download kiekje.flatpak first. The sandbox captures through the portals, which is slower than the native package on Plasma and Hyprland.", file: "kiekje.flatpak" },
+      { id: "nix", label: "Nix", commands: "nix profile install github:remcostoeten/kiekje", note: "Needs the nix-command and flakes experimental features." },
+      { id: "source", label: "Source", commands: "git clone https://github.com/remcostoeten/kiekje.git\ncd kiekje\ncargo install --path . --locked\nkiekje install-desktop-file", note: "Needs Rust 1.85 or newer, GTK 4.14 and gtk4-layer-shell 1.1." },
+    ];
+
+    const fill = (text) => text.replaceAll("{PACKAGE}", PACKAGE);
+    const picker = root.querySelector("[data-picker]");
+    const command = root.querySelector("[data-command]");
+    const note = root.querySelector("[data-note]");
+    const fileName = root.querySelector("[data-file-name]");
+    const fileLink = root.querySelector("[data-file-link]");
+    const copy = root.querySelector("[data-copy]");
+    const copyLabel = root.querySelector("[data-copy-label]");
+    const copyIcon = root.querySelector("[data-copy-icon] path");
+    const status = root.querySelector("[data-status]");
+    const report = root.querySelector("[data-report]");
+    const swaps = [...root.querySelectorAll("[data-swap]")];
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const COPY_PATH = copyIcon.getAttribute("d");
+    const CHECK_PATH = "M13.28 4.22a.75.75 0 0 1 0 1.06l-6.5 6.5a.75.75 0 0 1-1.06 0l-3-3a.75.75 0 1 1 1.06-1.06L6.25 10.2l5.97-5.98a.75.75 0 0 1 1.06 0Z";
+
+    let active = 0;
+    let swapTimer = 0;
+    let copyTimer = 0;
+    let sweepTimer = 0;
+
+    const buttons = METHODS.map((method, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.setAttribute("role", "radio");
+      button.textContent = method.label;
+      button.addEventListener("click", () => select(index, false));
+      button.addEventListener("keydown", (event) => onKey(event, index));
+      picker.append(button);
+      return button;
+    });
+
+    let longest = 0;
+    root.querySelectorAll(".r5f-col").forEach((column) => {
+      const rows = [...column.querySelectorAll(".r5f-item, .r5f-foot-note")];
+      rows.forEach((row, i) => row.style.setProperty("--i", String(i)));
+      longest = Math.max(longest, rows.length);
+    });
+    root.querySelector("[data-done]").style.setProperty("--i", String(longest));
+    const sweepLength = longest * 34 + 700;
+
+    function onKey(event, index) {
+      const last = METHODS.length - 1;
+      const moves = {
+        ArrowRight: index === last ? 0 : index + 1,
+        ArrowDown: index === last ? 0 : index + 1,
+        ArrowLeft: index === 0 ? last : index - 1,
+        ArrowUp: index === 0 ? last : index - 1,
+        Home: 0,
+        End: last,
+      };
+      if (!(event.key in moves)) return;
+      event.preventDefault();
+      select(moves[event.key], true);
+    }
+
+    function breakable(text) {
+      return text.split(/(?<=\/)/).flatMap((part, i) => (i === 0 ? [part] : [document.createElement("wbr"), part]));
+    }
+
+    function render() {
+      const method = METHODS[active];
+      command.replaceChildren(...breakable(fill(method.commands)));
+      note.textContent = method.note;
+      if (method.file) {
+        const file = fill(method.file);
+        fileName.textContent = file;
+        fileLink.href = DOWNLOAD + file;
+        fileLink.setAttribute("aria-label", `Download ${file}`);
+        fileLink.hidden = false;
+      } else {
+        fileLink.hidden = true;
+      }
+      root.dataset.mode = method.id === "flatpak" ? "flatpak" : "native";
+      resetCopy();
+    }
+
+    function mark() {
+      buttons.forEach((button, i) => {
+        button.setAttribute("aria-checked", String(i === active));
+        button.tabIndex = i === active ? 0 : -1;
+      });
+    }
+
+    function select(index, focus) {
+      if (focus) buttons[index].focus();
+      if (index === active) return;
+      active = index;
+      mark();
+      clearTimeout(swapTimer);
+      if (reduced.matches) {
+        render();
+        return;
+      }
+      swaps.forEach((node) => node.setAttribute("data-out", ""));
+      swapTimer = setTimeout(() => {
+        render();
+        swaps.forEach((node) => node.removeAttribute("data-out"));
+      }, 80);
+    }
+
+    function resetCopy() {
+      clearTimeout(copyTimer);
+      copy.removeAttribute("data-state");
+      copyLabel.textContent = "Copy";
+      copyIcon.setAttribute("d", COPY_PATH);
+    }
+
+    function sweep() {
+      if (reduced.matches) return;
+      clearTimeout(sweepTimer);
+      report.parentElement.removeAttribute("data-sweep");
+      void report.offsetWidth;
+      report.parentElement.setAttribute("data-sweep", "on");
+      sweepTimer = setTimeout(() => report.parentElement.removeAttribute("data-sweep"), sweepLength);
+    }
+
+    function selectCommand() {
+      const range = document.createRange();
+      range.selectNodeContents(command);
+      const selection = window.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+    }
+
+    copy.addEventListener("click", async () => {
+      const text = command.textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        copy.dataset.state = "copied";
+        copyLabel.textContent = "Copied";
+        copyIcon.setAttribute("d", CHECK_PATH);
+        status.textContent = "Command copied";
+        sweep();
+        clearTimeout(copyTimer);
+        copyTimer = setTimeout(() => {
+          resetCopy();
+          status.textContent = "";
+        }, 1800);
+      } catch {
+        selectCommand();
+        status.textContent = "Copy failed, the command is selected";
+      }
+    });
+
+    mark();
+    render();
+  })();
+</script>
