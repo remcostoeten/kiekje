@@ -1,0 +1,496 @@
+kiekje: [app] using the GTK clipboard: the compositor does not offer ext_data_control_manager_v1
+MESA-EGL: warning: failed to get driver name for fd -1
+MESA-EGL: warning: MESA-LOADER: failed to retrieve device information
+MESA-EGL: warning: failed to get driver name for fd -1
+Authorization required, but no authorization protocol specified
+
+MESA: error: ZINK: failed to choose pdev
+MESA-EGL: warning: egl: failed to create dri2 screen
+kiekje: [overlay] overlay warmed up in 504.1 ms
+kiekje: [app::startup] window capture is off: this desktop does not report where its windows are; window capture works on Plasma 6 and Hyprland
+kiekje: [app::startup] text capture is off: Tesseract is not installed
+kiekje: [app::startup] wrote the default config to /home/kiek/.config/kiekje/config.toml
+kiekje: [app::tray] warning: tray is off: no tray host is running: org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== fullscreen auto 1 ===
+Authorization required, but no authorization protocol specified
+
+xcb_connection_has_error() returned true
+Authorization required, but no authorization protocol specified
+
+xcb_connection_has_error() returned true
+kiekje: [app::flow] timing trigger -> instance: 4.2 ms
+kiekje: [app::flow] timing instance -> frames: 303.8 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== fullscreen auto 2 ===
+kiekje: [app::flow] timing trigger -> instance: 2.0 ms
+kiekje: [app::flow] timing instance -> frames: 209.6 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== fullscreen auto 3 ===
+kiekje: [app::flow] timing trigger -> instance: 1.8 ms
+kiekje: [app::flow] timing instance -> frames: 193.2 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== fullscreen auto 4 ===
+kiekje: [app::flow] timing trigger -> instance: 2.0 ms
+kiekje: [app::flow] timing instance -> frames: 202.9 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== fullscreen auto 5 ===
+kiekje: [app::flow] timing trigger -> instance: 2.0 ms
+kiekje: [app::flow] timing instance -> frames: 209.7 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== fullscreen portal 1 ===
+kiekje: [app::flow] timing trigger -> instance: 2.1 ms
+kiekje: [app::flow] timing instance -> frames: 189.6 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== fullscreen portal 2 ===
+kiekje: [app::flow] timing trigger -> instance: 2.9 ms
+kiekje: [app::flow] timing instance -> frames: 199.7 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== fullscreen portal 3 ===
+kiekje: [app::flow] timing trigger -> instance: 2.1 ms
+kiekje: [app::flow] timing instance -> frames: 192.7 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== fullscreen portal 4 ===
+kiekje: [app::flow] timing trigger -> instance: 1.9 ms
+kiekje: [app::flow] timing instance -> frames: 189.9 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== fullscreen portal 5 ===
+kiekje: [app::flow] timing trigger -> instance: 2.1 ms
+kiekje: [app::flow] timing instance -> frames: 191.4 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== pixels fullscreen ===
+kiekje: [app::flow] timing trigger -> instance: 2.1 ms
+kiekje: [app::flow] timing instance -> frames: 45.6 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-06-21-39.png
+=== region escape ===
+kiekje: [app::flow] timing trigger -> instance: 2.0 ms
+kiekje: [app::flow] timing instance -> frames: 42.3 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+it appears your Wayland compositor does not support the Session Lock protocol
+kiekje: [app::flow] timing trigger -> overlay painted: 436.9 ms
+kiekje: [app::flow] warning: a capture is already running, ignoring this trigger
+kiekje: [app::flow] selection canceled, nothing saved
+=== region select ===
+kiekje: [app::flow] timing trigger -> instance: 2.0 ms
+kiekje: [app::flow] timing instance -> frames: 41.6 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::flow] timing trigger -> overlay painted: 78.6 ms
+kiekje: [app::flow] selected 641x401+319+199 on Virtual-1
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-region-2026-12-13-06-21-45.png
+kiekje: [app::deliver] copied 641x401 to the GTK clipboard
+=== memory 1 1 ===
+kiekje: [app::flow] timing trigger -> instance: 2.4 ms
+kiekje: [app::flow] timing instance -> frames: 199.6 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== memory 1 2 ===
+kiekje: [app::flow] timing trigger -> instance: 2.3 ms
+kiekje: [app::flow] timing instance -> frames: 198.5 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== memory 1 3 ===
+kiekje: [app::flow] timing trigger -> instance: 2.1 ms
+kiekje: [app::flow] timing instance -> frames: 204.0 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== memory 1 4 ===
+kiekje: [app::flow] timing trigger -> instance: 1.9 ms
+kiekje: [app::flow] timing instance -> frames: 192.9 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== memory 1 5 ===
+kiekje: [app::flow] timing trigger -> instance: 2.0 ms
+kiekje: [app::flow] timing instance -> frames: 192.6 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== memory 1 6 ===
+kiekje: [app::flow] timing trigger -> instance: 1.9 ms
+kiekje: [app::flow] timing instance -> frames: 203.6 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== memory 1 7 ===
+kiekje: [app::flow] timing trigger -> instance: 2.1 ms
+kiekje: [app::flow] timing instance -> frames: 193.7 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== memory 1 8 ===
+kiekje: [app::flow] timing trigger -> instance: 2.1 ms
+kiekje: [app::flow] timing instance -> frames: 194.0 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== memory 1 9 ===
+kiekje: [app::flow] timing trigger -> instance: 2.2 ms
+kiekje: [app::flow] timing instance -> frames: 200.3 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== memory 1 10 ===
+kiekje: [app::flow] timing trigger -> instance: 2.1 ms
+kiekje: [app::flow] timing instance -> frames: 190.3 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== memory 2 1 ===
+kiekje: [app::flow] timing trigger -> instance: 2.9 ms
+kiekje: [app::flow] timing instance -> frames: 198.0 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== memory 2 2 ===
+kiekje: [app::flow] timing trigger -> instance: 2.0 ms
+kiekje: [app::flow] timing instance -> frames: 186.9 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== memory 2 3 ===
+kiekje: [app::flow] timing trigger -> instance: 2.0 ms
+kiekje: [app::flow] timing instance -> frames: 188.8 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== memory 2 4 ===
+kiekje: [app::flow] timing trigger -> instance: 2.0 ms
+kiekje: [app::flow] timing instance -> frames: 191.7 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== memory 2 5 ===
+kiekje: [app::flow] timing trigger -> instance: 2.0 ms
+kiekje: [app::flow] timing instance -> frames: 188.9 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== memory 2 6 ===
+kiekje: [app::flow] timing trigger -> instance: 1.9 ms
+kiekje: [app::flow] timing instance -> frames: 195.0 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== memory 2 7 ===
+kiekje: [app::flow] timing trigger -> instance: 1.8 ms
+kiekje: [app::flow] timing instance -> frames: 195.5 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== memory 2 8 ===
+kiekje: [app::flow] timing trigger -> instance: 2.3 ms
+kiekje: [app::flow] timing instance -> frames: 195.5 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== memory 2 9 ===
+kiekje: [app::flow] timing trigger -> instance: 2.1 ms
+kiekje: [app::flow] timing instance -> frames: 200.5 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== memory 2 10 ===
+kiekje: [app::flow] timing trigger -> instance: 1.9 ms
+kiekje: [app::flow] timing instance -> frames: 202.6 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== memory 3 1 ===
+kiekje: [app::flow] timing trigger -> instance: 3.0 ms
+kiekje: [app::flow] timing instance -> frames: 206.4 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== memory 3 2 ===
+kiekje: [app::flow] timing trigger -> instance: 2.1 ms
+kiekje: [app::flow] timing instance -> frames: 194.9 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== memory 3 3 ===
+kiekje: [app::flow] timing trigger -> instance: 2.2 ms
+kiekje: [app::flow] timing instance -> frames: 192.1 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== memory 3 4 ===
+kiekje: [app::flow] timing trigger -> instance: 2.3 ms
+kiekje: [app::flow] timing instance -> frames: 191.7 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== memory 3 5 ===
+kiekje: [app::flow] timing trigger -> instance: 3.1 ms
+kiekje: [app::flow] timing instance -> frames: 194.5 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== memory 3 6 ===
+kiekje: [app::flow] timing trigger -> instance: 2.2 ms
+kiekje: [app::flow] timing instance -> frames: 192.1 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== memory 3 7 ===
+kiekje: [app::flow] timing trigger -> instance: 2.0 ms
+kiekje: [app::flow] timing instance -> frames: 193.2 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== memory 3 8 ===
+kiekje: [app::flow] timing trigger -> instance: 1.7 ms
+kiekje: [app::flow] timing instance -> frames: 199.0 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== memory 3 9 ===
+kiekje: [app::flow] timing trigger -> instance: 2.1 ms
+kiekje: [app::flow] timing instance -> frames: 193.9 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== memory 3 10 ===
+kiekje: [app::flow] timing trigger -> instance: 1.8 ms
+kiekje: [app::flow] timing instance -> frames: 192.4 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== memory 4 1 ===
+kiekje: [app::flow] timing trigger -> instance: 2.0 ms
+kiekje: [app::flow] timing instance -> frames: 197.5 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== memory 4 2 ===
+kiekje: [app::flow] timing trigger -> instance: 1.9 ms
+kiekje: [app::flow] timing instance -> frames: 191.3 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== memory 4 3 ===
+kiekje: [app::flow] timing trigger -> instance: 2.1 ms
+kiekje: [app::flow] timing instance -> frames: 212.3 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== memory 4 4 ===
+kiekje: [app::flow] timing trigger -> instance: 1.9 ms
+kiekje: [app::flow] timing instance -> frames: 194.9 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== memory 4 5 ===
+kiekje: [app::flow] timing trigger -> instance: 2.4 ms
+kiekje: [app::flow] timing instance -> frames: 197.4 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== memory 4 6 ===
+kiekje: [app::flow] timing trigger -> instance: 1.8 ms
+kiekje: [app::flow] timing instance -> frames: 191.2 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== memory 4 7 ===
+kiekje: [app::flow] timing trigger -> instance: 2.2 ms
+kiekje: [app::flow] timing instance -> frames: 193.4 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== memory 4 8 ===
+kiekje: [app::flow] timing trigger -> instance: 2.1 ms
+kiekje: [app::flow] timing instance -> frames: 201.1 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== memory 4 9 ===
+kiekje: [app::flow] timing trigger -> instance: 2.0 ms
+kiekje: [app::flow] timing instance -> frames: 191.7 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== memory 4 10 ===
+kiekje: [app::flow] timing trigger -> instance: 2.1 ms
+kiekje: [app::flow] timing instance -> frames: 195.5 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+=== save burst ===
+kiekje: [app::flow] timing trigger -> instance: 1.9 ms
+kiekje: [app::flow] timing instance -> frames: 199.1 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-06-22-20.png
+kiekje: [app::flow] timing trigger -> instance: 2.1 ms
+kiekje: [app::flow] timing instance -> frames: 197.9 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-06-22-20-2.png
+kiekje: [app::flow] timing trigger -> instance: 1.7 ms
+kiekje: [app::flow] timing instance -> frames: 192.5 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-06-22-21.png
+kiekje: [app::flow] timing trigger -> instance: 2.0 ms
+kiekje: [app::flow] timing instance -> frames: 197.0 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-06-22-22.png
+kiekje: [app::flow] timing trigger -> instance: 2.0 ms
+kiekje: [app::flow] timing instance -> frames: 191.8 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-06-22-23.png
+kiekje: [app::flow] timing trigger -> instance: 2.2 ms
+kiekje: [app::flow] timing instance -> frames: 197.3 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-06-22-24.png
+kiekje: [app::flow] timing trigger -> instance: 1.9 ms
+kiekje: [app::flow] timing instance -> frames: 194.6 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-06-22-25.png
+kiekje: [app::flow] timing trigger -> instance: 2.0 ms
+kiekje: [app::flow] timing instance -> frames: 194.2 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-06-22-25-2.png
+kiekje: [app::flow] timing trigger -> instance: 1.9 ms
+kiekje: [app::flow] timing instance -> frames: 193.1 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-06-22-26.png
+kiekje: [app::flow] timing trigger -> instance: 1.9 ms
+kiekje: [app::flow] timing instance -> frames: 194.8 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-06-22-27.png
+=== read-only save ===
+kiekje: [app::flow] timing trigger -> instance: 2.6 ms
+kiekje: [app::flow] timing instance -> frames: 206.1 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+kiekje: [app::save] error: save failed: Permission denied (os error 13)
+kiekje: [app::flow] timing trigger -> instance: 2.1 ms
+kiekje: [app::flow] timing instance -> frames: 198.3 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-06-22-29.png
+=== missing backend kwin ===
+kiekje: [app::flow] timing trigger -> instance: 2.6 ms
+kiekje: [app::flow] timing instance -> frames: 2.0 ms
+kiekje: [app::flow] error: capture failed: backend unavailable: no `kwin` capture backend in this session; run `kiekje doctor`
+kiekje: [app::flow] timing trigger -> instance: 3.4 ms
+kiekje: [app::flow] timing instance -> frames: 200.4 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::deliver] copied 1280x800 to the GTK clipboard
+kiekje: [app] using the GTK clipboard: the compositor does not offer ext_data_control_manager_v1
+kiekje: [ocr] debug: Tesseract did not load: Tesseract is not installed, install the tesseract package
+MESA-EGL: warning: failed to get driver name for fd -1
+MESA-EGL: warning: MESA-LOADER: failed to retrieve device information
+MESA-EGL: warning: failed to get driver name for fd -1
+Authorization required, but no authorization protocol specified
+
+MESA: error: ZINK: failed to choose pdev
+MESA-EGL: warning: egl: failed to create dri2 screen
+kiekje: [overlay] overlay warmed up in 193.5 ms
+kiekje: [app::startup] window capture is off: this desktop does not report where its windows are; window capture works on Plasma 6 and Hyprland
+kiekje: [app::startup] text capture is off: Tesseract is not installed
+kiekje: [app::startup] 13 library entries changed missing state
+kiekje: [ui::icons] debug: pinned 420 icon lookups for scales [1]
+kiekje: [app::tray] warning: tray is off: no tray host is running: org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== pin zoom ===
+it appears your Wayland compositor does not support the Session Lock protocol
+kiekje: [app::panels] pinned /home/kiek/kiekje-results/fedora-44_gnome-50.5_kvm/20261213-061354/png/fullscreen.png
+kiekje: [app] using the GTK clipboard: the compositor does not offer ext_data_control_manager_v1
+kiekje: [ocr] debug: Tesseract did not load: Tesseract is not installed, install the tesseract package
+MESA-EGL: warning: failed to get driver name for fd -1
+MESA-EGL: warning: MESA-LOADER: failed to retrieve device information
+MESA-EGL: warning: failed to get driver name for fd -1
+Authorization required, but no authorization protocol specified
+
+MESA: error: ZINK: failed to choose pdev
+MESA-EGL: warning: egl: failed to create dri2 screen
+kiekje: [overlay] overlay warmed up in 184.5 ms
+kiekje: [app::startup] window capture is off: this desktop does not report where its windows are; window capture works on Plasma 6 and Hyprland
+kiekje: [app::startup] text capture is off: Tesseract is not installed
+kiekje: [ui::icons] debug: pinned 420 icon lookups for scales [1]
+kiekje: [app::tray] warning: tray is off: no tray host is running: org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== editor undo ===
+Authorization required, but no authorization protocol specified
+
+xcb_connection_has_error() returned true
+Authorization required, but no authorization protocol specified
+
+xcb_connection_has_error() returned true
+kiekje: [app::flow] timing trigger -> instance: 1.9 ms
+kiekje: [app::flow] timing instance -> frames: 188.8 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+it appears your Wayland compositor does not support the Session Lock protocol
+kiekje: [app::flow] timing trigger -> overlay painted: 501.0 ms
+kiekje: [editor] debug: annotations: 1
+kiekje: [editor] debug: annotations: 2
+kiekje: [editor] debug: annotations: 1
+kiekje: [editor] debug: annotations: 2
+kiekje: [editor] debug: annotations: 3
+kiekje: [editor] debug: annotations: 0
+kiekje: [editor] debug: annotations: 3
+kiekje: [app::flow] selection canceled, nothing saved
+=== settings persist ===
+kiekje: [app] using the GTK clipboard: the compositor does not offer ext_data_control_manager_v1
+kiekje: [ocr] debug: Tesseract did not load: Tesseract is not installed, install the tesseract package
+MESA-EGL: warning: failed to get driver name for fd -1
+MESA-EGL: warning: MESA-LOADER: failed to retrieve device information
+MESA-EGL: warning: failed to get driver name for fd -1
+Authorization required, but no authorization protocol specified
+
+MESA: error: ZINK: failed to choose pdev
+MESA-EGL: warning: egl: failed to create dri2 screen
+kiekje: [overlay] overlay warmed up in 191.3 ms
+kiekje: [app::startup] window capture is off: this desktop does not report where its windows are; window capture works on Plasma 6 and Hyprland
+kiekje: [app::startup] text capture is off: Tesseract is not installed
+kiekje: [app::tray] warning: tray is off: no tray host is running: org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+kiekje: [ui::icons] debug: pinned 420 icon lookups for scales [1]
+it appears your Wayland compositor does not support the Session Lock protocol

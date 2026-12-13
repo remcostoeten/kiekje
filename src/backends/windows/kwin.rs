@@ -181,7 +181,8 @@ const windows = workspace.stackingOrder.map((window) => {{
     y: frame.y,
     width: frame.width,
     height: frame.height,
-    normal: Boolean(window.normalWindow || window.dialog),
+    normal: Boolean((window.normalWindow || window.dialog)
+      && (window.moveable || !window.skipSwitcher)),
     minimized: Boolean(window.minimized),
     hidden: Boolean(window.hidden || window.deleted),
     onDesktop: Boolean(window.onAllDesktops
@@ -219,7 +220,8 @@ struct ReportedWindow {
 /// topmost first.
 ///
 /// Keeps normal windows and dialogs that are not minimized or hidden and sit on the current
-/// virtual desktop and activity. Panels, the desktop and notifications are dropped.
+/// virtual desktop and activity. Panels, the desktop and notifications are dropped, and so are
+/// layer-shell surfaces, which KWin calls normal when it does not know their scope.
 ///
 /// # Examples
 ///
@@ -318,6 +320,7 @@ mod tests {
         assert!(source.contains(r#"callDBus(":1.42", "/dev/remcostoeten/Kiekje/WindowReport""#));
         assert!(source.contains("workspace.stackingOrder"));
         assert!(source.contains("String(window.internalId)"));
+        assert!(source.contains("window.moveable || !window.skipSwitcher"));
     }
 
     #[test]

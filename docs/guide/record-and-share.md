@@ -5,7 +5,7 @@ description: WebM or MP4 screen and region recording through the ScreenCast port
 
 # Record and share
 
-Region recording has been seen in use on one physical KDE Plasma machine. Up to 0.1.0-alpha.14, recording a screen or window wider than 2560 pixels fails with a GStreamer negotiation error; [record a region](#record-a-region) on such a screen instead. In those versions recording as a GIF, from the overlay, the editor or the dock, saves the WebM but makes no GIF; export the GIF from the gallery instead. Both are fixed in the next release, and the fixes are unverified on a real desktop. Recording audio, GIF export from a real recording and the live upload are unverified on a real desktop. The [support matrix](/reference/support) has the status per feature and the [lab results](/project/lab-results#normal-use-on-plasma) have the counts.
+Region recording has been seen in use on one physical KDE Plasma machine. Up to 0.1.0-alpha.14, recording a screen or window wider than 2560 pixels fails with a GStreamer negotiation error; [record a region](#record-a-region) on such a screen instead. In those versions recording as a GIF, from the overlay, the editor or the dock, saves the WebM but makes no GIF; export the GIF from the gallery instead. Both are fixed since 0.1.0-alpha.15. The [support matrix](/reference/support) has the status per feature and the [lab results](/project/lab-results#normal-use-on-plasma) have the counts.
 
 ## Screen recording
 
@@ -26,7 +26,7 @@ kiekje record pause
 kiekje record resume
 ```
 
-While a recording runs, the tray menu and the capture menu have Pause recording, which turns into Resume recording while it is paused. The Pause or resume a recording shortcut (`[shortcuts] pause-recording`, off until you set a key in Settings) does the same. The paused time is left out of the file, and sound and video stay in sync after it. A region recording shows Paused over the region and turns its outline grey while paused. Stopping a paused recording saves what was recorded before the pause. Pause and resume are unverified on a real desktop.
+While a recording runs, the tray menu and the capture menu have Pause recording, which turns into Resume recording while it is paused. The Pause or resume a recording shortcut (`[shortcuts] pause-recording`, off until you set a key in Settings) does the same. The paused time is left out of the file, and sound and video stay in sync after it. A region recording shows Paused over the region and turns its outline grey while paused. Stopping a paused recording saves what was recorded before the pause. In 0.1.0-alpha.15 resuming stalls the recording; that is fixed after it.
 
 ## Record a region
 
@@ -72,7 +72,7 @@ For MP4 Kiekje looks up the H.264 encoder when the recording starts and takes th
 
 Without `mp4mux`, `h264parse` or any H.264 encoder, the MP4 choice in Settings is off with the reason, and a config set to `"mp4"` makes the recording fail with a notification naming the package. `kiekje doctor` lists the encoders it would use under `mp4 recording`. The gallery's poster frame and GIF export decode the MP4, which needs an H.264 decoder such as `avdec_h264` from `gst-libav`.
 
-MP4 recording is unverified on a real desktop; its pipeline has unit tests only.
+MP4 with x264 was run in a full headless Plasma session. Encoding with VA-API is unverified.
 
 Next on the list: pause and resume. It does not exist yet.
 
@@ -96,7 +96,7 @@ after_capture = true
 after_recording = true
 ```
 
-Uploading right after a capture or recording is unverified on a real desktop and against a live host.
+Both were run in a full headless Plasma session: a capture to Litterbox, and captures, recordings and GIFs to a local server.
 
 What leaves your machine is the one file you picked, or with the switches above every new capture or recording, uploaded as `capture.<extension>`, so the file name stays local. The file streams from disk, so a large recording does not have to fit in memory. Anyone with the link can open the file. The [privacy page](/guide/privacy) lists every request Kiekje can make.
 

@@ -542,3 +542,60 @@ Run on 2026-11-30 with KWin 6.8.2 on its virtual output at 1600x900, in a privat
 | Gallery row whose file was removed while the gallery was open | Qt 6 app | An empty drop. The gallery had not marked it missing yet |
 
 Flatpak targets, pins made on the overlay, fractional scale, several monitors, Hyprland and GNOME were not run.
+
+# Full Plasma session, headless
+
+Run on 2026-12-13 with Plasma 6.8.2, GTK 4.24.1, PipeWire 1.6.11 and GStreamer 1.28.9 on an i7-10700F. KWin ran on its virtual output in a private session bus and home folder, with plasmashell, Klipper, the KDE portals and PipeWire with a null sink. The pointer and keyboard went through KWin's fake input protocol. The build was master at `1fb801c` plus the fixes below. No physical desktop was involved.
+
+Two layouts: two 1920x1080 outputs at scale 1, and one 5760x3240 output at scale 1.5.
+
+| Area | What ran | Result |
+| --- | --- | --- |
+| Window capture | `capture window` and a click, W and Enter, a click in a region capture | 800x500 and, at scale 1.5, 960x763 for a 640x508 window |
+| Region | Drag, across two outputs, keyboard only, F for a monitor, Shift+R, `capture repeat` | Every size as selected |
+| Inline editor | Box, arrow and pen by mouse, a box by keyboard, the style menu, Ctrl+arrows and arrows on the region | The restyled shape alone changed colour, and the saved file matched |
+| Loupe and colours | Position and colour under the pointer, C | `#232627` on the clipboard and under Colours |
+| Countdown | `--delay 5`, then Escape | Cancelled, no file |
+| Monitor unplug | Output disabled during a drag | One notification, no file |
+| Pins | From the overlay and `kiekje pin`: arrows, Shift+arrows, drag, zoom, opacity, menu, Escape | Moved by 1, 10 and the dragged distance |
+| Edge dock | All five buttons | Each did its job |
+| Text | Region over a toolbar | Read, with icons read as stray characters |
+| Recording through the portal | Screen and region, WebM and MP4 (x264), pause, stop while paused, Escape twice | Saved, and cancelled without a file |
+| GIF | From the dock and from GIF mode | 650x350, and 800x444 from a 1350x750 region |
+| Sound | A 440 Hz tone on the null sink | Present for the whole recording |
+| Upload after capture | Litterbox with a 1 hour expiry, and a local `.sxcu` host | The downloaded file was byte-identical |
+| Upload after recording | WebM, MP4 and GIF to the local host | Link copied; a GIF recording sent only the GIF |
+| Failed upload | The local host answered 500 | One notification, the image stayed on the clipboard |
+| Gallery | Unsaved badge, filter and Keep, missing files, `kiekje import`, Colours | As documented |
+| Tray | Popover and native menu | Both opened next to the icon |
+| Settings | Start at login, Check now | Entry written, newest release reported |
+
+The run found these bugs, all fixed in the same change:
+
+- KWin sends no frames while the screen is still. The MP4 muxer waited for video, the sound queue filled and the sound source stalled: 2.3 seconds of sound in an 11.2 second file, and 6.6 to 7.2 seconds to stop. The last frame is now repeated every 200 ms, and stopping took 153 to 201 ms in 3 runs.
+- Opening GStreamer's `valve` on resume asks the source to renegotiate, which made `pipewiresrc` reconnect. Stopping then took 9 seconds or ran into the 10 second limit. With that request held back it took 162 to 183 ms in 4 runs.
+- KWin calls layer-shell surfaces with an unknown scope normal windows, so the edge dock's strip and dunst popups could be picked.
+- The edge dock read monitor positions before KWin had set them after a replug, and showed on both outputs.
+- A pin had no accessible name, because GTK ignores a label on a generic widget.
+
+**Icon cache crash (issue 100).** The overlay was opened and closed 200 times with the workaround and 400 times without it, with the capture menu every tenth time. Neither crashed, so the crash is still not reproduced.
+
+Not covered: physical screens, a real login, VA-API encoding, the microphone, KWallet, and Spectacle's hold on Print, which has to be cleared by hand.
+
+# Desktop VMs after the fixes
+
+Run on 2026-12-13 with `lab/kiekje-lab all` on the single layout, software rendering, release builds. Each VM was reset to its clean snapshot first.
+
+| VM | Passed | Failed | Unverified or unavailable |
+| --- | --- | --- | --- |
+| Plasma 6.8.4 | 17 | 0 | 1 |
+| Hyprland 0.57.2 | 17 | 0 | 1 |
+| sway 1.12, Arch | 16 | 0 | 2 |
+| sway 1.11, Ubuntu 26.04 | 16 | 0 | 2 |
+| GNOME 50.5, Fedora 44 | 14 | 0 | 4 |
+
+`shortcuts` and `shortcut_persist` stay unverified where the desktop asks in a dialog or has no GlobalShortcuts portal. Clipboard checks stay unverified on GNOME, which has no data-control protocol. On Ubuntu the Screenshot portal refused all 5 forced captures with response code 2; it was unavailable there in October too, and Kiekje captures through wlr-screencopy or ext-image-copy-capture on sway.
+
+**Memory.** The first runs failed the memory check on Hyprland and Sway: after the editor had been used, the heap grew 33 MB over 40 full-screen captures on Hyprland. `malloc_stats` showed no leak. Memory in use stayed at 237 to 245 MB over 30 more overlays and edits, while glibc held up to 83 MB of freed memory. Kiekje now calls `malloc_trim` two seconds after a capture. On Hyprland, 80 captures after 15 edits ended at 178 MB in place of 236 MB, and 48 further edits stayed between 236 and 250 MB.
+
+**Triggers right after a save.** A capture triggered within milliseconds of the previous file being written is dropped, because the first one is still being added to the library. The lab now waits 300 ms between captures in `save_burst`.

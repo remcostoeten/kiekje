@@ -6,7 +6,20 @@ All notable changes to Kiekje. The full notes for each release, including what w
 
 ### Added
 
+- Right-click on the editor canvas opens a style menu with the palette and the stroke width, or the font size for text.
+- Upload each capture, recording or GIF as soon as it is saved and copy the link, under `[upload] after_capture` and `after_recording`. Both are off by default.
 - Open a finished recording or GIF export in Brave or the default browser, under `[recording] open_after` and Open after recording in Settings, Capture. Off by default.
+- Import from folders in the gallery and `kiekje import` add files the gallery does not list.
+
+### Fixed
+
+- A recording of a still screen kept its picture but lost its sound after about two seconds in MP4, and took up to 10 seconds to stop.
+- Resuming a paused recording made the screen source reconnect and stall, so stopping took 10 seconds and the file could be damaged.
+- A capture that the gallery can't list is reported in a notification and in `kiekje doctor`.
+- W, Tab and a click on the overlay no longer pick the edge dock's hidden strip or notification popups as a window on Plasma.
+- The edge dock moves to the right screen when a monitor is plugged in or moved. It could show on two screens at once.
+- Screen readers announce a pinned capture and its keys.
+- The gallery names the right switch when uploads are off.
 
 ## [0.1.0-alpha.15] - 2026-12-11
 

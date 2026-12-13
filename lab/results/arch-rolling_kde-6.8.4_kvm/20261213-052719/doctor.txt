@@ -1,0 +1,43 @@
+kiekje doctor  v0.1.0-alpha.15
+
+Session
+  type              wayland
+  desktop           KDE
+  overlay           layer-shell
+  pins              kept on top
+  window snap       kwin-scripting
+  window capture    kwin-scripting
+  daemon            not running
+  tray              tray host found
+  clipboard         Klipper
+  recording         unavailable, GStreamer has no pipewiresrc element, install the GStreamer PipeWire plugin (gst-plugin-pipewire on Arch, gstreamer1.0-pipewire on Debian and Ubuntu, pipewire-gstreamer on Fedora)
+  mp4 recording     unavailable, GStreamer has no pipewiresrc element, install the GStreamer PipeWire plugin (gst-plugin-pipewire on Arch, gstreamer1.0-pipewire on Debian and Ubuntu, pipewire-gstreamer on Fedora)
+  text capture      unavailable, Tesseract is not installed
+  upload            off
+  kwin access       desktop file installed
+
+Storage
+  config            ~/.config/kiekje/config.toml (not written yet)
+  fonts             Geist and Geist Mono
+  folder            ~/Pictures/Kiekje
+  file name         kiekje-{mode}-{date}-{time}.png
+
+Monitors
+  Virtual-1         1280x800 at 0,0, scale 1
+
+Portals
+  Screenshot        v2
+  ScreenCast        v6
+  GlobalShortcuts   v2
+
+Capture backends
+  ● kwin-screenshot2        used first  can include the pointer, full resolution, not in Flatpak
+  ● xdg-desktop-portal      fallback    no pointer, may be scaled down, works in Flatpak
+  ○ ext-image-copy-capture  this compositor does not offer it
+  ○ wlr-screencopy          this compositor does not offer it
+  If the first one fails, the next one down takes over.
+
+Problems
+  ! Text capture is unavailable: Tesseract is not installed, install the tesseract package
+    install tesseract and tesseract-data-eng
+

@@ -1,0 +1,640 @@
+libEGL warning: failed to get driver name for fd -1
+
+libEGL warning: MESA-LOADER: failed to retrieve device information
+
+libEGL warning: failed to get driver name for fd -1
+
+MESA: error: ZINK: failed to choose pdev
+libEGL warning: egl: failed to create dri2 screen
+kiekje: [overlay] overlay warmed up in 1275.2 ms
+kiekje: [app::startup] window capture is off: this desktop does not report where its windows are; window capture works on Plasma 6 and Hyprland
+kiekje: [app::startup] text capture is off: Tesseract is not installed
+kiekje: [app::startup] wrote the default config to /home/kiek/.config/kiekje/config.toml
+kiekje: [app::tray] tray shown through StatusNotifierItem
+kiekje: [app::shortcuts] warning: global shortcuts are off: no GlobalShortcuts portal: GDBus.Error:org.freedesktop.DBus.Error.InvalidArgs: No such interface “org.freedesktop.portal.GlobalShortcuts”
+=== fullscreen auto 1 ===
+kiekje: [app::flow] timing trigger -> instance: 2.2 ms
+kiekje: [app::flow] timing instance -> frames: 72.5 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 305.3 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== fullscreen auto 2 ===
+kiekje: [app::flow] timing trigger -> instance: 2.7 ms
+kiekje: [app::flow] timing instance -> frames: 10.7 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 17.3 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== fullscreen auto 3 ===
+kiekje: [app::flow] timing trigger -> instance: 3.5 ms
+kiekje: [app::flow] timing instance -> frames: 9.6 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 16.6 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== fullscreen auto 4 ===
+kiekje: [app::flow] timing trigger -> instance: 3.0 ms
+kiekje: [app::flow] timing instance -> frames: 11.6 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 18.9 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== fullscreen auto 5 ===
+kiekje: [app::flow] timing trigger -> instance: 3.2 ms
+kiekje: [app::flow] timing instance -> frames: 9.5 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 16.9 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== fullscreen wlroots 1 ===
+kiekje: [app::flow] timing trigger -> instance: 2.5 ms
+kiekje: [app::flow] timing instance -> frames: 8.1 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 15.2 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== fullscreen wlroots 2 ===
+kiekje: [app::flow] timing trigger -> instance: 3.6 ms
+kiekje: [app::flow] timing instance -> frames: 12.3 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 20.8 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== fullscreen wlroots 3 ===
+kiekje: [app::flow] timing trigger -> instance: 3.3 ms
+kiekje: [app::flow] timing instance -> frames: 10.8 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 20.4 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== fullscreen wlroots 4 ===
+kiekje: [app::flow] timing trigger -> instance: 3.0 ms
+kiekje: [app::flow] timing instance -> frames: 7.2 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 14.1 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== fullscreen wlroots 5 ===
+kiekje: [app::flow] timing trigger -> instance: 2.3 ms
+kiekje: [app::flow] timing instance -> frames: 9.0 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 15.1 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== fullscreen portal 1 ===
+kiekje: [app::flow] timing trigger -> instance: 2.3 ms
+kiekje: [app::flow] timing instance -> frames: 8.3 ms
+kiekje: [app::flow] error: capture failed: backend unavailable: portal returned response code 2
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== fullscreen portal 2 ===
+kiekje: [app::flow] timing trigger -> instance: 3.2 ms
+kiekje: [app::flow] timing instance -> frames: 14.0 ms
+kiekje: [app::flow] error: capture failed: backend unavailable: portal returned response code 2
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== fullscreen portal 3 ===
+kiekje: [app::flow] timing trigger -> instance: 3.5 ms
+kiekje: [app::flow] timing instance -> frames: 13.5 ms
+kiekje: [app::flow] error: capture failed: backend unavailable: portal returned response code 2
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== fullscreen portal 4 ===
+kiekje: [app::flow] timing trigger -> instance: 3.4 ms
+kiekje: [app::flow] timing instance -> frames: 13.9 ms
+kiekje: [app::flow] error: capture failed: backend unavailable: portal returned response code 2
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== fullscreen portal 5 ===
+kiekje: [app::flow] timing trigger -> instance: 2.8 ms
+kiekje: [app::flow] timing instance -> frames: 8.6 ms
+kiekje: [app::flow] error: capture failed: backend unavailable: portal returned response code 2
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== pixels fullscreen ===
+kiekje: [app::flow] timing trigger -> instance: 3.0 ms
+kiekje: [app::flow] timing instance -> frames: 9.7 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 17.2 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-06-07-36.png
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== region escape ===
+kiekje: [app::flow] timing trigger -> instance: 2.7 ms
+kiekje: [app::flow] timing instance -> frames: 28.3 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> overlay painted: 501.7 ms
+kiekje: [app::flow] warning: a capture is already running, ignoring this trigger
+kiekje: [app::flow] selection canceled, nothing saved
+=== region select ===
+kiekje: [app::flow] timing trigger -> instance: 2.7 ms
+kiekje: [app::flow] timing instance -> frames: 9.3 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> overlay painted: 34.2 ms
+kiekje: [app::flow] selected 641x401+319+199 on Virtual-1
+kiekje: [app::flow] timing trigger -> clipboard offered: 3759.7 ms
+kiekje: [app::save] copied 641x401 to the clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-region-2026-12-13-06-07-43.png
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== memory 1 1 ===
+kiekje: [app::flow] timing trigger -> instance: 25.0 ms
+kiekje: [app::flow] timing instance -> frames: 18.5 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 49.1 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== memory 1 2 ===
+kiekje: [app::flow] timing trigger -> instance: 2.8 ms
+kiekje: [app::flow] timing instance -> frames: 10.0 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 17.2 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== memory 1 3 ===
+kiekje: [app::flow] timing trigger -> instance: 2.8 ms
+kiekje: [app::flow] timing instance -> frames: 9.2 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 16.6 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== memory 1 4 ===
+kiekje: [app::flow] timing trigger -> instance: 2.3 ms
+kiekje: [app::flow] timing instance -> frames: 7.4 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 14.4 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== memory 1 5 ===
+kiekje: [app::flow] timing trigger -> instance: 2.5 ms
+kiekje: [app::flow] timing instance -> frames: 8.5 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 15.4 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== memory 1 6 ===
+kiekje: [app::flow] timing trigger -> instance: 2.4 ms
+kiekje: [app::flow] timing instance -> frames: 8.7 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 16.7 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== memory 1 7 ===
+kiekje: [app::flow] timing trigger -> instance: 2.2 ms
+kiekje: [app::flow] timing instance -> frames: 8.4 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 15.7 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== memory 1 8 ===
+kiekje: [app::flow] timing trigger -> instance: 2.5 ms
+kiekje: [app::flow] timing instance -> frames: 9.0 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 17.0 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== memory 1 9 ===
+kiekje: [app::flow] timing trigger -> instance: 2.5 ms
+kiekje: [app::flow] timing instance -> frames: 9.4 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 16.8 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== memory 1 10 ===
+kiekje: [app::flow] timing trigger -> instance: 2.6 ms
+kiekje: [app::flow] timing instance -> frames: 8.9 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 16.2 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== memory 2 1 ===
+kiekje: [app::flow] timing trigger -> instance: 2.9 ms
+kiekje: [app::flow] timing instance -> frames: 11.0 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 18.9 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== memory 2 2 ===
+kiekje: [app::flow] timing trigger -> instance: 3.1 ms
+kiekje: [app::flow] timing instance -> frames: 8.6 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 17.3 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== memory 2 3 ===
+kiekje: [app::flow] timing trigger -> instance: 2.5 ms
+kiekje: [app::flow] timing instance -> frames: 8.2 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 16.6 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== memory 2 4 ===
+kiekje: [app::flow] timing trigger -> instance: 3.1 ms
+kiekje: [app::flow] timing instance -> frames: 7.7 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 17.0 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== memory 2 5 ===
+kiekje: [app::flow] timing trigger -> instance: 2.7 ms
+kiekje: [app::flow] timing instance -> frames: 8.7 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 17.6 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== memory 2 6 ===
+kiekje: [app::flow] timing trigger -> instance: 3.5 ms
+kiekje: [app::flow] timing instance -> frames: 8.4 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 17.3 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== memory 2 7 ===
+kiekje: [app::flow] timing trigger -> instance: 2.3 ms
+kiekje: [app::flow] timing instance -> frames: 8.3 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 16.0 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== memory 2 8 ===
+kiekje: [app::flow] timing trigger -> instance: 2.6 ms
+kiekje: [app::flow] timing instance -> frames: 9.1 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 17.1 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== memory 2 9 ===
+kiekje: [app::flow] timing trigger -> instance: 2.4 ms
+kiekje: [app::flow] timing instance -> frames: 7.7 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 16.1 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== memory 2 10 ===
+kiekje: [app::flow] timing trigger -> instance: 2.2 ms
+kiekje: [app::flow] timing instance -> frames: 9.4 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 16.7 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== memory 3 1 ===
+kiekje: [app::flow] timing trigger -> instance: 2.5 ms
+kiekje: [app::flow] timing instance -> frames: 11.5 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 19.6 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== memory 3 2 ===
+kiekje: [app::flow] timing trigger -> instance: 2.6 ms
+kiekje: [app::flow] timing instance -> frames: 9.5 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 18.0 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== memory 3 3 ===
+kiekje: [app::flow] timing trigger -> instance: 3.0 ms
+kiekje: [app::flow] timing instance -> frames: 10.5 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 19.4 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== memory 3 4 ===
+kiekje: [app::flow] timing trigger -> instance: 2.8 ms
+kiekje: [app::flow] timing instance -> frames: 7.9 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 15.8 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== memory 3 5 ===
+kiekje: [app::flow] timing trigger -> instance: 3.2 ms
+kiekje: [app::flow] timing instance -> frames: 10.5 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 21.3 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== memory 3 6 ===
+kiekje: [app::flow] timing trigger -> instance: 2.3 ms
+kiekje: [app::flow] timing instance -> frames: 7.3 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 16.7 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== memory 3 7 ===
+kiekje: [app::flow] timing trigger -> instance: 2.6 ms
+kiekje: [app::flow] timing instance -> frames: 8.8 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 16.1 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== memory 3 8 ===
+kiekje: [app::flow] timing trigger -> instance: 2.7 ms
+kiekje: [app::flow] timing instance -> frames: 8.0 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 15.3 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== memory 3 9 ===
+kiekje: [app::flow] timing trigger -> instance: 2.4 ms
+kiekje: [app::flow] timing instance -> frames: 9.8 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 17.7 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== memory 3 10 ===
+kiekje: [app::flow] timing trigger -> instance: 2.8 ms
+kiekje: [app::flow] timing instance -> frames: 8.5 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 16.7 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== memory 4 1 ===
+kiekje: [app::flow] timing trigger -> instance: 2.6 ms
+kiekje: [app::flow] timing instance -> frames: 8.5 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 15.6 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== memory 4 2 ===
+kiekje: [app::flow] timing trigger -> instance: 2.1 ms
+kiekje: [app::flow] timing instance -> frames: 8.8 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 15.5 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== memory 4 3 ===
+kiekje: [app::flow] timing trigger -> instance: 3.0 ms
+kiekje: [app::flow] timing instance -> frames: 8.7 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 17.5 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== memory 4 4 ===
+kiekje: [app::flow] timing trigger -> instance: 2.3 ms
+kiekje: [app::flow] timing instance -> frames: 9.2 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 17.4 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== memory 4 5 ===
+kiekje: [app::flow] timing trigger -> instance: 2.5 ms
+kiekje: [app::flow] timing instance -> frames: 11.4 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 18.2 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== memory 4 6 ===
+kiekje: [app::flow] timing trigger -> instance: 2.2 ms
+kiekje: [app::flow] timing instance -> frames: 10.2 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 17.3 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== memory 4 7 ===
+kiekje: [app::flow] timing trigger -> instance: 2.8 ms
+kiekje: [app::flow] timing instance -> frames: 8.0 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 16.3 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== memory 4 8 ===
+kiekje: [app::flow] timing trigger -> instance: 2.2 ms
+kiekje: [app::flow] timing instance -> frames: 7.7 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 14.5 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== memory 4 9 ===
+kiekje: [app::flow] timing trigger -> instance: 3.1 ms
+kiekje: [app::flow] timing instance -> frames: 7.7 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 16.9 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== memory 4 10 ===
+kiekje: [app::flow] timing trigger -> instance: 3.3 ms
+kiekje: [app::flow] timing instance -> frames: 11.9 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 20.3 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== save burst ===
+kiekje: [app::flow] timing trigger -> instance: 2.7 ms
+kiekje: [app::flow] timing instance -> frames: 9.1 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 17.5 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-06-08-18.png
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+kiekje: [app::flow] timing trigger -> instance: 6.6 ms
+kiekje: [app::flow] timing instance -> frames: 14.3 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 32.0 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-06-08-19.png
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+kiekje: [app::flow] timing trigger -> instance: 2.5 ms
+kiekje: [app::flow] timing instance -> frames: 72.9 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 80.0 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-06-08-19-2.png
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+kiekje: [app::flow] timing trigger -> instance: 2.1 ms
+kiekje: [app::flow] timing instance -> frames: 7.8 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 14.9 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-06-08-20.png
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+kiekje: [app::flow] timing trigger -> instance: 2.7 ms
+kiekje: [app::flow] timing instance -> frames: 8.1 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 16.5 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-06-08-21.png
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+kiekje: [app::flow] timing trigger -> instance: 2.7 ms
+kiekje: [app::flow] timing instance -> frames: 9.5 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 17.8 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-06-08-22.png
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+kiekje: [app::flow] timing trigger -> instance: 2.4 ms
+kiekje: [app::flow] timing instance -> frames: 7.0 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 15.3 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-06-08-23.png
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+kiekje: [app::flow] timing trigger -> instance: 2.4 ms
+kiekje: [app::flow] timing instance -> frames: 24.6 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 31.6 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-06-08-24.png
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+kiekje: [app::flow] timing trigger -> instance: 2.6 ms
+kiekje: [app::flow] timing instance -> frames: 8.7 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 16.2 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-06-08-25.png
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+kiekje: [app::flow] timing trigger -> instance: 2.9 ms
+kiekje: [app::flow] timing instance -> frames: 6.6 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 15.2 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-06-08-25-2.png
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== read-only save ===
+kiekje: [app::flow] timing trigger -> instance: 2.5 ms
+kiekje: [app::flow] timing instance -> frames: 16.3 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 23.9 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [app::save] error: save failed: Permission denied (os error 13)
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+kiekje: [app::flow] timing trigger -> instance: 4.5 ms
+kiekje: [app::flow] timing instance -> frames: 16.3 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 25.7 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-06-08-27.png
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+=== missing backend kwin ===
+kiekje: [app::flow] timing trigger -> instance: 2.2 ms
+kiekje: [app::flow] timing instance -> frames: 2.5 ms
+kiekje: [app::flow] error: capture failed: backend unavailable: no `kwin` capture backend in this session; run `kiekje doctor`
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+kiekje: [app::flow] timing trigger -> instance: 2.2 ms
+kiekje: [app::flow] timing instance -> frames: 9.1 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 17.3 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+kiekje: [ocr] debug: Tesseract did not load: Tesseract is not installed, install the tesseract package
+libEGL warning: failed to get driver name for fd -1
+
+libEGL warning: MESA-LOADER: failed to retrieve device information
+
+libEGL warning: failed to get driver name for fd -1
+
+MESA: error: ZINK: failed to choose pdev
+libEGL warning: egl: failed to create dri2 screen
+kiekje: [overlay] overlay warmed up in 196.8 ms
+kiekje: [app::startup] window capture is off: this desktop does not report where its windows are; window capture works on Plasma 6 and Hyprland
+kiekje: [app::startup] text capture is off: Tesseract is not installed
+kiekje: [app::startup] 13 library entries changed missing state
+kiekje: [ui::icons] debug: pinned 420 icon lookups for scales [1]
+kiekje: [app::tray] tray shown through StatusNotifierItem
+kiekje: [app::shortcuts] warning: global shortcuts are off: no GlobalShortcuts portal: GDBus.Error:org.freedesktop.DBus.Error.InvalidArgs: No such interface “org.freedesktop.portal.GlobalShortcuts”
+=== pin zoom ===
+kiekje: [app::panels] pinned /home/kiek/kiekje-results/ubuntu-26.04_sway-1.11_kvm/20261213-055914/png/fullscreen.png
+kiekje: [ocr] debug: Tesseract did not load: Tesseract is not installed, install the tesseract package
+kiekje: [app::startup] window capture is off: this desktop does not report where its windows are; window capture works on Plasma 6 and Hyprland
+kiekje: [app::startup] text capture is off: Tesseract is not installed
+libEGL warning: failed to get driver name for fd -1
+
+libEGL warning: MESA-LOADER: failed to retrieve device information
+
+libEGL warning: failed to get driver name for fd -1
+
+MESA: error: ZINK: failed to choose pdev
+libEGL warning: egl: failed to create dri2 screen
+kiekje: [overlay] overlay warmed up in 230.9 ms
+kiekje: [app::tray] tray shown through StatusNotifierItem
+kiekje: [ui::icons] debug: pinned 420 icon lookups for scales [1]
+kiekje: [app::shortcuts] warning: global shortcuts are off: no GlobalShortcuts portal: GDBus.Error:org.freedesktop.DBus.Error.InvalidArgs: No such interface “org.freedesktop.portal.GlobalShortcuts”
+=== editor undo ===
+kiekje: [app::flow] timing trigger -> instance: 2.2 ms
+kiekje: [app::flow] timing instance -> frames: 8.5 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> overlay painted: 335.5 ms
+kiekje: [editor] debug: annotations: 1
+kiekje: [editor] debug: annotations: 2
+kiekje: [editor] debug: annotations: 1
+kiekje: [editor] debug: annotations: 2
+kiekje: [editor] debug: annotations: 3
+kiekje: [editor] debug: annotations: 0
+kiekje: [editor] debug: annotations: 3
+kiekje: [app::flow] selection canceled, nothing saved
+=== settings persist ===
+kiekje: [ocr] debug: Tesseract did not load: Tesseract is not installed, install the tesseract package
+kiekje: [app::startup] window capture is off: this desktop does not report where its windows are; window capture works on Plasma 6 and Hyprland
+kiekje: [app::startup] text capture is off: Tesseract is not installed
+libEGL warning: failed to get driver name for fd -1
+
+libEGL warning: MESA-LOADER: failed to retrieve device information
+
+libEGL warning: failed to get driver name for fd -1
+
+MESA: error: ZINK: failed to choose pdev
+libEGL warning: egl: failed to create dri2 screen
+kiekje: [overlay] overlay warmed up in 215.5 ms
+kiekje: [app::tray] tray shown through StatusNotifierItem
+kiekje: [ui::icons] debug: pinned 420 icon lookups for scales [1]
+kiekje: [app::shortcuts] warning: global shortcuts are off: no GlobalShortcuts portal: GDBus.Error:org.freedesktop.DBus.Error.InvalidArgs: No such interface “org.freedesktop.portal.GlobalShortcuts”

@@ -104,4 +104,4 @@ Saving is non-destructive. An edit from the gallery writes a new file with an `-
 
 ## Status
 
-The tools, the inline editor, the editor window, shape editing, the right-click menu and the rebindable keys are lab tested on sway. Undo and redo are unit tested. Everything is unverified on a real desktop. See the [support matrix](/reference/support).
+The tools, the inline editor, the editor window, shape editing, the right-click menu and the rebindable keys are lab tested on sway. Undo and redo are unit tested. The inline editor and its style menu also ran in a full headless Plasma session. See the [support matrix](/reference/support).

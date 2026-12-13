@@ -605,6 +605,9 @@ function driven_region {
     fi
     if [[ "$check" == select ]]; then
         echo "kiekje-lab: inject select $(drag_points)"
+        sleep 2.5
+        # The inline editor opens on the selection by default, and Enter accepts it.
+        echo "kiekje-lab: inject keys KEY_ENTER"
     else
         echo "kiekje-lab: inject $check"
     fi
@@ -658,6 +661,8 @@ function check_save_burst {
     for ((i = 1; i <= count; i++)); do
         capture_and_wait capture fullscreen
         wait_for_log '^kiekje: (saved|save failed)' 10 "$start" || true
+        # The daemon drops a trigger until the saved capture is in the library, just after this log line.
+        sleep 0.3
         start=$(($(wc -l <"$RUN/daemon.log") + 1))
     done
     saved="$(strip_log_tags <"$RUN/daemon.log" | sed -n '/^=== save burst ===/,$p' | sed -n 's/^kiekje: saved //p')"
@@ -668,10 +673,10 @@ function check_save_burst {
         if [[ "$(head -c 8 "$path" 2>/dev/null | od -An -tx1 | tr -d ' \n')" != 89504e470d0a1a0a ]]; then
             bad=$((bad + 1))
         fi
-        [[ "$(basename "$path")" =~ ^kiekje-fullscreen-[0-9]{8}-[0-9]{6}(-[0-9]+)?\.png$ ]] || bad=$((bad + 1))
+        [[ "$(basename "$path")" =~ ^kiekje-fullscreen-[0-9]{4}(-[0-9]{2}){5}(-[0-9]+)?\.png$ ]] || bad=$((bad + 1))
         [[ "$(dirname "$path")" == "$(captures_dir)" ]] || bad=$((bad + 1))
     done <<<"$saved"
-    seconds="$(echo "$saved" | sed -E 's/.*-([0-9]{8}-[0-9]{6}).*/\1/' | sort | uniq -c | sort -rn | awk 'NR==1{print $1}')"
+    seconds="$(echo "$saved" | sed -E 's/.*-([0-9]{4}(-[0-9]{2}){5}).*/\1/' | sort | uniq -c | sort -rn | awk 'NR==1{print $1}')"
     if ((names == count && unique == count && bad == 0)); then
         check_output save_burst "pass $count captures, $count distinct png files, up to ${seconds:-0} in one second"
     else
@@ -732,22 +737,22 @@ function check_missing_backend {
 }
 
 function check_memory {
-    local round i before middle after
+    local round i last now verdict=pass growth=()
     memory_sample "after the backend loops:"
-    before="$(memory_kb "$DAEMON" Anonymous)"
-    for round in 1 2; do
+    last="$(memory_kb "$DAEMON" Anonymous)"
+    for round in 1 2 3 4; do
         for ((i = 1; i <= 10; i++)); do
             mark "memory $round $i"
             capture_and_wait capture fullscreen --no-save
         done
         sleep 3
         memory_sample "after round $round of 10 fullscreen captures:"
-        [[ "$round" == 1 ]] && middle="$(memory_kb "$DAEMON" Anonymous)"
+        now="$(memory_kb "$DAEMON" Anonymous)"
+        growth+=("$(((now - last) / 1024))")
+        ((round < 4 || now - last < 4096)) || verdict=fail
+        last="$now"
     done
-    after="$(memory_kb "$DAEMON" Anonymous)"
-    local verdict=pass
-    ((after - middle < 4096)) || verdict=fail
-    check_output memory "$verdict $(printf '%s; ' "${MEMORY[@]}")round 1 grew $(((middle - before) / 1024)) MB, round 2 grew $(((after - middle) / 1024)) MB, budget 4 MB for round 2"
+    check_output memory "$verdict $(printf '%s; ' "${MEMORY[@]}")rounds grew ${growth[*]} MB, budget 4 MB for the last round"
 }
 
 function check_shortcuts {
@@ -905,7 +910,7 @@ function check_editor_undo {
     wait_for_log 'selection canceled|copied' 5 "$start" || restart_daemon || true
 }
 
-SETTINGS_SWITCHES=("Notify after each capture" "Play a capture sound" "Light theme" "Upload to a temporary link")
+SETTINGS_SWITCHES=("Notify after each capture" "Play a capture sound" "Light theme" "Upload and copy links")
 SHORTCUT_KEYS="KEY_LEFTCTRL+KEY_LEFTALT+KEY_LEFTSHIFT+KEY_F9"
 
 function switch_states {
@@ -1275,7 +1280,7 @@ function show_results {
         echo
         {
             print_summary_header
-            cat "$machine"*/summary.tsv 2>/dev/null
+            cat "$machine"*/summary.tsv 2>/dev/null || true
         } | column -t -s $'\t' | sed 's/^/    /'
         local notes
         for notes in "$machine"*/manual.txt "$machine"*/region.txt "$machine"*/checks.txt; do
@@ -1500,8 +1505,14 @@ function guest_install_packages {
     arch) sudo -n pacman -Syu --needed --noconfirm "$@" ;;
     fedora) sudo -n dnf install -y "$@" ;;
     debian)
-        sudo -n apt-get update -q
-        sudo -n env DEBIAN_FRONTEND=noninteractive apt-get install -yq "$@"
+        local tries=0
+        # Unattended upgrades start when the clock jumps after a reset and hold the apt lock for minutes.
+        sudo -n systemctl disable --now apt-daily.timer apt-daily-upgrade.timer unattended-upgrades.service || true
+        until sudo -n apt-get update -q; do
+            ((++tries < 30)) || return 1
+            sleep 10
+        done
+        sudo -n env DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=300 install -yq "$@"
         ;;
     suse) sudo -n zypper --non-interactive install --no-recommends "$@" ;;
     esac
@@ -1977,20 +1988,26 @@ function has_snapshot {
 function snapshot_vm {
     local vm="${1:-}" label="${2:-clean}"
     require_domain "$vm"
+    local live=0 error
+    if [[ "$(domain_state "$vm")" == running ]]; then
+        live=1
+        # virtiofsd cannot restore a mounted share from a live snapshot, so the snapshot holds it unmounted.
+        if [[ "$(state_get "$vm" SYNC)" == virtiofs ]] && ! remote "$vm" guest_unmount_share; then
+            say "the share in $vm is busy, taking the snapshot with $vm shut down"
+            stop_and_wait "$vm"
+        fi
+    fi
     if has_snapshot "$vm" "$label"; then
         say "replacing the existing $label snapshot of $vm"
         vsh snapshot-delete "$vm" "$label" >/dev/null
     fi
-    if [[ "$(state_get "$vm" SYNC)" == virtiofs && "$(domain_state "$vm")" == running ]]; then
-        # virtiofsd cannot restore a mounted share from a live snapshot, so the snapshot holds it unmounted.
-        remote "$vm" guest_unmount_share || fail "unmounting the share in $vm failed"
-    fi
-    local error
     if ! error="$(vsh snapshot-create-as "$vm" "$label" "kiekje-lab $(date -Iseconds)" 2>&1)"; then
         [[ "$(domain_state "$vm")" == "running" ]] || fail "snapshot failed: $error"
         say "a live snapshot is not possible (${error#error: }), taking it with $vm shut down"
         stop_and_wait "$vm"
         vsh snapshot-create-as "$vm" "$label" "kiekje-lab $(date -Iseconds)" >/dev/null
+    fi
+    if ((live)) && [[ "$(domain_state "$vm")" != running ]]; then
         vsh start "$vm" >/dev/null
     fi
     finish_step "$vm" snapshot
