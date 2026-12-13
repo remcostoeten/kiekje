@@ -4,6 +4,8 @@ All notable changes to Kiekje. The full notes for each release, including what w
 
 ## [Unreleased]
 
+## [0.1.0-alpha.16] - 2026-12-13
+
 ### Added
 
 - Right-click on the editor canvas opens a style menu with the palette and the stroke width, or the font size for text.
@@ -18,6 +20,7 @@ All notable changes to Kiekje. The full notes for each release, including what w
 - A capture that the gallery can't list is reported in a notification and in `kiekje doctor`.
 - W, Tab and a click on the overlay no longer pick the edge dock's hidden strip or notification popups as a window on Plasma.
 - The edge dock moves to the right screen when a monitor is plugged in or moved. It could show on two screens at once.
+- Memory that the overlay and the editor free goes back to the system after a capture, so a daemon that runs all day stays smaller.
 - Screen readers announce a pinned capture and its keys.
 - The gallery names the right switch when uploads are off.
 
@@ -246,7 +249,8 @@ All notable changes to Kiekje. The full notes for each release, including what w
 
 First alpha: region capture with an overlay, a gallery, an editor with shapes, text and crop, a tray, and settings.
 
-[Unreleased]: https://github.com/remcostoeten/kiekje/compare/v0.1.0-alpha.15...HEAD
+[Unreleased]: https://github.com/remcostoeten/kiekje/compare/v0.1.0-alpha.16...HEAD
+[0.1.0-alpha.16]: https://github.com/remcostoeten/kiekje/releases/tag/v0.1.0-alpha.16
 [0.1.0-alpha.15]: https://github.com/remcostoeten/kiekje/releases/tag/v0.1.0-alpha.15
 [0.1.0-alpha.14]: https://github.com/remcostoeten/kiekje/releases/tag/v0.1.0-alpha.14
 [0.1.0-alpha.13]: https://github.com/remcostoeten/kiekje/releases/tag/v0.1.0-alpha.13

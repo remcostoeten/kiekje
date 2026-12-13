@@ -45,6 +45,12 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.1.0-alpha.16" date="2026-12-13" type="development">
+      <url type="details">https://github.com/remcostoeten/kiekje/releases/tag/v0.1.0-alpha.16</url>
+      <description>
+        <p>Recordings keep their sound while the screen is still, and pausing one no longer stalls it. Right-click in the editor changes the colour and stroke, and a finished recording can open in the browser.</p>
+      </description>
+    </release>
     <release version="0.1.0-alpha.15" date="2026-12-11" type="development">
       <url type="details">https://github.com/remcostoeten/kiekje/releases/tag/v0.1.0-alpha.15</url>
       <description>
