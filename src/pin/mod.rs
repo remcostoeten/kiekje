@@ -266,6 +266,7 @@ fn show(
         .can_target(false)
         .build();
     let frame = gtk::Overlay::builder()
+        .accessible_role(gtk::AccessibleRole::Group)
         .css_classes(["pin"])
         .focusable(true)
         .build();

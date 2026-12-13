@@ -26,6 +26,8 @@ use crate::config::RecordingFormat;
 use crate::storage::{self, Stamp};
 use crate::{config, sound};
 
+// Compositors send no frames while the screen is still, and the muxer then holds the sound back until it stalls.
+const KEEPALIVE_MS: u32 = 200;
 const FINISH_WAIT: Duration = Duration::from_secs(10);
 const POSTER_WAIT: Duration = Duration::from_secs(10);
 const ERROR_POLL: Duration = Duration::from_millis(200);
@@ -652,7 +654,7 @@ fn pipeline(
     let video = encoders.video.stage(threads);
     let sound = audio_stage(audio, encoders.audio);
     Ok(format!(
-        "pipewiresrc fd={fd} path={node} do-timestamp=true \
+        "pipewiresrc fd={fd} path={node} do-timestamp=true keepalive-time={KEEPALIVE_MS} resend-last=true \
          ! video/x-raw,pixel-aspect-ratio=1/1 \
          ! videorate drop-only=true max-rate={MAX_RATE} \
          ! valve name={VIDEO_VALVE} drop=false \
@@ -771,6 +773,7 @@ mod tests {
         )
         .unwrap();
         assert!(description.starts_with("pipewiresrc fd=7 path=42 "));
+        assert!(description.contains(" keepalive-time=200 resend-last=true "));
         assert!(description.ends_with("filesink location=\"/home/a b/rec.webm\""));
     }
 

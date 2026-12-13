@@ -20,6 +20,7 @@ use crate::capture::{
 };
 use crate::config::{self, AfterSelection};
 use crate::editor::Finish;
+use crate::memory;
 use crate::notify::Notice;
 use crate::ocr;
 use crate::output::{self};
@@ -33,6 +34,12 @@ pub(super) fn start_capture(app: &gtk::Application, request: Request, session: &
         warn!("a capture is already running, ignoring this trigger");
         return;
     }
+    let idle_session = Rc::downgrade(session);
+    memory::trim_when_idle(move || {
+        idle_session
+            .upgrade()
+            .is_some_and(|session| session.busy.get())
+    });
     if request.delay.is_zero() {
         grab(app, request, session);
         return;

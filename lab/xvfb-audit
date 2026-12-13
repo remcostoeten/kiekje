@@ -157,7 +157,7 @@ function editor_undo {
     stop_session
 }
 
-SWITCHES=("Notify after each capture" "Play a capture sound" "Light theme" "Upload to a temporary link")
+SWITCHES=("Notify after each capture" "Play a capture sound" "Light theme" "Upload and copy links")
 
 function switch_states {
     local name

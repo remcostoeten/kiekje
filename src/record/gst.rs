@@ -1,4 +1,4 @@
-use std::ffi::{CStr, CString, c_char, c_int, c_uint, c_void};
+use std::ffi::{CStr, CString, c_char, c_int, c_uint, c_ulong, c_void};
 use std::fmt;
 use std::sync::OnceLock;
 use std::time::{Duration, Instant};
@@ -37,6 +37,8 @@ const MESSAGE_ERROR: c_uint = 1 << 1;
 const NANOS_PER_MILLI: u64 = 1_000_000;
 const CLOCK_TIME_NONE: u64 = u64::MAX;
 const POLL: Duration = Duration::from_millis(100);
+const PROBE_EVENT_UPSTREAM: c_uint = 1 << 7;
+const PROBE_DROP: c_int = 0;
 
 const GOOD_PLUGINS: &str = "the GStreamer good plugins (gst-plugins-good on Arch, gstreamer1.0-plugins-good on Debian and Ubuntu, gstreamer1-plugins-good on Fedora)";
 const BAD_PLUGINS: &str = "the GStreamer bad plugins (gst-plugins-bad on Arch, gstreamer1.0-plugins-bad on Debian and Ubuntu, gstreamer1-plugins-bad-free on Fedora)";
@@ -440,6 +442,14 @@ struct PauseApi {
     by_name: unsafe extern "C" fn(Pointer, *const c_char) -> Pointer,
     static_pad: unsafe extern "C" fn(Pointer, *const c_char) -> Pointer,
     set_offset: unsafe extern "C" fn(Pointer, i64),
+    add_probe: unsafe extern "C" fn(
+        Pointer,
+        c_uint,
+        unsafe extern "C" fn(Pointer, Pointer, Pointer) -> c_int,
+        Pointer,
+        Pointer,
+    ) -> c_ulong,
+    remove_probe: unsafe extern "C" fn(Pointer, c_ulong),
     running_time: unsafe extern "C" fn(Pointer) -> u64,
 }
 
@@ -460,6 +470,8 @@ fn pause_api() -> Result<&'static PauseApi, GstError> {
                     by_name: bind(core, c"gst_bin_get_by_name")?,
                     static_pad: bind(core, c"gst_element_get_static_pad")?,
                     set_offset: bind(core, c"gst_pad_set_offset")?,
+                    add_probe: bind(core, c"gst_pad_add_probe")?,
+                    remove_probe: bind(core, c"gst_pad_remove_probe")?,
                     running_time: bind(core, c"gst_element_get_current_running_time")?,
                 })
             }
@@ -473,8 +485,33 @@ fn pause_api() -> Result<&'static PauseApi, GstError> {
 pub struct Valve {
     api: &'static PauseApi,
     element: glib::Object,
+    input: glib::Object,
     pad: glib::Object,
     passes_end: bool,
+}
+
+unsafe extern "C" fn drop_event(_pad: Pointer, _info: Pointer, _data: Pointer) -> c_int {
+    PROBE_DROP
+}
+
+fn valve_pad(
+    api: &PauseApi,
+    element: &glib::Object,
+    name: &CStr,
+    side: &CStr,
+) -> Result<glib::Object, RecordError> {
+    // SAFETY: the valve is live and `side` is nul-terminated; the result is an owned reference or
+    // null.
+    let pad = unsafe { (api.static_pad)(element.as_ptr().cast(), side.as_ptr()) };
+    if pad.is_null() {
+        return Err(RecordError::Pipeline(format!(
+            "the {} valve has no {} pad",
+            name.to_string_lossy(),
+            side.to_string_lossy()
+        )));
+    }
+    // SAFETY: the pad reference is ours and not floating, so the wrapper takes it over.
+    Ok(unsafe { glib::Object::from_glib_full(pad.cast::<glib::gobject_ffi::GObject>()) })
 }
 
 fn forward_sticky_events(element: &glib::Object) -> bool {
@@ -512,22 +549,13 @@ impl Pipeline {
         // wrapper takes it over and releases it once.
         let element: glib::Object =
             unsafe { glib::Object::from_glib_full(element.cast::<glib::gobject_ffi::GObject>()) };
-        // SAFETY: the valve is live and `src` is nul-terminated; the result is an owned reference
-        // or null.
-        let pad = unsafe { (api.static_pad)(element.as_ptr().cast(), c"src".as_ptr()) };
-        if pad.is_null() {
-            return Err(RecordError::Pipeline(format!(
-                "the {} valve has no source pad",
-                name.to_string_lossy()
-            )));
-        }
-        // SAFETY: the pad reference is ours and not floating, so the wrapper takes it over.
-        let pad: glib::Object =
-            unsafe { glib::Object::from_glib_full(pad.cast::<glib::gobject_ffi::GObject>()) };
+        let input = valve_pad(api, &element, name, c"sink")?;
+        let pad = valve_pad(api, &element, name, c"src")?;
         let passes_end = forward_sticky_events(&element);
         Ok(Valve {
             api,
             element,
+            input,
             pad,
             passes_end,
         })
@@ -551,13 +579,23 @@ impl Pipeline {
 impl Valve {
     /// Lets buffers through when `open`, drops them otherwise.
     ///
+    /// The valve asks its source to renegotiate on every change, which makes `pipewiresrc`
+    /// reconnect its stream and stall, so that request is held back.
+    ///
     /// # Examples
     ///
     /// ```ignore
     /// valve.set_open(false);
     /// ```
     pub fn set_open(&self, open: bool) {
+        let input: Pointer = self.input.as_ptr().cast();
+        let null = std::ptr::null_mut();
+        // SAFETY: `input` is a live pad owned by this value and the callback uses no data.
+        let probe =
+            unsafe { (self.api.add_probe)(input, PROBE_EVENT_UPSTREAM, drop_event, null, null) };
         self.element.set_property("drop", !open);
+        // SAFETY: `probe` was just added to the same live pad.
+        unsafe { (self.api.remove_probe)(input, probe) };
     }
 
     /// Whether the end of the stream gets through while the valve is closed, which needs
@@ -787,6 +825,8 @@ pub fn ready_for_tests() -> bool {
 
 #[cfg(test)]
 mod tests {
+    use std::cell::Cell;
+
     use super::*;
 
     #[test]
@@ -809,6 +849,47 @@ mod tests {
                 .is_some_and(|detail| detail.contains("breaker"))
         );
         assert!(!failure.reason.contains("breaker"));
+    }
+
+    #[test]
+    fn pausing_does_not_ask_the_source_to_renegotiate() {
+        // GStreamer sends its own startup events from other threads, the valve from this one.
+        thread_local!(static EVENTS: Cell<usize> = const { Cell::new(0) });
+        unsafe extern "C" fn count(_pad: Pointer, _info: Pointer, _data: Pointer) -> c_int {
+            EVENTS.set(EVENTS.get() + 1);
+            1
+        }
+        if !ready_for_tests() {
+            return;
+        }
+        let pipeline =
+            Pipeline::start("fakesrc ! identity name=before ! valve name=gate ! fakesink").unwrap();
+        let valve = pipeline.valve(c"gate").unwrap();
+        // SAFETY: the pipeline is live and the name is nul-terminated; the reference is ours.
+        let before: glib::Object = unsafe {
+            glib::Object::from_glib_full(
+                (valve.api.by_name)(pipeline.element, c"before".as_ptr())
+                    .cast::<glib::gobject_ffi::GObject>(),
+            )
+        };
+        let source = valve_pad(valve.api, &before, c"before", c"src").unwrap();
+        let null = std::ptr::null_mut();
+        // SAFETY: `source` is a live pad and the callback uses no data.
+        unsafe {
+            (valve.api.add_probe)(
+                source.as_ptr().cast(),
+                PROBE_EVENT_UPSTREAM,
+                count,
+                null,
+                null,
+            )
+        };
+        EVENTS.set(0);
+        valve.set_open(false);
+        valve.set_open(true);
+        assert_eq!(EVENTS.get(), 0);
+        valve.element.set_property("drop", true);
+        assert_eq!(EVENTS.get(), 1);
     }
 
     #[test]

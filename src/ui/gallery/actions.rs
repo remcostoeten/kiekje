@@ -458,7 +458,7 @@ impl Gallery {
         };
         if !settings.enabled {
             gallery.say(
-                "Turn on Upload to a temporary link in Settings, General first",
+                "Turn on Upload and copy links in Settings, General first",
                 true,
             );
             return;

@@ -1,0 +1,4 @@
+lab_probe: monitor Virtual-1 1280x800+0+0 scale 1
+lab_probe: pattern shown
+lab_probe: wrote 22528 clipboard bytes to /home/kiek/kiekje-results/arch-rolling_kde-6.8.4_kvm/20261213-052719/png/fullscreen-clipboard.png
+lab_probe: wrote 6740 clipboard bytes to /home/kiek/kiekje-results/arch-rolling_kde-6.8.4_kvm/20261213-052719/png/region-clipboard.png

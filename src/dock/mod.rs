@@ -3,7 +3,7 @@ use std::rc::{Rc, Weak};
 use std::time::Duration;
 
 use gtk::prelude::*;
-use gtk::{gdk, gio, glib};
+use gtk::{gdk, glib};
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
 
 use crate::capture::monitors::{gdk_monitors, monitor_info};
@@ -91,7 +91,8 @@ struct State {
     hooks: Option<Hooks>,
     applied: Option<config::Dock>,
     surfaces: Vec<Rc<Surface>>,
-    watch: Option<(gio::ListModel, glib::SignalHandlerId)>,
+    watch: Vec<(glib::Object, glib::SignalHandlerId)>,
+    rebuild_queued: bool,
 }
 
 thread_local! {
@@ -168,7 +169,7 @@ fn rebuild() {
         let mut state = state.borrow_mut();
         (
             std::mem::take(&mut state.surfaces),
-            state.watch.take(),
+            std::mem::take(&mut state.watch),
             state.hooks.clone(),
             state.applied,
         )
@@ -176,8 +177,8 @@ fn rebuild() {
     for surface in old {
         surface.destroy();
     }
-    if let Some((monitors, handler)) = watch {
-        monitors.disconnect(handler);
+    for (watched, handler) in watch {
+        watched.disconnect(handler);
     }
     let (Some(hooks), Some(settings)) = (hooks, settings) else {
         return;
@@ -213,17 +214,34 @@ fn rebuild() {
         surfaces.len(),
         monitors.len()
     );
-    let watch = gdk::Display::default().map(|display| {
-        let monitors = display.monitors();
-        let handler = monitors.connect_items_changed(|_, _, _, _| {
-            glib::idle_add_local_once(rebuild);
-        });
-        (monitors, handler)
-    });
+    let mut watch: Vec<(glib::Object, glib::SignalHandlerId)> = monitors
+        .iter()
+        .map(|monitor| {
+            let handler = monitor.connect_geometry_notify(|_| queue_rebuild());
+            (monitor.clone().upcast(), handler)
+        })
+        .collect();
+    if let Some(display) = gdk::Display::default() {
+        let list = display.monitors();
+        let handler = list.connect_items_changed(|_, _, _, _| queue_rebuild());
+        watch.push((list.upcast(), handler));
+    }
     STATE.with(|state| {
         let mut state = state.borrow_mut();
         state.surfaces = surfaces;
         state.watch = watch;
+    });
+}
+
+fn queue_rebuild() {
+    let queued =
+        STATE.with(|state| std::mem::replace(&mut state.borrow_mut().rebuild_queued, true));
+    if queued {
+        return;
+    }
+    glib::idle_add_local_once(|| {
+        STATE.with(|state| state.borrow_mut().rebuild_queued = false);
+        rebuild();
     });
 }
 

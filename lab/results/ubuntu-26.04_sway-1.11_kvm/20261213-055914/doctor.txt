@@ -1,0 +1,43 @@
+kiekje doctor  v0.1.0-alpha.15
+
+Session
+  type              tty
+  desktop           sway
+  overlay           layer-shell
+  pins              kept on top
+  window snap       unavailable, drag to select
+  window capture    unavailable, this desktop does not report where its windows are; window capture works on Plasma 6 and Hyprland
+  daemon            not running
+  tray              tray host found
+  clipboard         none found, copies are lost when Kiekje quits
+  recording         unavailable, GStreamer has no pipewiresrc element, install the GStreamer PipeWire plugin (gst-plugin-pipewire on Arch, gstreamer1.0-pipewire on Debian and Ubuntu, pipewire-gstreamer on Fedora)
+  mp4 recording     unavailable, GStreamer has no pipewiresrc element, install the GStreamer PipeWire plugin (gst-plugin-pipewire on Arch, gstreamer1.0-pipewire on Debian and Ubuntu, pipewire-gstreamer on Fedora)
+  text capture      unavailable, Tesseract is not installed
+  upload            off
+
+Storage
+  config            ~/.config/kiekje/config.toml (not written yet)
+  fonts             Geist and Geist Mono
+  folder            ~/Pictures/Kiekje
+  file name         kiekje-{mode}-{date}-{time}.png
+
+Monitors
+  Virtual-1         1280x800 at 0,0, scale 1
+
+Portals
+  Screenshot        v2
+  ScreenCast        v5
+  GlobalShortcuts   unavailable
+
+Capture backends
+  ● ext-image-copy-capture  used first  can include the pointer, full resolution, not in Flatpak
+  ● wlr-screencopy          fallback    can include the pointer, full resolution, not in Flatpak
+  ● xdg-desktop-portal      fallback    no pointer, may be scaled down, works in Flatpak
+  ○ kwin-screenshot2        KWin is not the compositor of this session
+  If the first one fails, the next one down takes over.
+
+Problems
+  ! Text capture is unavailable: Tesseract is not installed, install the tesseract package
+    install tesseract and tesseract-data-eng
+  ! No GlobalShortcuts portal, so Print and Shift+Print are not bound
+

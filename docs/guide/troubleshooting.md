@@ -53,6 +53,8 @@ It prints one line per capability, then every problem with its fix. Nothing is d
 
 **No shortcut fires.** On GNOME and Plasma the GlobalShortcuts portal may have shown a confirmation dialog once. Open Settings, Shortcuts to see the registration state (`active`, `needs system dialog`, `conflict`, `unavailable`). On sway, bind the CLI yourself.
 
+**Print opens Spectacle on Plasma.** Plasma gives <kbd>Print</kbd> to Spectacle first, and the shortcut dialog marks the clash with a warning triangle. Clear Spectacle's key under System Settings, Keyboard, Shortcuts, or give Kiekje another key in Settings, Shortcuts.
+
 **A capture is dropped as "already running".** One capture is in flight at a time. On GNOME an unanswered portal dialog held the previous one; the portal call now times out after 30 seconds.
 
 **Ubuntu 24.04 or Linux Mint 22 looks unstyled.** Fixed in 0.1.0-alpha.5. The stylesheet is flattened to plain values at build time so GTK 4.14 renders it.

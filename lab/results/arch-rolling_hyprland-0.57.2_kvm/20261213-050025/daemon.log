@@ -1,0 +1,667 @@
+kiekje: [app::startup] text capture is off: Tesseract is not installed
+
+(kiekje:3860): Gtk-WARNING **: 05:08:03.291: Use GtkSettings:gtk-interface-color-scheme instead
+MESA-EGL: warning: egl: failed to create dri2 screen
+MESA-EGL: warning: egl: failed to create dri2 screen
+kiekje: [overlay] overlay warmed up in 334.3 ms
+kiekje: [app::tray] warning: tray is off: no tray host is running: org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+kiekje: [app::startup] wrote the default config to /home/kiek/.config/kiekje/config.toml
+kiekje: [app::shortcuts] wrote Hyprland binds to /home/kiek/.config/kiekje/hyprland.conf
+kiekje: [app::shortcuts] shortcuts have no keys yet; add `source = ~/.config/kiekje/hyprland.conf` to /home/kiek/.config/hypr/hyprland.conf
+=== fullscreen auto 1 ===
+
+(kiekje:3860): GStreamer-Play-WARNING **: 05:08:19.507: GstPlay: scaletempo element not available. Audio pitch will not be preserved during trick modes
+
+(kiekje:3860): GStreamer-Play-WARNING **: 05:08:19.536: GstPlay: scaletempo element not available. Audio pitch will not be preserved during trick modes
+kiekje: [app::flow] timing trigger -> instance: 1.7 ms
+kiekje: [app::flow] timing instance -> frames: 113.3 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [sound] warning: the capture sound did not play: Error from element /GstPlayBin3:playbin3/GstURIDecodeBin3:uridecodebin3/GstDecodebin3:decodebin3-0: Your GStreamer installation is missing a plug-in.
+Your GStreamer installation is missing a plug-in.
+../gstreamer/subprojects/gst-plugins-base/gst/playback/gstdecodebin3.c(3258): mq_slot_check_reconfiguration (): /GstPlayBin3:playbin3/GstURIDecodeBin3:uridecodebin3/GstDecodebin3:decodebin3-0:
+No suitable plugins found
+kiekje: [sound] warning: the countdown beep did not play: Error from element /GstPlayBin3:playbin3/GstURIDecodeBin3:uridecodebin3/GstDecodebin3:decodebin3-1: Your GStreamer installation is missing a plug-in.
+Your GStreamer installation is missing a plug-in.
+../gstreamer/subprojects/gst-plugins-base/gst/playback/gstdecodebin3.c(3258): mq_slot_check_reconfiguration (): /GstPlayBin3:playbin3/GstURIDecodeBin3:uridecodebin3/GstDecodebin3:decodebin3-1:
+No suitable plugins found
+kiekje: [app::flow] timing trigger -> clipboard offered: 190.1 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== fullscreen auto 2 ===
+kiekje: [app::flow] timing trigger -> instance: 2.5 ms
+kiekje: [app::flow] timing instance -> frames: 26.6 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 39.4 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== fullscreen auto 3 ===
+kiekje: [app::flow] timing trigger -> instance: 1.6 ms
+kiekje: [app::flow] timing instance -> frames: 22.2 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 34.3 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== fullscreen auto 4 ===
+kiekje: [app::flow] timing trigger -> instance: 1.7 ms
+kiekje: [app::flow] timing instance -> frames: 19.7 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 30.6 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== fullscreen auto 5 ===
+kiekje: [app::flow] timing trigger -> instance: 1.7 ms
+kiekje: [app::flow] timing instance -> frames: 42.8 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 59.4 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== fullscreen wlroots 1 ===
+kiekje: [app::flow] timing trigger -> instance: 1.8 ms
+kiekje: [app::flow] timing instance -> frames: 22.7 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 35.9 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== fullscreen wlroots 2 ===
+kiekje: [app::flow] timing trigger -> instance: 1.9 ms
+kiekje: [app::flow] timing instance -> frames: 20.2 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 38.4 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== fullscreen wlroots 3 ===
+kiekje: [app::flow] timing trigger -> instance: 1.5 ms
+kiekje: [app::flow] timing instance -> frames: 24.6 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 35.8 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== fullscreen wlroots 4 ===
+kiekje: [app::flow] timing trigger -> instance: 3.8 ms
+kiekje: [app::flow] timing instance -> frames: 21.5 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 35.4 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== fullscreen wlroots 5 ===
+kiekje: [app::flow] timing trigger -> instance: 1.8 ms
+kiekje: [app::flow] timing instance -> frames: 20.3 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 32.5 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== fullscreen portal 1 ===
+kiekje: [app::flow] timing trigger -> instance: 2.1 ms
+kiekje: [app::flow] timing instance -> frames: 398.8 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::flow] timing trigger -> clipboard offered: 410.5 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== fullscreen portal 2 ===
+kiekje: [app::flow] timing trigger -> instance: 1.7 ms
+kiekje: [app::flow] timing instance -> frames: 429.8 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::flow] timing trigger -> clipboard offered: 442.7 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== fullscreen portal 3 ===
+kiekje: [app::flow] timing trigger -> instance: 1.8 ms
+kiekje: [app::flow] timing instance -> frames: 404.0 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::flow] timing trigger -> clipboard offered: 415.8 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== fullscreen portal 4 ===
+kiekje: [app::flow] timing trigger -> instance: 1.7 ms
+kiekje: [app::flow] timing instance -> frames: 415.1 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::flow] timing trigger -> clipboard offered: 426.5 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== fullscreen portal 5 ===
+kiekje: [app::flow] timing trigger -> instance: 1.7 ms
+kiekje: [app::flow] timing instance -> frames: 410.7 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::flow] timing trigger -> clipboard offered: 423.1 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== pixels fullscreen ===
+kiekje: [app::flow] timing trigger -> instance: 2.0 ms
+kiekje: [app::flow] timing instance -> frames: 118.9 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 124.1 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-05-08-43.png
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== region escape ===
+kiekje: [app::flow] warning: window snapping is off for this capture: could not parse the window list: missing field `id` at line 25 column 5
+kiekje: [app::flow] timing trigger -> instance: 1.6 ms
+kiekje: [app::flow] timing instance -> frames: 20.3 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> overlay painted: 880.4 ms
+kiekje: [app::flow] warning: a capture is already running, ignoring this trigger
+kiekje: [app::flow] selection canceled, nothing saved
+=== region select ===
+kiekje: [app::flow] warning: window snapping is off for this capture: could not parse the window list: missing field `id` at line 25 column 5
+kiekje: [app::flow] timing trigger -> instance: 1.9 ms
+kiekje: [app::flow] timing instance -> frames: 20.9 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> overlay painted: 61.5 ms
+kiekje: [app::flow] selected 641x401+319+199 on Virtual-1
+kiekje: [app::flow] timing trigger -> clipboard offered: 3570.0 ms
+kiekje: [app::save] copied 641x401 to the clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-region-2026-12-13-05-08-50.png
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== memory 1 1 ===
+kiekje: [app::flow] timing trigger -> instance: 2.2 ms
+kiekje: [app::flow] timing instance -> frames: 288.5 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 304.4 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== memory 1 2 ===
+kiekje: [app::flow] timing trigger -> instance: 1.6 ms
+kiekje: [app::flow] timing instance -> frames: 19.4 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 30.7 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== memory 1 3 ===
+kiekje: [app::flow] timing trigger -> instance: 1.9 ms
+kiekje: [app::flow] timing instance -> frames: 23.9 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 35.8 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== memory 1 4 ===
+kiekje: [app::flow] timing trigger -> instance: 1.7 ms
+kiekje: [app::flow] timing instance -> frames: 22.2 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 33.2 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== memory 1 5 ===
+kiekje: [app::flow] timing trigger -> instance: 5.6 ms
+kiekje: [app::flow] timing instance -> frames: 22.4 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 39.3 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== memory 1 6 ===
+kiekje: [app::flow] timing trigger -> instance: 1.8 ms
+kiekje: [app::flow] timing instance -> frames: 18.7 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 29.8 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== memory 1 7 ===
+kiekje: [app::flow] timing trigger -> instance: 1.8 ms
+kiekje: [app::flow] timing instance -> frames: 21.6 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 33.1 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== memory 1 8 ===
+kiekje: [app::flow] timing trigger -> instance: 1.7 ms
+kiekje: [app::flow] timing instance -> frames: 18.4 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 33.1 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== memory 1 9 ===
+kiekje: [app::flow] timing trigger -> instance: 1.9 ms
+kiekje: [app::flow] timing instance -> frames: 20.0 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 31.8 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== memory 1 10 ===
+kiekje: [app::flow] timing trigger -> instance: 1.8 ms
+kiekje: [app::flow] timing instance -> frames: 22.4 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 38.9 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== memory 2 1 ===
+kiekje: [app::flow] timing trigger -> instance: 2.3 ms
+kiekje: [app::flow] timing instance -> frames: 22.9 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 36.2 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== memory 2 2 ===
+kiekje: [app::flow] timing trigger -> instance: 1.8 ms
+kiekje: [app::flow] timing instance -> frames: 20.0 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 32.2 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== memory 2 3 ===
+kiekje: [app::flow] timing trigger -> instance: 1.6 ms
+kiekje: [app::flow] timing instance -> frames: 19.6 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 36.4 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== memory 2 4 ===
+kiekje: [app::flow] timing trigger -> instance: 1.7 ms
+kiekje: [app::flow] timing instance -> frames: 18.5 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 29.9 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== memory 2 5 ===
+kiekje: [app::flow] timing trigger -> instance: 1.9 ms
+kiekje: [app::flow] timing instance -> frames: 22.5 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 34.5 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== memory 2 6 ===
+kiekje: [app::flow] timing trigger -> instance: 1.9 ms
+kiekje: [app::flow] timing instance -> frames: 19.8 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 31.1 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== memory 2 7 ===
+kiekje: [app::flow] timing trigger -> instance: 1.6 ms
+kiekje: [app::flow] timing instance -> frames: 24.1 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 37.7 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== memory 2 8 ===
+kiekje: [app::flow] timing trigger -> instance: 2.6 ms
+kiekje: [app::flow] timing instance -> frames: 30.0 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 51.7 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== memory 2 9 ===
+kiekje: [app::flow] timing trigger -> instance: 2.6 ms
+kiekje: [app::flow] timing instance -> frames: 26.1 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 40.1 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== memory 2 10 ===
+kiekje: [app::flow] timing trigger -> instance: 3.3 ms
+kiekje: [app::flow] timing instance -> frames: 27.1 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 43.1 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== memory 3 1 ===
+kiekje: [app::flow] timing trigger -> instance: 2.1 ms
+kiekje: [app::flow] timing instance -> frames: 19.4 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 33.1 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== memory 3 2 ===
+kiekje: [app::flow] timing trigger -> instance: 2.2 ms
+kiekje: [app::flow] timing instance -> frames: 22.5 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 35.2 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== memory 3 3 ===
+kiekje: [app::flow] timing trigger -> instance: 1.8 ms
+kiekje: [app::flow] timing instance -> frames: 19.7 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 31.6 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== memory 3 4 ===
+kiekje: [app::flow] timing trigger -> instance: 2.9 ms
+kiekje: [app::flow] timing instance -> frames: 26.6 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 41.1 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== memory 3 5 ===
+kiekje: [app::flow] timing trigger -> instance: 2.0 ms
+kiekje: [app::flow] timing instance -> frames: 25.0 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 47.0 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== memory 3 6 ===
+kiekje: [app::flow] timing trigger -> instance: 1.6 ms
+kiekje: [app::flow] timing instance -> frames: 20.7 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 33.6 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== memory 3 7 ===
+kiekje: [app::flow] timing trigger -> instance: 2.0 ms
+kiekje: [app::flow] timing instance -> frames: 20.5 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 32.1 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== memory 3 8 ===
+kiekje: [app::flow] timing trigger -> instance: 1.9 ms
+kiekje: [app::flow] timing instance -> frames: 20.0 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 35.1 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== memory 3 9 ===
+kiekje: [app::flow] timing trigger -> instance: 2.3 ms
+kiekje: [app::flow] timing instance -> frames: 23.4 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 38.3 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== memory 3 10 ===
+kiekje: [app::flow] timing trigger -> instance: 2.4 ms
+kiekje: [app::flow] timing instance -> frames: 25.0 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 38.7 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== memory 4 1 ===
+kiekje: [app::flow] timing trigger -> instance: 2.6 ms
+kiekje: [app::flow] timing instance -> frames: 31.8 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 47.4 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== memory 4 2 ===
+kiekje: [app::flow] timing trigger -> instance: 2.7 ms
+kiekje: [app::flow] timing instance -> frames: 24.7 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 43.2 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== memory 4 3 ===
+kiekje: [app::flow] timing trigger -> instance: 1.9 ms
+kiekje: [app::flow] timing instance -> frames: 28.9 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 44.5 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== memory 4 4 ===
+kiekje: [app::flow] timing trigger -> instance: 1.6 ms
+kiekje: [app::flow] timing instance -> frames: 23.6 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 35.1 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== memory 4 5 ===
+kiekje: [app::flow] timing trigger -> instance: 2.1 ms
+kiekje: [app::flow] timing instance -> frames: 20.7 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 33.3 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== memory 4 6 ===
+kiekje: [app::flow] timing trigger -> instance: 2.7 ms
+kiekje: [app::flow] timing instance -> frames: 26.0 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 40.9 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== memory 4 7 ===
+kiekje: [app::flow] timing trigger -> instance: 3.7 ms
+kiekje: [app::flow] timing instance -> frames: 22.1 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 35.9 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== memory 4 8 ===
+kiekje: [app::flow] timing trigger -> instance: 2.3 ms
+kiekje: [app::flow] timing instance -> frames: 25.4 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 39.4 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== memory 4 9 ===
+kiekje: [app::flow] timing trigger -> instance: 1.7 ms
+kiekje: [app::flow] timing instance -> frames: 20.0 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 35.5 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== memory 4 10 ===
+kiekje: [app::flow] timing trigger -> instance: 2.0 ms
+kiekje: [app::flow] timing instance -> frames: 20.8 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 35.9 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== save burst ===
+kiekje: [app::flow] timing trigger -> instance: 1.6 ms
+kiekje: [app::flow] timing instance -> frames: 19.1 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 32.2 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-05-09-24.png
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+kiekje: [app::flow] timing trigger -> instance: 2.3 ms
+kiekje: [app::flow] timing instance -> frames: 21.5 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 36.1 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-05-09-25.png
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+kiekje: [app::flow] timing trigger -> instance: 2.3 ms
+kiekje: [app::flow] timing instance -> frames: 22.6 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 36.9 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-05-09-26.png
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+kiekje: [app::flow] timing trigger -> instance: 1.6 ms
+kiekje: [app::flow] timing instance -> frames: 22.4 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 39.1 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-05-09-26-2.png
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+kiekje: [app::flow] timing trigger -> instance: 6.8 ms
+kiekje: [app::flow] timing instance -> frames: 54.4 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 78.3 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-05-09-27.png
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+kiekje: [app::flow] timing trigger -> instance: 2.5 ms
+kiekje: [app::flow] timing instance -> frames: 18.9 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 36.3 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-05-09-27-2.png
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+kiekje: [app::flow] timing trigger -> instance: 2.1 ms
+kiekje: [app::flow] timing instance -> frames: 18.8 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 30.8 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-05-09-28.png
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+kiekje: [app::flow] timing trigger -> instance: 1.6 ms
+kiekje: [app::flow] timing instance -> frames: 17.3 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 29.3 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-05-09-28-2.png
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+kiekje: [app::flow] timing trigger -> instance: 1.8 ms
+kiekje: [app::flow] timing instance -> frames: 19.6 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 36.4 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-05-09-29.png
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+kiekje: [app::flow] timing trigger -> instance: 1.7 ms
+kiekje: [app::flow] timing instance -> frames: 17.1 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 28.4 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-05-09-29-2.png
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== read-only save ===
+kiekje: [app::flow] timing trigger -> instance: 4.9 ms
+kiekje: [app::flow] timing instance -> frames: 27.5 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 48.0 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [app::save] error: save failed: Permission denied (os error 13)
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+kiekje: [app::flow] timing trigger -> instance: 2.7 ms
+kiekje: [app::flow] timing instance -> frames: 69.7 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 82.2 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-05-09-31.png
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+=== missing backend kwin ===
+kiekje: [app::flow] timing trigger -> instance: 1.8 ms
+kiekje: [app::flow] timing instance -> frames: 1.3 ms
+kiekje: [app::flow] error: capture failed: backend unavailable: no `kwin` capture backend in this session; run `kiekje doctor`
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+kiekje: [app::flow] timing trigger -> instance: 2.0 ms
+kiekje: [app::flow] timing instance -> frames: 22.2 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 28.5 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+kiekje: [ocr] debug: Tesseract did not load: Tesseract is not installed, install the tesseract package
+kiekje: [app::startup] text capture is off: Tesseract is not installed
+
+(kiekje:6706): Gtk-WARNING **: 05:09:32.633: Use GtkSettings:gtk-interface-color-scheme instead
+MESA-EGL: warning: egl: failed to create dri2 screen
+MESA-EGL: warning: egl: failed to create dri2 screen
+kiekje: [overlay] overlay warmed up in 137.4 ms
+kiekje: [app::tray] warning: tray is off: no tray host is running: org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+kiekje: [app::startup] 1 library entries changed missing state
+kiekje: [ui::icons] debug: pinned 420 icon lookups for scales [1]
+kiekje: [app::shortcuts] shortcuts have no keys yet; add `source = ~/.config/kiekje/hyprland.conf` to /home/kiek/.config/hypr/hyprland.conf
+=== pin zoom ===
+kiekje: [app::panels] pinned /home/kiek/kiekje-results/arch-rolling_hyprland-0.57.2_kvm/20261213-050025/png/fullscreen.png
+kiekje: [ocr] debug: Tesseract did not load: Tesseract is not installed, install the tesseract package
+kiekje: [app::startup] text capture is off: Tesseract is not installed
+
+(kiekje:6774): Gtk-WARNING **: 05:09:46.688: Use GtkSettings:gtk-interface-color-scheme instead
+MESA-EGL: warning: egl: failed to create dri2 screen
+MESA-EGL: warning: egl: failed to create dri2 screen
+kiekje: [overlay] overlay warmed up in 174.3 ms
+kiekje: [app::tray] warning: tray is off: no tray host is running: org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+kiekje: [ui::icons] debug: pinned 420 icon lookups for scales [1]
+kiekje: [app::shortcuts] shortcuts have no keys yet; add `source = ~/.config/kiekje/hyprland.conf` to /home/kiek/.config/hypr/hyprland.conf
+=== editor undo ===
+kiekje: [app::flow] warning: window snapping is off for this capture: could not parse the window list: missing field `id` at line 25 column 5
+
+(kiekje:6774): GStreamer-Play-WARNING **: 05:09:48.707: GstPlay: scaletempo element not available. Audio pitch will not be preserved during trick modes
+
+(kiekje:6774): GStreamer-Play-WARNING **: 05:09:48.739: GstPlay: scaletempo element not available. Audio pitch will not be preserved during trick modes
+kiekje: [app::flow] timing trigger -> instance: 2.7 ms
+kiekje: [app::flow] timing instance -> frames: 18.5 ms
+kiekje: [app::flow] backend ext-image-copy-capture
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Bgrx)
+kiekje: [sound] warning: the capture sound did not play: Error from element /GstPlayBin3:playbin3/GstURIDecodeBin3:uridecodebin3/GstDecodebin3:decodebin3-0: Your GStreamer installation is missing a plug-in.
+Your GStreamer installation is missing a plug-in.
+../gstreamer/subprojects/gst-plugins-base/gst/playback/gstdecodebin3.c(3258): mq_slot_check_reconfiguration (): /GstPlayBin3:playbin3/GstURIDecodeBin3:uridecodebin3/GstDecodebin3:decodebin3-0:
+No suitable plugins found
+kiekje: [sound] warning: the countdown beep did not play: Error from element /GstPlayBin3:playbin3/GstURIDecodeBin3:uridecodebin3/GstDecodebin3:decodebin3-1: Your GStreamer installation is missing a plug-in.
+Your GStreamer installation is missing a plug-in.
+../gstreamer/subprojects/gst-plugins-base/gst/playback/gstdecodebin3.c(3258): mq_slot_check_reconfiguration (): /GstPlayBin3:playbin3/GstURIDecodeBin3:uridecodebin3/GstDecodebin3:decodebin3-1:
+No suitable plugins found
+kiekje: [app::flow] timing trigger -> overlay painted: 167.6 ms
+kiekje: [editor] debug: annotations: 1
+kiekje: [editor] debug: annotations: 2
+kiekje: [editor] debug: annotations: 1
+kiekje: [editor] debug: annotations: 2
+kiekje: [editor] debug: annotations: 3
+kiekje: [editor] debug: annotations: 0
+kiekje: [editor] debug: annotations: 3
+kiekje: [app::flow] selection canceled, nothing saved
+=== settings persist ===
+
+(kiekje:6774): Gtk-WARNING **: 05:10:11.424: Use GtkSettings:gtk-interface-color-scheme instead
+kiekje: [ocr] debug: Tesseract did not load: Tesseract is not installed, install the tesseract package
+kiekje: [app::startup] text capture is off: Tesseract is not installed
+
+(kiekje:7005): Gtk-WARNING **: 05:10:20.762: Use GtkSettings:gtk-interface-color-scheme instead
+kiekje: [app::tray] warning: tray is off: no tray host is running: org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+
+(kiekje:7005): Gtk-WARNING **: 05:10:20.793: Use GtkSettings:gtk-interface-color-scheme instead
+MESA-EGL: warning: egl: failed to create dri2 screen
+MESA-EGL: warning: egl: failed to create dri2 screen
+kiekje: [overlay] overlay warmed up in 127.6 ms
+kiekje: [ui::icons] debug: pinned 420 icon lookups for scales [1]
+kiekje: [app::shortcuts] shortcuts have no keys yet; add `source = ~/.config/kiekje/hyprland.conf` to /home/kiek/.config/hypr/hyprland.conf

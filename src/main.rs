@@ -17,6 +17,7 @@ mod help;
 mod ids;
 mod library;
 mod mascot;
+mod memory;
 mod notify;
 mod ocr;
 mod output;
@@ -44,7 +45,7 @@ use help::Topic;
 
 fn main() -> glib::ExitCode {
     let trigger_us = glib::monotonic_time();
-    pin_mmap_threshold();
+    memory::pin_mmap_threshold();
     let arguments: Vec<String> = std::env::args().skip(1).collect();
 
     match arguments.first().map(String::as_str) {
@@ -190,15 +191,3 @@ fn main() -> glib::ExitCode {
         }
     }
 }
-
-// glibc raises the mmap threshold after a large free, so later frame buffers land in the heap and stay resident.
-#[cfg(target_env = "gnu")]
-fn pin_mmap_threshold() {
-    const THRESHOLD: libc::c_int = 128 * 1024;
-    if unsafe { libc::mallopt(libc::M_MMAP_THRESHOLD, THRESHOLD) } == 0 {
-        error!("could not pin the mmap threshold");
-    }
-}
-
-#[cfg(not(target_env = "gnu"))]
-fn pin_mmap_threshold() {}

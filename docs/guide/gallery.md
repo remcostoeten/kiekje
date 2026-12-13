@@ -20,7 +20,7 @@ Switch between a grid of cards and a list with details. The search box matches t
 | Annotated | Captures with an edited copy |
 | Unsaved | Captures kept in the cache |
 
-Sorting covers date, name, size and dimensions. The filters are unit tested and unverified on a real desktop.
+Sorting covers date, name, size and dimensions. The filters are unit tested, and the kind and Unsaved filters ran in a full headless Plasma session.
 
 ## File actions
 

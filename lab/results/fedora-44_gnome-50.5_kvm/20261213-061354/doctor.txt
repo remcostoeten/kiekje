@@ -1,0 +1,45 @@
+it appears your Wayland compositor does not support the Session Lock protocol
+kiekje doctor  v0.1.0-alpha.15
+
+Session
+  type              wayland
+  desktop           GNOME
+  overlay           fullscreen windows
+  pins              on top not guaranteed
+  window snap       unavailable, drag to select
+  window capture    unavailable, this desktop does not report where its windows are; window capture works on Plasma 6 and Hyprland
+  daemon            not running
+  tray              no tray host
+  clipboard         none found, copies are lost when Kiekje quits
+  recording         ScreenCast portal, WebM, VP8 and Opus
+  mp4 recording     H.264 with openh264enc, AAC with fdkaacenc
+  text capture      unavailable, Tesseract is not installed
+  upload            off
+
+Storage
+  config            ~/.config/kiekje/config.toml (not written yet)
+  fonts             Geist and Geist Mono
+  folder            ~/Pictures/Kiekje
+  file name         kiekje-{mode}-{date}-{time}.png
+
+Monitors
+  Virtual-1         1280x800 at 0,0, scale 1
+
+Portals
+  Screenshot        v2
+  ScreenCast        v5
+  GlobalShortcuts   v1
+
+Capture backends
+  ● xdg-desktop-portal      used first  no pointer, may be scaled down, works in Flatpak
+  ○ kwin-screenshot2        KWin is not the compositor of this session
+  ○ ext-image-copy-capture  this compositor does not offer it
+  ○ wlr-screencopy          this compositor does not offer it
+  If the first one fails, the next one down takes over.
+
+Problems
+  ! Text capture is unavailable: Tesseract is not installed, install the tesseract package
+    install tesseract and tesseract-data-eng
+  ! No tray host is running, so Kiekje has no tray icon
+    install the AppIndicator and KStatusNotifierItem Support extension
+

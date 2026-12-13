@@ -1,0 +1,641 @@
+kiekje: [app::startup] text capture is off: Tesseract is not installed
+
+(kiekje:4634): Gtk-WARNING **: 05:35:16.185: Use GtkSettings:gtk-interface-color-scheme instead
+kiekje: [overlay] overlay warmed up in 681.3 ms
+kiekje: [app::tray] tray shown through StatusNotifierItem
+kiekje: [app::startup] wrote the default config to /home/kiek/.config/kiekje/config.toml
+=== fullscreen auto 1 ===
+
+(kiekje:4634): GStreamer-Play-WARNING **: 05:35:32.382: GstPlay: scaletempo element not available. Audio pitch will not be preserved during trick modes
+
+(kiekje:4634): GStreamer-Play-WARNING **: 05:35:32.409: GstPlay: scaletempo element not available. Audio pitch will not be preserved during trick modes
+kiekje: [app::flow] timing trigger -> instance: 2.0 ms
+kiekje: [app::flow] timing instance -> frames: 97.7 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [sound] warning: the capture sound did not play: Error from element /GstPlayBin3:playbin3/GstURIDecodeBin3:uridecodebin3/GstDecodebin3:decodebin3-0: Your GStreamer installation is missing a plug-in.
+Your GStreamer installation is missing a plug-in.
+../gstreamer/subprojects/gst-plugins-base/gst/playback/gstdecodebin3.c(3258): mq_slot_check_reconfiguration (): /GstPlayBin3:playbin3/GstURIDecodeBin3:uridecodebin3/GstDecodebin3:decodebin3-0:
+No suitable plugins found
+kiekje: [sound] warning: the countdown beep did not play: Error from element /GstPlayBin3:playbin3/GstURIDecodeBin3:uridecodebin3/GstDecodebin3:decodebin3-1: Your GStreamer installation is missing a plug-in.
+Your GStreamer installation is missing a plug-in.
+../gstreamer/subprojects/gst-plugins-base/gst/playback/gstdecodebin3.c(3258): mq_slot_check_reconfiguration (): /GstPlayBin3:playbin3/GstURIDecodeBin3:uridecodebin3/GstDecodebin3:decodebin3-1:
+No suitable plugins found
+kiekje: [app::flow] timing trigger -> clipboard offered: 164.5 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+=== fullscreen auto 2 ===
+kiekje: [app::flow] timing trigger -> instance: 1.7 ms
+kiekje: [app::flow] timing instance -> frames: 29.8 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 38.4 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+=== fullscreen auto 3 ===
+kiekje: [app::flow] timing trigger -> instance: 3.6 ms
+kiekje: [app::flow] timing instance -> frames: 13.8 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 24.9 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+=== fullscreen auto 4 ===
+kiekje: [app::flow] timing trigger -> instance: 1.5 ms
+kiekje: [app::flow] timing instance -> frames: 14.9 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 23.9 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+=== fullscreen auto 5 ===
+kiekje: [app::flow] timing trigger -> instance: 1.6 ms
+kiekje: [app::flow] timing instance -> frames: 14.6 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 24.8 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+=== fullscreen kwin 1 ===
+kiekje: [app::flow] timing trigger -> instance: 1.6 ms
+kiekje: [app::flow] timing instance -> frames: 13.7 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 21.9 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+=== fullscreen kwin 2 ===
+kiekje: [app::flow] timing trigger -> instance: 5.0 ms
+kiekje: [app::flow] timing instance -> frames: 17.2 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 30.7 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+=== fullscreen kwin 3 ===
+kiekje: [app::flow] timing trigger -> instance: 1.7 ms
+kiekje: [app::flow] timing instance -> frames: 14.0 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 24.1 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+=== fullscreen kwin 4 ===
+kiekje: [app::flow] timing trigger -> instance: 1.5 ms
+kiekje: [app::flow] timing instance -> frames: 12.8 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 21.3 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+=== fullscreen kwin 5 ===
+kiekje: [app::flow] timing trigger -> instance: 1.6 ms
+kiekje: [app::flow] timing instance -> frames: 17.2 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 25.6 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+=== fullscreen portal 1 ===
+kiekje: [app::flow] timing trigger -> instance: 1.6 ms
+kiekje: [app::flow] timing instance -> frames: 263.1 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::flow] timing trigger -> clipboard offered: 273.2 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+=== fullscreen portal 2 ===
+kiekje: [app::flow] timing trigger -> instance: 1.9 ms
+kiekje: [app::flow] timing instance -> frames: 248.8 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::flow] timing trigger -> clipboard offered: 260.2 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+=== fullscreen portal 3 ===
+kiekje: [app::flow] timing trigger -> instance: 2.3 ms
+kiekje: [app::flow] timing instance -> frames: 252.4 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::flow] timing trigger -> clipboard offered: 264.5 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+=== fullscreen portal 4 ===
+kiekje: [app::flow] timing trigger -> instance: 4.0 ms
+kiekje: [app::flow] timing instance -> frames: 267.3 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::flow] timing trigger -> clipboard offered: 280.6 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+=== fullscreen portal 5 ===
+kiekje: [app::flow] timing trigger -> instance: 2.1 ms
+kiekje: [app::flow] timing instance -> frames: 250.2 ms
+kiekje: [app::flow] backend xdg-desktop-portal
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgba)
+kiekje: [app::flow] timing trigger -> clipboard offered: 261.5 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+=== pixels fullscreen ===
+kiekje: [app::flow] timing trigger -> instance: 2.1 ms
+kiekje: [app::flow] timing instance -> frames: 8.6 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 13.3 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-05-35-56.png
+=== region escape ===
+kiekje: [app::flow] timing trigger -> instance: 1.6 ms
+kiekje: [app::flow] timing instance -> frames: 11.1 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> overlay painted: 694.3 ms
+kiekje: [app::flow] warning: a capture is already running, ignoring this trigger
+kiekje: [app::flow] selection canceled, nothing saved
+=== region select ===
+kiekje: [app::flow] timing trigger -> instance: 1.6 ms
+kiekje: [app::flow] timing instance -> frames: 11.9 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> overlay painted: 43.8 ms
+kiekje: [app::flow] selected 641x401+319+199 on Virtual-1
+kiekje: [app::flow] timing trigger -> clipboard offered: 3563.8 ms
+kiekje: [app::save] copied 641x401 to the clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-region-2026-12-13-05-36-02.png
+=== memory 1 1 ===
+kiekje: [app::flow] timing trigger -> instance: 4.1 ms
+kiekje: [app::flow] timing instance -> frames: 14.2 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 24.8 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+=== memory 1 2 ===
+kiekje: [app::flow] timing trigger -> instance: 2.8 ms
+kiekje: [app::flow] timing instance -> frames: 17.7 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 27.5 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.Notifications.Error.ExcessNotificationGeneration: Created too many similar notifications in quick succession
+=== memory 1 3 ===
+kiekje: [app::flow] timing trigger -> instance: 2.1 ms
+kiekje: [app::flow] timing instance -> frames: 13.1 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 23.6 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.Notifications.Error.ExcessNotificationGeneration: Created too many similar notifications in quick succession
+=== memory 1 4 ===
+kiekje: [app::flow] timing trigger -> instance: 2.9 ms
+kiekje: [app::flow] timing instance -> frames: 13.4 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 25.1 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+=== memory 1 5 ===
+kiekje: [app::flow] timing trigger -> instance: 1.8 ms
+kiekje: [app::flow] timing instance -> frames: 14.4 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 24.4 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.Notifications.Error.ExcessNotificationGeneration: Created too many similar notifications in quick succession
+=== memory 1 6 ===
+kiekje: [app::flow] timing trigger -> instance: 1.9 ms
+kiekje: [app::flow] timing instance -> frames: 20.2 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 32.7 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+=== memory 1 7 ===
+kiekje: [app::flow] timing trigger -> instance: 1.7 ms
+kiekje: [app::flow] timing instance -> frames: 16.3 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 25.2 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.Notifications.Error.ExcessNotificationGeneration: Created too many similar notifications in quick succession
+=== memory 1 8 ===
+kiekje: [app::flow] timing trigger -> instance: 2.6 ms
+kiekje: [app::flow] timing instance -> frames: 15.0 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 24.8 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+=== memory 1 9 ===
+kiekje: [app::flow] timing trigger -> instance: 4.3 ms
+kiekje: [app::flow] timing instance -> frames: 16.4 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 28.9 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.Notifications.Error.ExcessNotificationGeneration: Created too many similar notifications in quick succession
+=== memory 1 10 ===
+kiekje: [app::flow] timing trigger -> instance: 2.3 ms
+kiekje: [app::flow] timing instance -> frames: 16.5 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 27.1 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+=== memory 2 1 ===
+kiekje: [app::flow] timing trigger -> instance: 1.6 ms
+kiekje: [app::flow] timing instance -> frames: 12.5 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 21.3 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+=== memory 2 2 ===
+kiekje: [app::flow] timing trigger -> instance: 2.1 ms
+kiekje: [app::flow] timing instance -> frames: 17.5 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 26.6 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.Notifications.Error.ExcessNotificationGeneration: Created too many similar notifications in quick succession
+=== memory 2 3 ===
+kiekje: [app::flow] timing trigger -> instance: 2.8 ms
+kiekje: [app::flow] timing instance -> frames: 13.7 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 23.4 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+=== memory 2 4 ===
+kiekje: [app::flow] timing trigger -> instance: 3.6 ms
+kiekje: [app::flow] timing instance -> frames: 14.6 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 25.9 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.Notifications.Error.ExcessNotificationGeneration: Created too many similar notifications in quick succession
+=== memory 2 5 ===
+kiekje: [app::flow] timing trigger -> instance: 3.1 ms
+kiekje: [app::flow] timing instance -> frames: 13.0 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 24.1 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+=== memory 2 6 ===
+kiekje: [app::flow] timing trigger -> instance: 3.6 ms
+kiekje: [app::flow] timing instance -> frames: 14.9 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 25.8 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.Notifications.Error.ExcessNotificationGeneration: Created too many similar notifications in quick succession
+=== memory 2 7 ===
+kiekje: [app::flow] timing trigger -> instance: 1.7 ms
+kiekje: [app::flow] timing instance -> frames: 16.1 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 24.4 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+=== memory 2 8 ===
+kiekje: [app::flow] timing trigger -> instance: 1.8 ms
+kiekje: [app::flow] timing instance -> frames: 15.0 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 27.5 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.Notifications.Error.ExcessNotificationGeneration: Created too many similar notifications in quick succession
+=== memory 2 9 ===
+kiekje: [app::flow] timing trigger -> instance: 2.0 ms
+kiekje: [app::flow] timing instance -> frames: 14.4 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 23.6 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+=== memory 2 10 ===
+kiekje: [app::flow] timing trigger -> instance: 1.8 ms
+kiekje: [app::flow] timing instance -> frames: 17.4 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 27.6 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.Notifications.Error.ExcessNotificationGeneration: Created too many similar notifications in quick succession
+=== memory 3 1 ===
+kiekje: [app::flow] timing trigger -> instance: 1.7 ms
+kiekje: [app::flow] timing instance -> frames: 14.4 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 25.7 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+=== memory 3 2 ===
+kiekje: [app::flow] timing trigger -> instance: 3.0 ms
+kiekje: [app::flow] timing instance -> frames: 18.7 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 30.5 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.Notifications.Error.ExcessNotificationGeneration: Created too many similar notifications in quick succession
+=== memory 3 3 ===
+kiekje: [app::flow] timing trigger -> instance: 1.5 ms
+kiekje: [app::flow] timing instance -> frames: 16.9 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 30.1 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+=== memory 3 4 ===
+kiekje: [app::flow] timing trigger -> instance: 2.8 ms
+kiekje: [app::flow] timing instance -> frames: 16.5 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 26.9 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.Notifications.Error.ExcessNotificationGeneration: Created too many similar notifications in quick succession
+=== memory 3 5 ===
+kiekje: [app::flow] timing trigger -> instance: 4.1 ms
+kiekje: [app::flow] timing instance -> frames: 21.4 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 37.2 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+=== memory 3 6 ===
+kiekje: [app::flow] timing trigger -> instance: 1.5 ms
+kiekje: [app::flow] timing instance -> frames: 14.5 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 25.4 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.Notifications.Error.ExcessNotificationGeneration: Created too many similar notifications in quick succession
+=== memory 3 7 ===
+kiekje: [app::flow] timing trigger -> instance: 1.7 ms
+kiekje: [app::flow] timing instance -> frames: 15.0 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 23.6 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+=== memory 3 8 ===
+kiekje: [app::flow] timing trigger -> instance: 2.8 ms
+kiekje: [app::flow] timing instance -> frames: 14.2 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 25.4 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.Notifications.Error.ExcessNotificationGeneration: Created too many similar notifications in quick succession
+=== memory 3 9 ===
+kiekje: [app::flow] timing trigger -> instance: 1.8 ms
+kiekje: [app::flow] timing instance -> frames: 18.8 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 27.4 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+=== memory 3 10 ===
+kiekje: [app::flow] timing trigger -> instance: 1.7 ms
+kiekje: [app::flow] timing instance -> frames: 17.1 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 26.5 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.Notifications.Error.ExcessNotificationGeneration: Created too many similar notifications in quick succession
+=== memory 4 1 ===
+kiekje: [app::flow] timing trigger -> instance: 1.9 ms
+kiekje: [app::flow] timing instance -> frames: 14.0 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 25.6 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+=== memory 4 2 ===
+kiekje: [app::flow] timing trigger -> instance: 2.9 ms
+kiekje: [app::flow] timing instance -> frames: 16.3 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 28.8 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.Notifications.Error.ExcessNotificationGeneration: Created too many similar notifications in quick succession
+=== memory 4 3 ===
+kiekje: [app::flow] timing trigger -> instance: 1.7 ms
+kiekje: [app::flow] timing instance -> frames: 19.2 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 30.5 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+=== memory 4 4 ===
+kiekje: [app::flow] timing trigger -> instance: 1.7 ms
+kiekje: [app::flow] timing instance -> frames: 28.8 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 38.0 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.Notifications.Error.ExcessNotificationGeneration: Created too many similar notifications in quick succession
+=== memory 4 5 ===
+kiekje: [app::flow] timing trigger -> instance: 6.9 ms
+kiekje: [app::flow] timing instance -> frames: 13.7 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 28.5 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+=== memory 4 6 ===
+kiekje: [app::flow] timing trigger -> instance: 3.3 ms
+kiekje: [app::flow] timing instance -> frames: 13.0 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 22.3 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.Notifications.Error.ExcessNotificationGeneration: Created too many similar notifications in quick succession
+=== memory 4 7 ===
+kiekje: [app::flow] timing trigger -> instance: 2.4 ms
+kiekje: [app::flow] timing instance -> frames: 16.5 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 25.6 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+=== memory 4 8 ===
+kiekje: [app::flow] timing trigger -> instance: 1.7 ms
+kiekje: [app::flow] timing instance -> frames: 15.8 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 28.9 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.Notifications.Error.ExcessNotificationGeneration: Created too many similar notifications in quick succession
+=== memory 4 9 ===
+kiekje: [app::flow] timing trigger -> instance: 1.6 ms
+kiekje: [app::flow] timing instance -> frames: 16.5 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 25.3 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+=== memory 4 10 ===
+kiekje: [app::flow] timing trigger -> instance: 1.6 ms
+kiekje: [app::flow] timing instance -> frames: 17.2 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 27.4 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [notify::fdo] warning: notification not shown: GDBus.Error:org.freedesktop.Notifications.Error.ExcessNotificationGeneration: Created too many similar notifications in quick succession
+=== save burst ===
+kiekje: [app::flow] timing trigger -> instance: 2.2 ms
+kiekje: [app::flow] timing instance -> frames: 22.1 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 33.8 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-05-36-37.png
+kiekje: [app::flow] timing trigger -> instance: 3.9 ms
+kiekje: [app::flow] timing instance -> frames: 13.1 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 25.7 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-05-36-37-2.png
+kiekje: [app::flow] timing trigger -> instance: 1.8 ms
+kiekje: [app::flow] timing instance -> frames: 12.2 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 21.3 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-05-36-38.png
+kiekje: [app::flow] timing trigger -> instance: 1.7 ms
+kiekje: [app::flow] timing instance -> frames: 14.3 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 24.7 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-05-36-39.png
+kiekje: [app::flow] timing trigger -> instance: 1.7 ms
+kiekje: [app::flow] timing instance -> frames: 19.1 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 29.1 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-05-36-39-2.png
+kiekje: [app::flow] timing trigger -> instance: 1.6 ms
+kiekje: [app::flow] timing instance -> frames: 13.7 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 25.8 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-05-36-40.png
+kiekje: [app::flow] timing trigger -> instance: 1.5 ms
+kiekje: [app::flow] timing instance -> frames: 16.3 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 25.4 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-05-36-40-2.png
+kiekje: [app::flow] timing trigger -> instance: 2.6 ms
+kiekje: [app::flow] timing instance -> frames: 12.5 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 22.8 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-05-36-41.png
+kiekje: [app::flow] timing trigger -> instance: 1.7 ms
+kiekje: [app::flow] timing instance -> frames: 14.6 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 24.7 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-05-36-41-2.png
+kiekje: [app::flow] timing trigger -> instance: 2.9 ms
+kiekje: [app::flow] timing instance -> frames: 15.8 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 27.2 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-05-36-42.png
+=== read-only save ===
+kiekje: [app::flow] timing trigger -> instance: 2.6 ms
+kiekje: [app::flow] timing instance -> frames: 15.8 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 26.1 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [app::save] error: save failed: Permission denied (os error 13)
+kiekje: [app::flow] timing trigger -> instance: 2.5 ms
+kiekje: [app::flow] timing instance -> frames: 12.9 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 23.3 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [app::save] saved /home/kiek/Pictures/Kiekje/kiekje-fullscreen-2026-12-13-05-36-43.png
+=== missing backend wlroots ===
+kiekje: [app::flow] timing trigger -> instance: 2.8 ms
+kiekje: [app::flow] timing instance -> frames: 0.8 ms
+kiekje: [app::flow] error: capture failed: backend unavailable: no `wlroots` capture backend in this session; run `kiekje doctor`
+kiekje: [app::flow] timing trigger -> instance: 2.5 ms
+kiekje: [app::flow] timing instance -> frames: 14.7 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [app::flow] timing trigger -> clipboard offered: 24.6 ms
+kiekje: [app::save] copied 1280x800 to the clipboard
+kiekje: [ocr] debug: Tesseract did not load: Tesseract is not installed, install the tesseract package
+kiekje: [app::startup] text capture is off: Tesseract is not installed
+
+(kiekje:7780): Gtk-WARNING **: 05:36:44.989: Use GtkSettings:gtk-interface-color-scheme instead
+kiekje: [overlay] overlay warmed up in 132.8 ms
+kiekje: [app::tray] tray shown through StatusNotifierItem
+kiekje: [app::startup] 13 library entries changed missing state
+kiekje: [ui::icons] debug: pinned 420 icon lookups for scales [1]
+kiekje: [app::shortcuts] shortcut capture-region registered through xdg-desktop-portal without a trigger; assign one in the desktop settings
+kiekje: [app::shortcuts] shortcut capture-fullscreen registered through xdg-desktop-portal without a trigger; assign one in the desktop settings
+kiekje: [app::shortcuts] shortcut capture-window registered through xdg-desktop-portal without a trigger; assign one in the desktop settings
+kiekje: [app::shortcuts] shortcut record registered through xdg-desktop-portal without a trigger; assign one in the desktop settings
+kiekje: [app::shortcuts] shortcut pause-recording registered through xdg-desktop-portal without a trigger; assign one in the desktop settings
+kiekje: [app::shortcuts] shortcut capture-region changed to nothing
+kiekje: [app::shortcuts] shortcut capture-fullscreen changed to nothing
+kiekje: [app::shortcuts] shortcut capture-window changed to nothing
+kiekje: [app::shortcuts] shortcut record changed to nothing
+kiekje: [app::shortcuts] shortcut pause-recording changed to nothing
+=== pin zoom ===
+kiekje: [app::panels] pinned /home/kiek/kiekje-results/arch-rolling_kde-6.8.4_kvm/20261213-052719/png/fullscreen.png
+kiekje: [ocr] debug: Tesseract did not load: Tesseract is not installed, install the tesseract package
+
+(kiekje:7860): Gtk-WARNING **: 05:36:58.973: Use GtkSettings:gtk-interface-color-scheme instead
+kiekje: [overlay] overlay warmed up in 127.0 ms
+kiekje: [app::startup] text capture is off: Tesseract is not installed
+kiekje: [ui::icons] debug: pinned 420 icon lookups for scales [1]
+kiekje: [app::tray] tray shown through StatusNotifierItem
+kiekje: [app::shortcuts] shortcut capture-region registered through xdg-desktop-portal without a trigger; assign one in the desktop settings
+kiekje: [app::shortcuts] shortcut capture-fullscreen registered through xdg-desktop-portal without a trigger; assign one in the desktop settings
+kiekje: [app::shortcuts] shortcut capture-window registered through xdg-desktop-portal without a trigger; assign one in the desktop settings
+kiekje: [app::shortcuts] shortcut record registered through xdg-desktop-portal without a trigger; assign one in the desktop settings
+kiekje: [app::shortcuts] shortcut pause-recording registered through xdg-desktop-portal without a trigger; assign one in the desktop settings
+kiekje: [app::shortcuts] shortcut capture-region changed to nothing
+kiekje: [app::shortcuts] shortcut capture-fullscreen changed to nothing
+kiekje: [app::shortcuts] shortcut capture-window changed to nothing
+kiekje: [app::shortcuts] shortcut record changed to nothing
+kiekje: [app::shortcuts] shortcut pause-recording changed to nothing
+=== editor undo ===
+kiekje: [app::flow] debug: 0 windows from kwin-scripting
+
+(kiekje:7860): GStreamer-Play-WARNING **: 05:37:01.022: GstPlay: scaletempo element not available. Audio pitch will not be preserved during trick modes
+
+(kiekje:7860): GStreamer-Play-WARNING **: 05:37:01.068: GstPlay: scaletempo element not available. Audio pitch will not be preserved during trick modes
+kiekje: [app::flow] timing trigger -> instance: 2.0 ms
+kiekje: [app::flow] timing instance -> frames: 16.0 ms
+kiekje: [app::flow] backend kwin-screenshot2
+kiekje: [app::flow] frame Virtual-1 1280x800 for logical 1280x800+0+0 (Rgbx)
+kiekje: [sound] warning: the capture sound did not play: Error from element /GstPlayBin3:playbin3/GstURIDecodeBin3:uridecodebin3/GstDecodebin3:decodebin3-0: Your GStreamer installation is missing a plug-in.
+Your GStreamer installation is missing a plug-in.
+../gstreamer/subprojects/gst-plugins-base/gst/playback/gstdecodebin3.c(3258): mq_slot_check_reconfiguration (): /GstPlayBin3:playbin3/GstURIDecodeBin3:uridecodebin3/GstDecodebin3:decodebin3-0:
+No suitable plugins found
+kiekje: [sound] warning: the countdown beep did not play: Error from element /GstPlayBin3:playbin3/GstURIDecodeBin3:uridecodebin3/GstDecodebin3:decodebin3-1: Your GStreamer installation is missing a plug-in.
+Your GStreamer installation is missing a plug-in.
+../gstreamer/subprojects/gst-plugins-base/gst/playback/gstdecodebin3.c(3258): mq_slot_check_reconfiguration (): /GstPlayBin3:playbin3/GstURIDecodeBin3:uridecodebin3/GstDecodebin3:decodebin3-1:
+No suitable plugins found
+kiekje: [app::flow] timing trigger -> overlay painted: 178.6 ms
+kiekje: [editor] debug: annotations: 1
+kiekje: [editor] debug: annotations: 2
+kiekje: [editor] debug: annotations: 1
+kiekje: [editor] debug: annotations: 2
+kiekje: [editor] debug: annotations: 3
+kiekje: [editor] debug: annotations: 0
+kiekje: [editor] debug: annotations: 3
+kiekje: [app::flow] selection canceled, nothing saved
+=== settings persist ===
+
+(kiekje:7860): Gtk-WARNING **: 05:37:23.396: Use GtkSettings:gtk-interface-color-scheme instead
+kiekje: [app::shortcuts] shortcut capture-region changed to nothing
+kiekje: [app::shortcuts] shortcut capture-fullscreen changed to nothing
+kiekje: [app::shortcuts] shortcut capture-window changed to Ctrl+Alt+Shift+F9
+kiekje: [app::shortcuts] shortcut record changed to nothing
+kiekje: [app::shortcuts] shortcut pause-recording changed to nothing
+kiekje: [app::shortcuts] shortcut capture-region changed to nothing
+kiekje: [app::shortcuts] shortcut capture-fullscreen changed to nothing
+kiekje: [app::shortcuts] shortcut capture-window changed to Ctrl+Alt+Shift+F9
+kiekje: [app::shortcuts] shortcut record changed to nothing
+kiekje: [app::shortcuts] shortcut pause-recording changed to nothing
+kiekje: [ocr] debug: Tesseract did not load: Tesseract is not installed, install the tesseract package
+kiekje: [app::startup] text capture is off: Tesseract is not installed
+
+(kiekje:8101): Gtk-WARNING **: 05:37:31.747: Use GtkSettings:gtk-interface-color-scheme instead
+kiekje: [app::tray] tray shown through StatusNotifierItem
+
+(kiekje:8101): Gtk-WARNING **: 05:37:31.782: Use GtkSettings:gtk-interface-color-scheme instead
+kiekje: [overlay] overlay warmed up in 118.0 ms
+kiekje: [ui::icons] debug: pinned 420 icon lookups for scales [1]
+kiekje: [app::shortcuts] shortcut capture-region registered through xdg-desktop-portal without a trigger; assign one in the desktop settings
+kiekje: [app::shortcuts] shortcut capture-fullscreen registered through xdg-desktop-portal without a trigger; assign one in the desktop settings
+kiekje: [app::shortcuts] shortcut capture-window bound to Ctrl+Alt+Shift+F9 through xdg-desktop-portal
+kiekje: [app::shortcuts] shortcut record registered through xdg-desktop-portal without a trigger; assign one in the desktop settings
+kiekje: [app::shortcuts] shortcut pause-recording registered through xdg-desktop-portal without a trigger; assign one in the desktop settings
+kiekje: [app::shortcuts] shortcut capture-region changed to nothing
+kiekje: [app::shortcuts] shortcut capture-fullscreen changed to nothing
+kiekje: [app::shortcuts] shortcut capture-window changed to Ctrl+Alt+Shift+F9
+kiekje: [app::shortcuts] shortcut record changed to nothing
+kiekje: [app::shortcuts] shortcut pause-recording changed to nothing
